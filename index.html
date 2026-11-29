@@ -38,7 +38,7 @@
         <!-- ========================================================= -->
         <!-- PANTALLA 1: ACCÉS / BLOQUEIG (LOGIN)                      -->
         <!-- ========================================================= -->
-        <div id="login-screen" class="hidden flex-1 flex flex-col justify-between p-6 bg-white z-30">
+        <div id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-white z-30">
             <div class="canaleta-ribbon h-1.5 -mx-6 -mt-6 mb-4"></div>
 
             <div class="pt-4 flex flex-col items-center text-center">
@@ -98,7 +98,7 @@
                         </button>
                     </div>
                     <div id="login-error" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
-                        Contrasenya incorrecta. Prova amb <strong>canaleta2026</strong> o <strong>direccio2026</strong>.
+                        Contrasenya incorrecta. Verifica majúscules i minúscules o consulta amb Direcció.
                     </div>
                 </div>
 
@@ -111,36 +111,17 @@
                 </button>
             </form>
 
-            <!-- Botons d'entrada ràpida d'1 clic -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 text-center">
-                    Accés ràpid de prova (1 clic)
-                </p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button
-                        type="button"
-                        id="quick-login-admin"
-                        class="py-2.5 px-3 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-[0.98] text-white text-xs font-bold shadow-sm transition-all flex flex-col items-center"
-                    >
-                        <span>Entrar com a Direcció</span>
-                        <span class="text-[10px] font-normal text-emerald-100">direccio2026</span>
-                    </button>
-                    <button
-                        type="button"
-                        id="quick-login-staff"
-                        class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.98] text-[#2563eb] border border-slate-300 text-xs font-bold shadow-sm transition-all flex flex-col items-center"
-                    >
-                        <span>Entrar com a Claustre</span>
-                        <span class="text-[10px] font-normal text-slate-500">canaleta2026</span>
-                    </button>
-                </div>
+            <!-- Peu informatiu institucional -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-center space-y-1">
+                <p class="text-[11px] font-bold text-slate-600">Entorn intern · Personal docent del centre</p>
+                <p class="text-[10px] text-slate-400">Escola La Canaleta · @lacanaleta.cat</p>
             </div>
         </div>
 
         <!-- ========================================================= -->
         <!-- PANTALLA 2: APLICACIÓ PRINCIPAL                           -->
         <!-- ========================================================= -->
-        <div id="main-app" class="flex-1 flex flex-col h-full overflow-hidden">
+        <div id="main-app" class="hidden flex-1 flex flex-col h-full overflow-hidden">
 
             <!-- BARRA SUPERIOR CORPORATIVA LA CANALETA -->
             <header class="canaleta-header text-white shadow-md z-20 shrink-0">
@@ -184,6 +165,26 @@
             <!-- CONTINGUT DESPLAÇABLE -->
             <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-5">
 
+                <!-- BANNER D'ACTIVACIÓ DE NOTIFICACIONS PUSH AL MÒBIL -->
+                <div id="push-permission-banner" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-[#009C82] text-white flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold leading-tight">Activa els avisos al mòbil</p>
+                            <p class="text-[11px] text-slate-300 leading-snug mt-0.5">Rep notificacions d'última hora encara que l'app estigui tancada.</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        id="btn-enable-push"
+                        class="px-3 py-2 rounded-xl bg-[#F9C916] hover:brightness-95 active:scale-95 text-[#223447] text-xs font-extrabold shrink-0 transition-all"
+                    >
+                        Activar
+                    </button>
+                </div>
+
                 <!-- ================================================= -->
                 <!-- PESTANYA 1: INICI (ORDRE EXACTE DEMANAT)          -->
                 <!-- ================================================= -->
@@ -197,13 +198,13 @@
 
                         <div class="space-y-2.5">
                             <!-- Accés 1: Substitucions d'avui (Verd turquesa del logo #009C82) -->
-                            <a
-                                href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="group w-full bg-[#009C82] hover:brightness-95 active:scale-[0.99] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-3.5 transition-all text-white"
-                            >
-                                <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-2 text-white">
+                                <a
+                                    href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
+                                >
                                     <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     </div>
@@ -211,20 +212,37 @@
                                         <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Substitucions d'avui</h3>
                                         <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Consulta els relleus i guàrdies del dia</p>
                                     </div>
+                                </a>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        id="btn-notify-subs"
+                                        title="Avisar al claustre de substitucions"
+                                        class="admin-quick-notify px-2.5 py-2 rounded-xl bg-white text-[#009C82] hover:bg-emerald-50 active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                        <span>Avisar</span>
+                                    </button>
+                                    <a
+                                        href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="Obrir Substitucions"
+                                        class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
                                 </div>
-                                <div class="w-8 h-8 rounded-xl bg-white/20 group-hover:bg-white/30 text-white flex items-center justify-center shrink-0 transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </a>
+                            </div>
 
                             <!-- Accés 2: Keep in Mind (Groc daurat del logo #F9C916 amb text blau marí fosc #223447) -->
-                            <a
-                                href="https://docs.google.com/document/d/14hfdzArSI8Q8JIRIR9DiKNOTHAqjAFE9dCCHzdQrQOI/edit?tab=t.0"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="group w-full bg-[#F9C916] hover:brightness-95 active:scale-[0.99] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex items-center justify-between gap-3.5 transition-all text-[#223447]"
-                            >
-                                <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex items-center justify-between gap-2 text-[#223447]">
+                                <a
+                                    href="https://docs.google.com/document/d/14hfdzArSI8Q8JIRIR9DiKNOTHAqjAFE9dCCHzdQrQOI/edit?tab=t.0"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
+                                >
                                     <div class="w-12 h-12 rounded-2xl bg-[#223447]/10 text-[#223447] flex items-center justify-center shrink-0">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
                                     </div>
@@ -232,11 +250,28 @@
                                         <h3 class="font-extrabold text-[15px] text-[#223447] leading-tight truncate">Keep in Mind</h3>
                                         <p class="text-xs text-[#223447]/80 font-semibold mt-0.5 truncate">Notes compartides i recordatoris ràpids</p>
                                     </div>
+                                </a>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        id="btn-notify-keep"
+                                        title="Avisar al claustre d'un Keep in Mind"
+                                        class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#223447] text-[#F9C916] hover:bg-[#192736] active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
+                                    >
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                        <span>Avisar</span>
+                                    </button>
+                                    <a
+                                        href="https://docs.google.com/document/d/14hfdzArSI8Q8JIRIR9DiKNOTHAqjAFE9dCCHzdQrQOI/edit?tab=t.0"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label="Obrir Keep in Mind"
+                                        class="w-8 h-8 rounded-xl bg-[#223447]/10 hover:bg-[#223447]/20 text-[#223447] flex items-center justify-center transition-colors"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                    </a>
                                 </div>
-                                <div class="w-8 h-8 rounded-xl bg-[#223447]/10 group-hover:bg-[#223447]/20 text-[#223447] flex items-center justify-center shrink-0 transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
-                            </a>
+                            </div>
 
                             <!-- Accés 3: Calendari de l'escola (Blau elèctric del logo #0068B7) -->
                             <a
@@ -297,13 +332,23 @@
                                     <p class="text-[11px] text-slate-500">Comunicats i novetats importants del centre</p>
                                 </div>
                             </div>
-                            <button
-                                type="button"
-                                id="btn-open-notice-modal"
-                                class="px-3.5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0"
-                            >
-                                + Nou avís
-                            </button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    id="btn-cloud-setup"
+                                    title="Configurar notificacions push i núvol"
+                                    class="hidden p-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 transition-all"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="btn-open-notice-modal"
+                                    class="px-3.5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 text-white text-xs font-bold shadow-sm transition-all"
+                                >
+                                    + Nou avís
+                                </button>
+                            </div>
                         </div>
 
                         <div id="notices-container" class="space-y-2.5"></div>
@@ -338,10 +383,10 @@
                     <div id="subview-pati" class="space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
-                                <span class="w-1.5 h-8 rounded-full bg-[#059669] shrink-0"></span>
+                                <span id="pati-accent-bar" class="w-1.5 h-8 rounded-full bg-[#059669] shrink-0"></span>
                                 <div>
-                                    <h2 class="font-extrabold text-lg text-slate-900">Torns de Pati</h2>
-                                    <p class="text-xs text-slate-500">Vigilància per zones · 11:00 - 11:30 h</p>
+                                    <h2 class="font-extrabold text-lg text-slate-900">Torns de Pati · 26-27</h2>
+                                    <p id="pati-subtitle" class="text-xs text-slate-500">Vigilància per zones i suports · 11:00 - 11:30 h</p>
                                 </div>
                             </div>
                             <button
@@ -350,6 +395,44 @@
                                 class="px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0"
                             >
                                 Editar setmana
+                            </button>
+                        </div>
+
+                        <!-- Selector Mode Pati: Sol (Normal) vs Pluja -->
+                        <div class="grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+                            <button
+                                type="button"
+                                id="btn-pati-mode-normal"
+                                class="py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5"
+                            >
+                                <span>☀️</span>
+                                <span>Pati normal</span>
+                            </button>
+                            <button
+                                type="button"
+                                id="btn-pati-mode-rain"
+                                class="py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-50 hover:text-[#0068B7] transition-all flex items-center justify-center gap-1.5"
+                            >
+                                <span>🌧️</span>
+                                <span>Pati de pluja</span>
+                            </button>
+                        </div>
+
+                        <!-- Banner informatiu quan està seleccionat Pati de Pluja -->
+                        <div id="pati-rain-banner" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="text-lg shrink-0">🌧️</span>
+                                <div class="text-xs text-sky-950 min-w-0">
+                                    <p class="font-extrabold">Graella de pluja · Aules i suports</p>
+                                    <p class="text-[11px] text-sky-800 truncate">Distribució per cursos (1r–6è), suports, EE/SIEI i Max</p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                id="btn-notify-rain"
+                                class="admin-quick-notify px-2.5 py-1.5 rounded-xl bg-[#0068B7] hover:bg-[#005596] text-white text-[11px] font-extrabold shrink-0 shadow-xs transition-all"
+                            >
+                                Avisar pluja
                             </button>
                         </div>
 
@@ -364,20 +447,34 @@
 
                         <!-- Targetes per zones -->
                         <div id="pati-zones-list" class="space-y-2.5"></div>
-
-                        <div class="bg-[#ecfdf5] border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-950 flex items-center gap-2.5">
-                            <svg class="w-4 h-4 text-[#059669] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                            <span>Espais preparats per omplir dilluns amb les zones reals del pati.</span>
-                        </div>
                     </div>
 
                     <!-- SUBVISTA B: COORDINACIONS SETMANALS (LILA CANALETA #9E1F81) -->
                     <div id="subview-reunions" class="hidden space-y-3.5">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-1.5 h-8 rounded-full bg-[#9E1F81] shrink-0"></span>
-                            <div>
-                                <h2 class="font-extrabold text-lg text-slate-900">Coordinacions setmanals</h2>
-                                <p class="text-xs text-slate-500">Organització setmanal fixa de tot el claustre</p>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-1.5 h-8 rounded-full bg-[#9E1F81] shrink-0"></span>
+                                <div class="min-w-0">
+                                    <h2 class="font-extrabold text-lg text-slate-900 truncate">Coordinacions setmanals</h2>
+                                    <p class="text-xs text-slate-500 truncate">Organització de la setmana per al claustre</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    id="btn-notify-reunions"
+                                    class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#9E1F81]/10 hover:bg-[#9E1F81]/20 text-[#9E1F81] border border-[#9E1F81]/25 text-xs font-extrabold flex items-center gap-1 transition-all"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                    <span>Avisar</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="btn-edit-reunions"
+                                    class="px-3 py-2 rounded-xl bg-[#9E1F81] hover:bg-[#82186a] active:scale-95 text-white text-xs font-bold shadow-sm transition-all"
+                                >
+                                    Editar
+                                </button>
                             </div>
                         </div>
 
@@ -536,7 +633,7 @@
                     <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
                     </div>
-                    <span class="text-[11px] font-semibold">Pati</span>
+                    <span class="text-[11px] font-semibold">Pati · Coord.</span>
                 </button>
 
                 <button type="button" data-tab="enquestes" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
@@ -585,35 +682,118 @@
                         <textarea id="notice-body-input" rows="3" required placeholder="Detalla les indicacions per al claustre..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]"></textarea>
                     </div>
                 </div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-md transition-all">
-                    Publicar avís ara
+                <div class="space-y-2">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                        <span>Publicar i enviar notificació al claustre</span>
+                    </button>
+                    <button type="button" id="btn-share-notice-whatsapp" class="w-full py-3 rounded-2xl bg-[#009C82]/10 hover:bg-[#009C82]/20 text-[#007a65] border border-[#009C82]/30 font-bold text-xs flex items-center justify-center gap-2 transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                        <span>Publicar + compartir còpia per WhatsApp / Correu</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal Configuració Notificacions Push (OneSignal) -->
+        <div id="modal-cloud-setup" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <form id="form-cloud-setup" class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Notificacions Push del Centre</h3>
+                        <p class="text-[11px] text-slate-500">Connexió gratuïta amb OneSignal per avisar al mòbil</p>
+                    </div>
+                    <button type="button" data-close-modal="modal-cloud-setup" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+                </div>
+                <div class="space-y-3 text-xs">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-950 space-y-1">
+                        <p class="font-extrabold">Com funciona l'enviament automàtic:</p>
+                        <p class="text-[11px] text-blue-900 leading-relaxed">
+                            Quan enganxis aquí l'<strong>App ID</strong> i la <strong>REST API Key</strong> gratuïts de OneSignal, cada avís que publiquis enviarà una notificació real a la pantalla bloquejada de tots els mestres subscrits.
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">OneSignal App ID</label>
+                        <input type="text" id="onesignal-app-id" placeholder="Ex: 8f3a12bc-45d6-78e9-a012-3456789abcde" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">OneSignal REST API Key</label>
+                        <input type="password" id="onesignal-api-key" placeholder="Enganxa la clau REST API..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#223447] hover:bg-[#192736] text-white font-bold text-xs shadow-md transition-all">
+                    Desar connexió de notificacions
                 </button>
             </form>
         </div>
 
         <!-- Modal Editar Torns de Pati (Verd maragda) -->
         <div id="modal-pati" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-edit-pati" class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 id="modal-pati-title" class="font-extrabold text-base text-slate-900">Editar torns de pati</h3>
+            <form id="form-edit-pati" class="bg-white w-full max-h-[90%] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <div>
+                        <h3 id="modal-pati-title" class="font-extrabold text-base text-slate-900">Editar torns de pati</h3>
+                        <p class="text-[11px] text-slate-500">Modifica el nom de cada zona i els mestres assignats</p>
+                    </div>
                     <button type="button" data-close-modal="modal-pati" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
                 </div>
-                <div id="pati-edit-fields" class="space-y-2.5 text-xs"></div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-md transition-all">
-                    Desar canvis del dia
+
+                <div class="overflow-y-auto no-scrollbar py-3 space-y-3 flex-1">
+                    <div id="pati-edit-fields" class="space-y-3 text-xs"></div>
+
+                    <button
+                        type="button"
+                        id="btn-add-pati-zone"
+                        class="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-400 bg-[#ecfdf5] hover:bg-emerald-100/70 text-[#059669] font-bold text-xs transition-all"
+                    >
+                        + Afegir nova zona de pati
+                    </button>
+
+                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs cursor-pointer select-none">
+                        <input type="checkbox" id="pati-sync-week-zones" class="w-4 h-4 rounded accent-[#059669]">
+                        <span class="font-semibold text-slate-700">Aplica aquests mateixos noms de zones a tots els dies de la setmana (Dl–Dv)</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-md shrink-0 mt-1 transition-all">
+                    Desar canvis del pati
                 </button>
+            </form>
+        </div>
+
+        <!-- Modal Editar Coordinacions Setmanals (Lila Canaleta #9E1F81) -->
+        <div id="modal-reunions" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <form id="form-edit-reunions" class="bg-white w-full max-h-[90%] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Editar coordinacions de la setmana</h3>
+                        <p class="text-[11px] text-slate-500">Adapta qualsevol dia (Ex: canviar Comissions per FIC)</p>
+                    </div>
+                    <button type="button" data-close-modal="modal-reunions" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+                </div>
+
+                <div id="reunions-edit-fields" class="overflow-y-auto no-scrollbar py-3 space-y-2.5 text-xs flex-1"></div>
+
+                <div class="space-y-2 shrink-0 pt-2 border-t border-slate-100">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#9E1F81] hover:bg-[#82186a] text-white font-bold text-xs shadow-md transition-all">
+                        Desar coordinacions
+                    </button>
+                    <button type="button" id="btn-reset-reunions" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">
+                        Restaurar setmana habitual (Comissions · Comunitats · Nivells...)
+                    </button>
+                </div>
             </form>
         </div>
 
         <!-- Modal Nova Enquesta (Ambre daurat) -->
         <div id="modal-poll" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-new-poll" class="bg-white w-full max-h-[90%] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <form id="form-new-poll" class="bg-white w-full max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl overflow-hidden">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
                     <h3 class="font-extrabold text-base text-slate-900">Nova enquesta</h3>
                     <button type="button" data-close-modal="modal-poll" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
                 </div>
 
-                <div class="space-y-3.5 text-xs overflow-y-auto no-scrollbar py-3 flex-1">
+                <div class="space-y-3.5 text-xs overflow-y-auto no-scrollbar py-3 flex-1 min-h-0">
                     <div>
                         <label for="poll-question-input" class="block font-bold text-slate-600 mb-1">Pregunta o títol de l'enquesta</label>
                         <input
@@ -662,9 +842,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#d97706] hover:bg-[#b45309] text-white font-bold text-xs shadow-md shrink-0 mt-1 transition-all">
-                    Publicar enquesta
-                </button>
+                <div class="pt-2 border-t border-slate-100 shrink-0 bg-white">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#d97706] hover:bg-[#b45309] active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all">
+                        Envia i publica l'enquesta
+                    </button>
+                </div>
             </form>
         </div>
 
@@ -696,7 +878,7 @@
             ];
 
             // --- COORDINACIONS SETMANALS FIXES AMB TOTS ELS COLORS DE LA CANALETA ---
-            const WEEKLY_COORDINATIONS = [
+            const DEFAULT_COORDINATIONS = [
                 {
                     key: 'dl',
                     shortDay: 'Dl',
@@ -759,53 +941,154 @@
                 }
             ];
 
-            let patiData = {
+            let weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
+
+            let selectedPatiMode = 'normal'; // 'normal' | 'rain'
+
+            let patiDataNormal = {
                 dl: {
                     name: 'Dilluns',
                     zones: [
-                        { zone: 'Pati Infantil i Sorral', staff: 'Pendent d\'assignar (dilluns)', color: '#f59e0b' },
-                        { zone: 'Pista Poliesportiva', staff: 'Pendent d\'assignar (dilluns)', color: '#2563eb' },
-                        { zone: 'Porxo i Zona Tranquil·la', staff: 'Pendent d\'assignar (dilluns)', color: '#10b981' },
-                        { zone: 'Lavabos i Accessos', staff: 'Pendent d\'assignar (dilluns)', color: '#f43f5e' }
+                        { zone: 'Lavabo', staff: 'Joan · Georgina', color: '#0068B7' },
+                        { zone: 'Àgora', staff: 'Rocío', color: '#9E1F81' },
+                        { zone: 'Pista', staff: 'Maria i Mònica', color: '#009C82' },
+                        { zone: 'Bancs i finestres', staff: 'Mar C.', color: '#F9C916' },
+                        { zone: 'Cubs i galledes', staff: 'Olga', color: '#ea580c' },
+                        { zone: 'Pissarres / Oliveres', staff: 'Irene', color: '#10b981' },
+                        { zone: 'Bibliopati', staff: 'Pili', color: '#2563eb' },
+                        { zone: 'Hort', staff: 'Lídia', color: '#059669' },
+                        { zone: 'Just Dance', staff: 'Meri', color: '#D6143A' },
+                        { zone: 'Gabriel', staff: 'M. José', color: '#223447' },
+                        { zone: 'Ander', staff: 'Manu', color: '#223447' },
+                        { zone: 'Leo / Adam', staff: 'Àngela · Dani', color: '#223447' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
                     ]
                 },
                 dt: {
                     name: 'Dimarts',
                     zones: [
-                        { zone: 'Pati Infantil i Sorral', staff: 'Pendent d\'assignar (dilluns)', color: '#f59e0b' },
-                        { zone: 'Pista Poliesportiva', staff: 'Pendent d\'assignar (dilluns)', color: '#2563eb' },
-                        { zone: 'Porxo i Zona Tranquil·la', staff: 'Pendent d\'assignar (dilluns)', color: '#10b981' },
-                        { zone: 'Lavabos i Accessos', staff: 'Pendent d\'assignar (dilluns)', color: '#f43f5e' }
+                        { zone: 'Lavabo', staff: 'Manu', color: '#0068B7' },
+                        { zone: 'Àgora', staff: 'Gerard', color: '#9E1F81' },
+                        { zone: 'Pista', staff: 'Joan i Cris', color: '#009C82' },
+                        { zone: 'Bancs i finestres', staff: 'Olga', color: '#F9C916' },
+                        { zone: 'Cubs i galledes', staff: 'Mònica', color: '#ea580c' },
+                        { zone: 'Pissarres / Oliveres', staff: 'Andreu', color: '#10b981' },
+                        { zone: 'Bibliopati', staff: 'Maria', color: '#2563eb' },
+                        { zone: 'Hort', staff: '—', color: '#059669' },
+                        { zone: 'Just Dance', staff: '—', color: '#D6143A' },
+                        { zone: 'Gabriel', staff: 'Marina', color: '#223447' },
+                        { zone: 'Ander', staff: 'Iris', color: '#223447' },
+                        { zone: 'Leo / Adam', staff: 'M. José · Cinta', color: '#223447' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
                     ]
                 },
                 dc: {
                     name: 'Dimecres',
                     zones: [
-                        { zone: 'Pati Infantil i Sorral', staff: 'Pendent d\'assignar (dilluns)', color: '#f59e0b' },
-                        { zone: 'Pista Poliesportiva', staff: 'Pendent d\'assignar (dilluns)', color: '#2563eb' },
-                        { zone: 'Porxo i Zona Tranquil·la', staff: 'Pendent d\'assignar (dilluns)', color: '#10b981' },
-                        { zone: 'Lavabos i Accessos', staff: 'Pendent d\'assignar (dilluns)', color: '#f43f5e' }
+                        { zone: 'Lavabo', staff: 'Cris', color: '#0068B7' },
+                        { zone: 'Àgora', staff: 'Marina', color: '#9E1F81' },
+                        { zone: 'Pista', staff: 'Georgina i Olga', color: '#009C82' },
+                        { zone: 'Bancs i finestres', staff: 'Irene', color: '#F9C916' },
+                        { zone: 'Cubs i galledes', staff: 'Cinta', color: '#ea580c' },
+                        { zone: 'Pissarres / Oliveres', staff: 'Àngela', color: '#10b981' },
+                        { zone: 'Bibliopati', staff: 'Laura', color: '#2563eb' },
+                        { zone: 'Hort', staff: 'Gerard', color: '#059669' },
+                        { zone: 'Just Dance', staff: '—', color: '#D6143A' },
+                        { zone: 'Gabriel', staff: 'Iris', color: '#223447' },
+                        { zone: 'Ander', staff: 'Andreu', color: '#223447' },
+                        { zone: 'Leo / Adam', staff: 'M. José · Mamen', color: '#223447' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
                     ]
                 },
                 dj: {
                     name: 'Dijous',
                     zones: [
-                        { zone: 'Pati Infantil i Sorral', staff: 'Pendent d\'assignar (dilluns)', color: '#f59e0b' },
-                        { zone: 'Pista Poliesportiva', staff: 'Pendent d\'assignar (dilluns)', color: '#2563eb' },
-                        { zone: 'Porxo i Zona Tranquil·la', staff: 'Pendent d\'assignar (dilluns)', color: '#10b981' },
-                        { zone: 'Lavabos i Accessos', staff: 'Pendent d\'assignar (dilluns)', color: '#f43f5e' }
+                        { zone: 'Lavabo', staff: 'Pili', color: '#0068B7' },
+                        { zone: 'Àgora', staff: 'Mònica', color: '#9E1F81' },
+                        { zone: 'Pista', staff: 'Georgina', color: '#009C82' },
+                        { zone: 'Bancs i finestres', staff: 'Meri', color: '#F9C916' },
+                        { zone: 'Cubs i galledes', staff: 'Marina', color: '#ea580c' },
+                        { zone: 'Pissarres / Oliveres', staff: 'Joan', color: '#10b981' },
+                        { zone: 'Bibliopati', staff: '—', color: '#2563eb' },
+                        { zone: 'Hort', staff: '—', color: '#059669' },
+                        { zone: 'Just Dance', staff: '—', color: '#D6143A' },
+                        { zone: 'Gabriel', staff: 'Bea', color: '#223447' },
+                        { zone: 'Ander', staff: 'Laura', color: '#223447' },
+                        { zone: 'Leo / Adam', staff: 'Gerard · Lídia', color: '#223447' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
                     ]
                 },
                 dv: {
                     name: 'Divendres',
                     zones: [
-                        { zone: 'Pati Infantil i Sorral', staff: 'Pendent d\'assignar (dilluns)', color: '#f59e0b' },
-                        { zone: 'Pista Poliesportiva', staff: 'Pendent d\'assignar (dilluns)', color: '#2563eb' },
-                        { zone: 'Porxo i Zona Tranquil·la', staff: 'Pendent d\'assignar (dilluns)', color: '#10b981' },
-                        { zone: 'Lavabos i Accessos', staff: 'Pendent d\'assignar (dilluns)', color: '#f43f5e' }
+                        { zone: 'Lavabo', staff: 'Mar C.', color: '#0068B7' },
+                        { zone: 'Àgora', staff: 'Manu', color: '#9E1F81' },
+                        { zone: 'Pista', staff: 'Meri i Irene', color: '#009C82' },
+                        { zone: 'Bancs i finestres', staff: 'Andreu', color: '#F9C916' },
+                        { zone: 'Cubs i galledes', staff: 'Maria', color: '#ea580c' },
+                        { zone: 'Pissarres / Oliveres', staff: 'Cris', color: '#10b981' },
+                        { zone: 'Bibliopati', staff: 'Pili', color: '#2563eb' },
+                        { zone: 'Hort', staff: 'Lídia', color: '#059669' },
+                        { zone: 'Just Dance', staff: 'Pablo', color: '#D6143A' },
+                        { zone: 'Gabriel', staff: 'Iris', color: '#223447' },
+                        { zone: 'Ander', staff: 'Agnès', color: '#223447' },
+                        { zone: 'Leo / Adam', staff: 'M. José · Dani', color: '#223447' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
                     ]
                 }
             };
+
+            let patiDataRain = {
+                dl: {
+                    name: 'Dilluns',
+                    zones: [
+                        { zone: '1r · 2n · 3r · 4t · 5è · 6è', staff: 'Maria · Mònica · Lídia · Joan · Pili · Manu', color: '#0068B7' },
+                        { zone: 'Suport mitjans / Suport grans', staff: 'Geor · Irene · Meri · Àngela · Mar C.', color: '#009C82' },
+                        { zone: 'EE i SIEI', staff: 'Rocío · Olga · M. José · Dani', color: '#9E1F81' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
+                    ]
+                },
+                dt: {
+                    name: 'Dimarts',
+                    zones: [
+                        { zone: '1r · 2n · 3r · 4t · 5è · 6è', staff: 'Andreu · Maria · Mònica · Marina · Cris · Manu', color: '#0068B7' },
+                        { zone: 'Suport mitjans / Suport grans', staff: 'Gerard · Joan · Cinta', color: '#009C82' },
+                        { zone: 'EE i SIEI', staff: 'Olga · M. José · Iris', color: '#9E1F81' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
+                    ]
+                },
+                dc: {
+                    name: 'Dimecres',
+                    zones: [
+                        { zone: '1r · 2n · 3r · 4t · 5è · 6è', staff: 'Andreu · Cinta · Marina · Cris · Geor · Irene', color: '#0068B7' },
+                        { zone: 'Suport mitjans / Suport grans', staff: 'Àngela · Laura · Gerard · Mamen', color: '#009C82' },
+                        { zone: 'EE i SIEI', staff: 'Olga · Iris · M. José', color: '#9E1F81' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
+                    ]
+                },
+                dj: {
+                    name: 'Dijous',
+                    zones: [
+                        { zone: '1r · 2n · 3r · 4t · 5è · 6è', staff: 'Mònica · Lídia · Joan · Pili · Geor · Meri', color: '#0068B7' },
+                        { zone: 'Suport mitjans / Suport grans', staff: 'Marina · Gerard', color: '#009C82' },
+                        { zone: 'EE i SIEI', staff: 'Bea · Laura · Pablo', color: '#9E1F81' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
+                    ]
+                },
+                dv: {
+                    name: 'Divendres',
+                    zones: [
+                        { zone: '1r · 2n · 3r · 4t · 5è · 6è', staff: 'Maria · Lídia · Andreu · Cris · Pili · Manu', color: '#0068B7' },
+                        { zone: 'Suport mitjans / Suport grans', staff: 'Meri · Irene · Pablo · Agnès', color: '#009C82' },
+                        { zone: 'EE i SIEI', staff: 'Mar C. · Iris · M. José · Dani', color: '#9E1F81' },
+                        { zone: 'Max', staff: 'Eva', color: '#223447' }
+                    ]
+                }
+            };
+
+            function getActivePatiStore() {
+                return selectedPatiMode === 'rain' ? patiDataRain : patiDataNormal;
+            }
 
             const dayMap = { 1: 'dl', 2: 'dt', 3: 'dc', 4: 'dj', 5: 'dv' };
             let selectedPatiDay = dayMap[new Date().getDay()] || 'dl';
@@ -858,26 +1141,44 @@
 
             let toastTimer = null;
             function showToast(msg) {
-                const toast = document.getElementById('toast');
-                toast.textContent = msg;
-                toast.classList.remove('hidden');
+                const t = document.getElementById('toast');
+                if (!t) return;
+                t.textContent = msg;
+                t.classList.remove('hidden');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () {
-                    toast.classList.add('hidden');
-                }, 2300);
+                toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2400);
             }
 
             function setTodayHeader() {
-                const days = ['Diumenge', 'Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte'];
+                const days = ['Dg.', 'Dl.', 'Dt.', 'Dc.', 'Dj.', 'Dv.', 'Ds.'];
                 const months = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
-                const now = new Date();
-                document.getElementById('header-date').textContent =
-                    days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()];
+                const d = new Date();
+                const el = document.getElementById('header-date');
+                if (el) {
+                    el.textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()];
+                }
             }
 
-            // --- GESTIÓ DE SESSIÓ / LOGIN ---
-            function enterApp(selectedRole) {
+            // --- GESTIÓ DE SESSIÓ / LOGIN AMB RECORDATORI DE 30 DIES ---
+            function saveSessionRole(selectedRole) {
+                const maxAgeSeconds = 30 * 24 * 60 * 60; // 30 dies
+                document.cookie = 'canaleta_role=' + encodeURIComponent(selectedRole) + '; max-age=' + maxAgeSeconds + '; path=/; SameSite=Lax';
+            }
+
+            function getSavedSessionRole() {
+                const match = document.cookie.match(/(?:^|;\s*)canaleta_role=([^;]+)/);
+                return match ? decodeURIComponent(match[1]) : null;
+            }
+
+            function clearSessionRole() {
+                document.cookie = 'canaleta_role=; max-age=0; path=/; SameSite=Lax';
+            }
+
+            function enterApp(selectedRole, persist) {
                 role = selectedRole;
+                if (persist !== false) {
+                    saveSessionRole(selectedRole);
+                }
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('main-app').classList.remove('hidden');
                 document.getElementById('login-error').classList.add('hidden');
@@ -890,37 +1191,113 @@
                     : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/20 text-white border border-white/30 shrink-0';
 
                 document.getElementById('btn-open-notice-modal').classList.toggle('hidden', !isAdmin);
+                document.getElementById('btn-cloud-setup').classList.toggle('hidden', !isAdmin);
                 document.getElementById('btn-edit-pati').classList.toggle('hidden', !isAdmin);
+                document.getElementById('btn-edit-reunions').classList.toggle('hidden', !isAdmin);
                 document.getElementById('btn-open-poll-modal').classList.toggle('hidden', !isAdmin);
+                document.querySelectorAll('.admin-quick-notify').forEach(function (el) {
+                    el.classList.toggle('hidden', !isAdmin);
+                });
 
+                checkPushBannerVisibility();
                 renderAll();
+            }
+
+            // --- GESTIÓ DE PERMISOS I ENVIAMENT DE NOTIFICACIONS PUSH ---
+            function checkPushBannerVisibility() {
+                const banner = document.getElementById('push-permission-banner');
+                if (!banner) return;
+                if (!('Notification' in window)) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                banner.classList.toggle('hidden', Notification.permission === 'granted');
+            }
+
+            document.getElementById('btn-enable-push').addEventListener('click', function () {
+                if (!('Notification' in window)) {
+                    showToast('Aquest navegador no admet notificacions');
+                    return;
+                }
+                Notification.requestPermission().then(function (perm) {
+                    checkPushBannerVisibility();
+                    if (perm === 'granted') {
+                        showToast('Notificacions activades en aquest mòbil!');
+                        try {
+                            new Notification('Escola La Canaleta', {
+                                body: 'Avisos del claustre activats correctament.'
+                            });
+                        } catch (err) {}
+                    } else {
+                        showToast('Has denegat el permís d\'avisos al navegador');
+                    }
+                });
+            });
+
+            document.getElementById('btn-cloud-setup').addEventListener('click', function () {
+                document.getElementById('onesignal-app-id').value = localStorage.getItem('canaleta_os_app_id') || '';
+                document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || '';
+                document.getElementById('modal-cloud-setup').classList.remove('hidden');
+            });
+
+            document.getElementById('form-cloud-setup').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const appId = document.getElementById('onesignal-app-id').value.trim();
+                const apiKey = document.getElementById('onesignal-api-key').value.trim();
+                localStorage.setItem('canaleta_os_app_id', appId);
+                localStorage.setItem('canaleta_os_api_key', apiKey);
+                document.getElementById('modal-cloud-setup').classList.add('hidden');
+                showToast(appId && apiKey ? 'Notificacions push connectades!' : 'Configuració desada');
+            });
+
+            function dispatchPushNotification(tag, title, body) {
+                const appId = localStorage.getItem('canaleta_os_app_id');
+                const apiKey = localStorage.getItem('canaleta_os_api_key');
+
+                // 1) Notificació local immediata si aquest dispositiu té permís
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        new Notification('Escola La Canaleta · ' + tag, {
+                            body: title + ' — ' + body
+                        });
+                    } catch (err) {}
+                }
+
+                // 2) Enviament massiu a tots els mòbils del claustre via OneSignal (si està configurat)
+                if (appId && apiKey) {
+                    fetch('https://api.onesignal.com/notifications', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Key ' + apiKey
+                        },
+                        body: JSON.stringify({
+                            app_id: appId,
+                            included_segments: ['All'],
+                            headings: { ca: 'Escola La Canaleta · ' + tag, es: 'Escola La Canaleta · ' + tag },
+                            contents: { ca: title + ': ' + body, es: title + ': ' + body },
+                            url: window.location.href
+                        })
+                    }).catch(function () {});
+                }
             }
 
             document.getElementById('login-form').addEventListener('submit', function (e) {
                 e.preventDefault();
-                const val = document.getElementById('password-input').value.trim().toLowerCase();
-                if (val === 'direccio2026') {
-                    enterApp('admin');
-                    showToast('Sessió iniciada com a Direcció');
-                } else if (val === 'canaleta2026') {
-                    enterApp('staff');
-                    showToast('Sessió iniciada com a Claustre');
+                const val = document.getElementById('password-input').value.trim();
+                if (val === 'Escola2009') {
+                    enterApp('admin', true);
+                    showToast('Sessió iniciada com a Direcció (recordada 30 dies)');
+                } else if (val === 'Claustre2009') {
+                    enterApp('staff', true);
+                    showToast('Sessió iniciada com a Claustre (recordada 30 dies)');
                 } else {
                     document.getElementById('login-error').classList.remove('hidden');
                 }
             });
 
-            document.getElementById('quick-login-admin').addEventListener('click', function () {
-                enterApp('admin');
-                showToast('Sessió iniciada com a Direcció');
-            });
-
-            document.getElementById('quick-login-staff').addEventListener('click', function () {
-                enterApp('staff');
-                showToast('Sessió iniciada com a Claustre');
-            });
-
             document.getElementById('logout-btn').addEventListener('click', function () {
+                clearSessionRole();
                 document.getElementById('password-input').value = '';
                 document.getElementById('login-error').classList.add('hidden');
                 document.getElementById('main-app').classList.add('hidden');
@@ -1012,7 +1389,7 @@
                 const jsDay = new Date().getDay(); // 0=dg, 1=dl...6=ds
                 const isWeekend = (jsDay === 0 || jsDay === 6);
                 const activeKey = isWeekend ? 'dl' : dayMap[jsDay];
-                const currentItem = WEEKLY_COORDINATIONS.find(function (c) { return c.key === activeKey; }) || WEEKLY_COORDINATIONS[0];
+                const currentItem = weeklyCoordinations.find(function (c) { return c.key === activeKey; }) || weeklyCoordinations[0];
 
                 document.getElementById('today-coord-context').textContent = isWeekend
                     ? 'Pròxima coordinació · ' + currentItem.day
@@ -1028,7 +1405,7 @@
                 badgeEl.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0';
 
                 // 5 píndoles de colors de Dl a Dv a la targeta d'Inici
-                document.getElementById('today-coord-pills').innerHTML = WEEKLY_COORDINATIONS.map(function (item) {
+                document.getElementById('today-coord-pills').innerHTML = weeklyCoordinations.map(function (item) {
                     const isCurrent = item.key === activeKey;
                     const cls = isCurrent ? item.pillActiveCls : item.pillIdleCls;
                     return (
@@ -1040,7 +1417,7 @@
                 }).join('');
 
                 // Llista completa a tot color dins de Pati -> Coordinacions setmanals
-                document.getElementById('reunions-week-list').innerHTML = WEEKLY_COORDINATIONS.map(function (item) {
+                document.getElementById('reunions-week-list').innerHTML = weeklyCoordinations.map(function (item) {
                     const isCurrent = item.key === activeKey;
                     const cardCls = isCurrent
                         ? 'bg-white border-2 shadow-sm'
@@ -1073,38 +1450,46 @@
             function renderNotices() {
                 const box = document.getElementById('notices-container');
                 if (notices.length === 0) {
-                    box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-4 text-center text-xs text-slate-400">Cap avís d\'última hora actiu.</div>';
+                    box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-xs text-slate-400">Cap avís publicat ara mateix.</div>';
                     return;
                 }
-                box.innerHTML = notices.map(function (n) {
-                    let badgeCls = 'bg-blue-100 text-[#2563eb]';
-                    let borderCls = 'border-l-4 border-l-[#2563eb]';
-                    if (n.tag === 'Urgent') {
-                        badgeCls = 'bg-rose-100 text-[#e11d48]';
-                        borderCls = 'border-l-4 border-l-[#e11d48]';
-                    } else if (n.tag === 'Recordatori') {
-                        badgeCls = 'bg-amber-100 text-[#b45309]';
-                        borderCls = 'border-l-4 border-l-[#f59e0b]';
-                    } else if (n.tag === 'Acte') {
-                        badgeCls = 'bg-emerald-100 text-[#059669]';
-                        borderCls = 'border-l-4 border-l-[#059669]';
+
+                const tagStyles = {
+                    Urgent: {
+                        badge: 'bg-rose-50 text-[#e11d48] border border-rose-200',
+                        bar: 'bg-[#f43f5e]'
+                    },
+                    Recordatori: {
+                        badge: 'bg-[#fffbeb] text-[#d97706] border border-amber-200',
+                        bar: 'bg-[#f59e0b]'
+                    },
+                    Acte: {
+                        badge: 'bg-[#ecfdf5] text-[#059669] border border-emerald-200',
+                        bar: 'bg-[#10b981]'
+                    },
+                    Secretaria: {
+                        badge: 'bg-[#eff6ff] text-[#2563eb] border border-blue-200',
+                        bar: 'bg-[#2563eb]'
                     }
+                };
 
+                box.innerHTML = notices.map(function (n) {
+                    const st = tagStyles[n.tag] || tagStyles.Secretaria;
                     const delBtn = role === 'admin'
-                        ? '<button type="button" data-del-notice="' + n.id + '" class="text-[11px] font-bold text-rose-600 hover:underline">Esborrar</button>'
+                        ? '<button type="button" data-del-notice="' + n.id + '" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Esborrar</button>'
                         : '';
-
                     return (
-                        '<article class="bg-white border border-slate-200 ' + borderCls + ' rounded-2xl p-3.5 shadow-xs space-y-1.5">' +
-                            '<div class="flex items-center justify-between gap-2">' +
-                                '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ' + badgeCls + '">' + esc(n.tag) + '</span>' +
-                                '<div class="flex items-center gap-3">' +
+                        '<article class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex gap-3">' +
+                            '<span class="w-1.5 rounded-full ' + st.bar + ' shrink-0"></span>' +
+                            '<div class="flex-1 min-w-0 space-y-1.5">' +
+                                '<div class="flex items-center justify-between gap-2">' +
+                                    '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ' + st.badge + '">' + esc(n.tag) + '</span>' +
                                     '<span class="text-[11px] text-slate-400 font-medium">' + esc(n.time) + '</span>' +
-                                    delBtn +
                                 '</div>' +
+                                '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(n.title) + '</h3>' +
+                                '<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">' + esc(n.body) + '</p>' +
+                                (delBtn ? '<div class="pt-1 flex justify-end">' + delBtn + '</div>' : '') +
                             '</div>' +
-                            '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(n.title) + '</h3>' +
-                            '<p class="text-xs text-slate-600 leading-relaxed">' + esc(n.body) + '</p>' +
                         '</article>'
                     );
                 }).join('');
@@ -1113,35 +1498,81 @@
                     btn.addEventListener('click', function () {
                         notices = notices.filter(function (item) { return item.id !== btn.dataset.delNotice; });
                         renderNotices();
-                        showToast('Avís eliminat');
+                        showToast('Avís esborrat');
                     });
                 });
             }
 
-            // --- RENDER: TORNS DE PATI (VERD MARAGDA) ---
+            // --- RENDER: TORNS DE PATI (SOL / PLUJA) ---
             function renderPati() {
+                const isRain = selectedPatiMode === 'rain';
+
+                // Estils del commutador Sol / Pluja
+                document.getElementById('btn-pati-mode-normal').className = !isRain
+                    ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+
+                document.getElementById('btn-pati-mode-rain').className = isRain
+                    ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-50 hover:text-[#0068B7] transition-all flex items-center justify-center gap-1.5';
+
+                document.getElementById('pati-rain-banner').classList.toggle('hidden', !isRain);
+                document.getElementById('pati-accent-bar').className = isRain
+                    ? 'w-1.5 h-8 rounded-full bg-[#0068B7] shrink-0'
+                    : 'w-1.5 h-8 rounded-full bg-[#059669] shrink-0';
+                document.getElementById('btn-edit-pati').className = isRain
+                    ? 'px-3.5 py-2 rounded-xl bg-[#0068B7] hover:bg-[#005596] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0'
+                    : 'px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
+
                 document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
                     const active = btn.dataset.day === selectedPatiDay;
-                    btn.className = active
-                        ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all'
-                        : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:bg-[#ecfdf5] hover:text-[#059669] transition-all';
+                    if (isRain) {
+                        btn.className = active
+                            ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all'
+                            : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:bg-sky-50 hover:text-[#0068B7] transition-all';
+                    } else {
+                        btn.className = active
+                            ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all'
+                            : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:bg-[#ecfdf5] hover:text-[#059669] transition-all';
+                    }
                 });
 
-                const dayObj = patiData[selectedPatiDay];
+                const store = getActivePatiStore();
+                const dayObj = store[selectedPatiDay];
                 document.getElementById('pati-zones-list').innerHTML = dayObj.zones.map(function (z) {
+                    const isEmpty = !z.staff || z.staff === '—';
                     return (
-                        '<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">' +
+                        '<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 ' + (isEmpty ? 'opacity-65' : '') + '">' +
                             '<div class="flex items-center gap-3 min-w-0">' +
                                 '<span class="w-3 h-10 rounded-full shrink-0" style="background-color:' + z.color + '"></span>' +
                                 '<div class="min-w-0">' +
-                                    '<h3 class="font-extrabold text-sm text-slate-900 truncate">' + esc(z.zone) + '</h3>' +
-                                    '<p class="text-xs text-slate-500 font-medium mt-0.5 truncate">' + esc(z.staff) + '</p>' +
+                                    '<h3 class="font-extrabold text-sm text-slate-900 leading-tight">' + esc(z.zone) + '</h3>' +
+                                    '<p class="text-xs text-slate-600 font-semibold mt-0.5 leading-snug">' + esc(z.staff) + '</p>' +
                                 '</div>' +
                             '</div>' +
                         '</div>'
                     );
                 }).join('');
             }
+
+            document.getElementById('btn-pati-mode-normal').addEventListener('click', function () {
+                selectedPatiMode = 'normal';
+                renderPati();
+            });
+
+            document.getElementById('btn-pati-mode-rain').addEventListener('click', function () {
+                selectedPatiMode = 'rain';
+                renderPati();
+            });
+
+            document.getElementById('btn-notify-rain').addEventListener('click', function () {
+                const dayName = patiDataRain[selectedPatiDay].name;
+                openPresetNotice(
+                    'Urgent',
+                    'Avui fem PATI DE PLUJA (' + dayName + ')',
+                    'Per pluja, avui s\'aplica la distribució de pati interior per cursos, suports, EE/SIEI i Max. Consulteu la pestanya Pati · Coord. → Pati de pluja.'
+                );
+            });
 
             document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
@@ -1423,83 +1854,266 @@
                         question: q,
                         responses: []
                     });
-                    renderPolls();
-                    document.getElementById('modal-poll').classList.add('hidden');
-                    showToast('Enquesta de resposta curta publicada');
-                    return;
-                }
+                } else {
+                    const labels = Array.from(pollOptionsContainer.querySelectorAll('input'))
+                        .map(function (inp) { return inp.value.trim(); })
+                        .filter(Boolean);
 
-                const opts = [];
-                pollOptionsContainer.querySelectorAll('input').forEach(function (inp, idx) {
-                    const txt = inp.value.trim();
-                    if (txt) {
-                        opts.push({ id: 'op_' + Date.now() + '_' + idx, label: txt, votes: 0 });
+                    if (labels.length < 2) {
+                        showToast('Afegeix com a mínim 2 opcions');
+                        return;
                     }
-                });
 
-                if (opts.length < 2) {
-                    showToast('Afegeix com a mínim 2 opcions de resposta');
-                    return;
+                    polls.unshift({
+                        id: 'enq_' + Date.now(),
+                        type: type,
+                        question: q,
+                        userChoices: [],
+                        draftChoices: [],
+                        options: labels.map(function (lbl, i) {
+                            return { id: 'opt_' + Date.now() + '_' + i, label: lbl, votes: 0 };
+                        })
+                    });
                 }
 
-                polls.unshift({
-                    id: 'enq_' + Date.now(),
-                    type: type,
-                    question: q,
-                    userChoices: [],
-                    draftChoices: [],
-                    options: opts
-                });
                 renderPolls();
                 document.getElementById('modal-poll').classList.add('hidden');
-                showToast('Enquesta publicada (' + opts.length + ' opcions)');
+                showToast('Enquesta publicada');
             });
 
-            // --- MODAL NOU AVÍS ---
-            document.getElementById('btn-open-notice-modal').addEventListener('click', function () {
+            // --- MODAL NOU AVÍS I AVISOS RÀPIDS DE SUBSTITUCIONS / KEEP IN MIND ---
+            function openPresetNotice(tag, title, body) {
                 document.getElementById('form-new-notice').reset();
+                if (tag) document.getElementById('notice-tag-input').value = tag;
+                if (title) document.getElementById('notice-title-input').value = title;
+                if (body) document.getElementById('notice-body-input').value = body;
                 document.getElementById('modal-notice').classList.remove('hidden');
+            }
+
+            document.getElementById('btn-open-notice-modal').addEventListener('click', function () {
+                openPresetNotice('Urgent', '', '');
             });
 
-            document.getElementById('form-new-notice').addEventListener('submit', function (e) {
-                e.preventDefault();
+            document.getElementById('btn-notify-subs').addEventListener('click', function () {
+                openPresetNotice(
+                    'Urgent',
+                    'Substitucions d\'avui actualitzades',
+                    'Ja estan penjades les substitucions i guàrdies d\'avui al document compartit. Si us plau, reviseu el vostre horari.'
+                );
+            });
+
+            document.getElementById('btn-notify-keep').addEventListener('click', function () {
+                openPresetNotice(
+                    'Recordatori',
+                    'Novetat al Keep in Mind',
+                    'S\'ha afegit un punt important al Keep in Mind del claustre. Doneu-hi un cop d\'ull quan pugueu.'
+                );
+            });
+
+            document.getElementById('btn-notify-reunions').addEventListener('click', function () {
+                const changes = [];
+                weeklyCoordinations.forEach(function (item, idx) {
+                    const def = DEFAULT_COORDINATIONS[idx];
+                    if (def && item.title.trim().toLowerCase() !== def.title.trim().toLowerCase()) {
+                        changes.push(item.day + ': ' + item.title + ' (en lloc de ' + def.title + ')');
+                    }
+                });
+                const bodyText = changes.length > 0
+                    ? 'Atenció, aquesta setmana hi ha un canvi a les coordinacions:\n• ' + changes.join('\n• ')
+                    : 'Recordatori de les coordinacions d\'aquesta setmana. Consulteu l\'apartat de Pati · Coord. per veure l\'organització.';
+                openPresetNotice(
+                    'Urgent',
+                    'Canvi en les coordinacions setmanals',
+                    bodyText
+                );
+            });
+
+            function publishNoticeFromForm() {
                 const tag = document.getElementById('notice-tag-input').value;
                 const title = document.getElementById('notice-title-input').value.trim();
                 const body = document.getElementById('notice-body-input').value.trim();
-                if (!title || !body) return;
+                if (!title || !body) return null;
+
                 const now = new Date();
                 const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
-                notices.unshift({ id: 'av_' + Date.now(), tag: tag, title: title, body: body, time: timeStr });
+
+                notices.unshift({
+                    id: 'av_' + Date.now(),
+                    tag: tag,
+                    title: title,
+                    body: body,
+                    time: timeStr
+                });
+
                 renderNotices();
                 document.getElementById('modal-notice').classList.add('hidden');
-                showToast('Avís publicat');
+                return { tag: tag, title: title, body: body };
+            }
+
+            document.getElementById('form-new-notice').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const created = publishNoticeFromForm();
+                if (created) {
+                    dispatchPushNotification(created.tag, created.title, created.body);
+                    const hasPushCloud = Boolean(localStorage.getItem('canaleta_os_app_id') && localStorage.getItem('canaleta_os_api_key'));
+                    showToast(hasPushCloud ? 'Avís publicat i notificació enviada al claustre!' : 'Avís publicat (connecta OneSignal per a push a tots els mòbils)');
+                }
             });
 
-            // --- MODAL EDITAR TORNS DE PATI ---
+            document.getElementById('btn-share-notice-whatsapp').addEventListener('click', function () {
+                const created = publishNoticeFromForm();
+                if (!created) {
+                    showToast('Omple el títol i la descripció de l\'avís');
+                    return;
+                }
+                dispatchPushNotification(created.tag, created.title, created.body);
+                const shareText = '📢 *Escola La Canaleta — ' + created.tag.toUpperCase() + '*\n*' + created.title + '*\n' + created.body + '\n\n👉 Obre l\'app del claustre: ' + window.location.href;
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Escola La Canaleta — ' + created.title,
+                        text: shareText
+                    }).catch(function () {});
+                } else {
+                    const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText);
+                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                }
+                showToast('Avís publicat i notificat');
+            });
+
+            // --- MODAL EDITAR TORNS DE PATI (ZONES I MESTRES EDITABLES) ---
+            const PATI_ZONE_COLORS = ['#f59e0b', '#2563eb', '#10b981', '#f43f5e', '#9E1F81', '#ea580c', '#009C82'];
+            const patiEditFields = document.getElementById('pati-edit-fields');
+
+            function appendPatiZoneRow(zoneName, staffName, color) {
+                const idx = patiEditFields.querySelectorAll('.pati-edit-row').length;
+                const rowColor = color || PATI_ZONE_COLORS[idx % PATI_ZONE_COLORS.length];
+                const row = document.createElement('div');
+                row.className = 'pati-edit-row bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2';
+                row.dataset.zoneColor = rowColor;
+                row.innerHTML =
+                    '<div class="flex items-center justify-between gap-2">' +
+                        '<div class="flex items-center gap-2">' +
+                            '<span class="w-3 h-3 rounded-full shrink-0" style="background-color:' + rowColor + '"></span>' +
+                            '<span class="pati-zone-label text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Zona ' + (idx + 1) + '</span>' +
+                        '</div>' +
+                        '<button type="button" class="rm-pati-zone px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px] hover:bg-rose-100" title="Eliminar zona">✕</button>' +
+                    '</div>' +
+                    '<input type="text" class="pati-zone-name w-full p-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Nom de la zona (Ex: Pati Infantil)" value="' + esc(zoneName || '') + '">' +
+                    '<input type="text" class="pati-zone-staff w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Mestres assignats (Ex: Anna i Marc)" value="' + esc(staffName || '') + '">';
+
+                row.querySelector('.rm-pati-zone').addEventListener('click', function () {
+                    row.remove();
+                    refreshPatiZoneRows();
+                });
+
+                patiEditFields.appendChild(row);
+                refreshPatiZoneRows();
+            }
+
+            function refreshPatiZoneRows() {
+                const rows = patiEditFields.querySelectorAll('.pati-edit-row');
+                rows.forEach(function (row, i) {
+                    row.querySelector('.pati-zone-label').textContent = 'Zona ' + (i + 1);
+                    const rmBtn = row.querySelector('.rm-pati-zone');
+                    rmBtn.classList.toggle('hidden', rows.length <= 1);
+                });
+            }
+
             document.getElementById('btn-edit-pati').addEventListener('click', function () {
-                const dayObj = patiData[selectedPatiDay];
-                document.getElementById('modal-pati-title').textContent = 'Editar torns · ' + dayObj.name;
-                document.getElementById('pati-edit-fields').innerHTML = dayObj.zones.map(function (z, idx) {
-                    return (
-                        '<div>' +
-                            '<label class="block font-bold text-slate-600 mb-1">' + esc(z.zone) + '</label>' +
-                            '<input type="text" data-pati-idx="' + idx + '" value="' + esc(z.staff) + '" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]">' +
-                        '</div>'
-                    );
-                }).join('');
+                const store = getActivePatiStore();
+                const dayObj = store[selectedPatiDay];
+                const modeLabel = selectedPatiMode === 'rain' ? 'Pati de pluja' : 'Pati normal';
+                document.getElementById('modal-pati-title').textContent = 'Editar ' + modeLabel + ' · ' + dayObj.name;
+                document.getElementById('pati-sync-week-zones').checked = false;
+                patiEditFields.innerHTML = '';
+                dayObj.zones.forEach(function (z) {
+                    appendPatiZoneRow(z.zone, z.staff, z.color);
+                });
                 document.getElementById('modal-pati').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-add-pati-zone').addEventListener('click', function () {
+                appendPatiZoneRow('', '', null);
             });
 
             document.getElementById('form-edit-pati').addEventListener('submit', function (e) {
                 e.preventDefault();
-                const dayObj = patiData[selectedPatiDay];
-                document.querySelectorAll('[data-pati-idx]').forEach(function (inp) {
-                    const idx = Number(inp.dataset.patiIdx);
-                    dayObj.zones[idx].staff = inp.value.trim() || 'Pendent d\'assignar';
+                const store = getActivePatiStore();
+                const dayObj = store[selectedPatiDay];
+                const rows = Array.from(patiEditFields.querySelectorAll('.pati-edit-row'));
+                const updatedZones = rows.map(function (row, idx) {
+                    const zoneVal = row.querySelector('.pati-zone-name').value.trim() || ('Zona ' + (idx + 1));
+                    const staffVal = row.querySelector('.pati-zone-staff').value.trim() || '—';
+                    return {
+                        zone: zoneVal,
+                        staff: staffVal,
+                        color: row.dataset.zoneColor || PATI_ZONE_COLORS[idx % PATI_ZONE_COLORS.length]
+                    };
                 });
+
+                dayObj.zones = updatedZones;
+
+                if (document.getElementById('pati-sync-week-zones').checked) {
+                    ['dl', 'dt', 'dc', 'dj', 'dv'].forEach(function (dayKey) {
+                        if (dayKey === selectedPatiDay) return;
+                        const existingDay = store[dayKey];
+                        existingDay.zones = updatedZones.map(function (uz, idx) {
+                            const prevStaff = existingDay.zones[idx] ? existingDay.zones[idx].staff : '—';
+                            return {
+                                zone: uz.zone,
+                                staff: prevStaff,
+                                color: uz.color
+                            };
+                        });
+                    });
+                }
+
                 renderPati();
                 document.getElementById('modal-pati').classList.add('hidden');
                 showToast('Torns de ' + dayObj.name + ' actualitzats');
+            });
+
+            // --- MODAL EDITAR COORDINACIONS SETMANALS ---
+            const reunionsEditFields = document.getElementById('reunions-edit-fields');
+
+            function populateReunionsEditFields() {
+                reunionsEditFields.innerHTML = weeklyCoordinations.map(function (item, idx) {
+                    return (
+                        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">' +
+                            '<div class="flex items-center gap-2">' +
+                                '<span class="w-3 h-3 rounded-full shrink-0" style="background-color:' + item.hex + '"></span>' +
+                                '<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">' + esc(item.day) + '</span>' +
+                            '</div>' +
+                            '<input type="text" data-reunion-title="' + idx + '" value="' + esc(item.title) + '" placeholder="Ex: FIC, Comissions, Claustre..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
+                            '<input type="text" data-reunion-desc="' + idx + '" value="' + esc(item.desc) + '" placeholder="Descripció breu de la sessió" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
+                        '</div>'
+                    );
+                }).join('');
+            }
+
+            document.getElementById('btn-edit-reunions').addEventListener('click', function () {
+                populateReunionsEditFields();
+                document.getElementById('modal-reunions').classList.remove('hidden');
+            });
+
+            document.getElementById('form-edit-reunions').addEventListener('submit', function (e) {
+                e.preventDefault();
+                weeklyCoordinations.forEach(function (item, idx) {
+                    const tInp = reunionsEditFields.querySelector('[data-reunion-title="' + idx + '"]');
+                    const dInp = reunionsEditFields.querySelector('[data-reunion-desc="' + idx + '"]');
+                    if (tInp && tInp.value.trim()) item.title = tInp.value.trim();
+                    if (dInp) item.desc = dInp.value.trim() || 'Sessió de coordinació';
+                });
+                renderCoordinations();
+                document.getElementById('modal-reunions').classList.add('hidden');
+                showToast('Coordinacions de la setmana actualitzades');
+            });
+
+            document.getElementById('btn-reset-reunions').addEventListener('click', function () {
+                weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
+                populateReunionsEditFields();
+                renderCoordinations();
+                showToast('Setmana habitual restaurada');
             });
 
             // --- TANCAR MODALS ---
@@ -1518,8 +2132,14 @@
                 renderPolls();
             }
 
-            enterApp('admin');
+            setTodayHeader();
             switchTab('inici');
+
+            // Si ja havia iniciat sessió en els darrers 30 dies, entra automàticament
+            const savedRole = getSavedSessionRole();
+            if (savedRole === 'admin' || savedRole === 'staff') {
+                enterApp(savedRole, false);
+            }
         });
     </script>
 </body>
