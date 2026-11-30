@@ -5,133 +5,153 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="La Canaleta">
-    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
-    <link id="favicon-link" rel="icon" type="image/png" href="">
+    <meta name="application-name" content="La Canaleta">
+    <meta name="theme-color" content="#223447">
+    <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-icon" rel="icon" type="image/png" href="">
     <title>Escola La Canaleta — Canal de difusió</title>
-    <script>
-        (function () {
-            try {
-                var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
-                    '<rect width="200" height="200" fill="#ffffff"/>' +
-                    '<g transform="translate(0, 4.5)">' +
-                        '<polygon points="41,15 144,54 73,86 58,50" fill="#F9C916"/>' +
-                        '<polygon points="58,50 88,122 18,148" fill="#009C82"/>' +
-                        '<polygon points="108,70 144,54 159,90 123,106" fill="#223447"/>' +
-                        '<polygon points="144,54 179,39 159,90" fill="#D6143A"/>' +
-                        '<polygon points="88,122 159,90 138,142" fill="#0068B7"/>' +
-                        '<polygon points="52,135 88,122 103,157" fill="#9E1F81"/>' +
-                        '<polygon points="88,122 138,142 155,176 103,157" fill="#223447"/>' +
-                    '</g></svg>';
-                var img = new Image();
-                img.onload = function () {
-                    var canvas = document.createElement('canvas');
-                    canvas.width = 512;
-                    canvas.height = 512;
-                    var ctx = canvas.getContext('2d');
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, 512, 512);
-                    ctx.drawImage(img, 36, 36, 440, 440);
-                    var pngUrl = canvas.toDataURL('image/png');
-                    var appleLink = document.getElementById('apple-touch-icon-link');
-                    var favLink = document.getElementById('favicon-link');
-                    if (appleLink) appleLink.href = pngUrl;
-                    if (favLink) favLink.href = pngUrl;
-                };
-                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-            } catch (e) {}
-        })();
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Genera automàticament el logotip oficial (molinet de colors) en PNG d'alta resolució per a l'escriptori d'iPhone i Android
+        (function () {
+            try {
+                var size = 512;
+                var canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                var ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                // Fons blanc polit
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, size, size);
+
+                // Escala i centrat del molinet oficial (viewBox 200x191)
+                var padding = 54;
+                var drawSize = size - padding * 2;
+                var scale = drawSize / 200;
+                ctx.save();
+                ctx.translate(padding, padding + (drawSize - 191 * scale) / 2);
+                ctx.scale(scale, scale);
+
+                function drawPoly(pts, color) {
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0][0], pts[0][1]);
+                    for (var i = 1; i < pts.length; i++) {
+                        ctx.lineTo(pts[i][0], pts[i][1]);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                }
+
+                drawPoly([[41,15], [144,54], [73,86], [58,50]], '#F9C916');
+                drawPoly([[58,50], [88,122], [18,148]], '#009C82');
+                drawPoly([[108,70], [144,54], [159,90], [123,106]], '#223447');
+                drawPoly([[144,54], [179,39], [159,90]], '#D6143A');
+                drawPoly([[88,122], [159,90], [138,142]], '#0068B7');
+                drawPoly([[52,135], [88,122], [103,157]], '#9E1F81');
+                drawPoly([[88,122], [138,142], [155,176], [103,157]], '#223447');
+                ctx.restore();
+
+                var pngUrl = canvas.toDataURL('image/png');
+                var appleLink = document.getElementById('apple-touch-icon');
+                var favLink = document.getElementById('favicon-icon');
+                if (appleLink) appleLink.href = pngUrl;
+                if (favLink) favLink.href = pngUrl;
+            } catch (e) {}
+        })();
+    </script>
     <style>
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #e2e8f0;
             -webkit-tap-highlight-color: transparent;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        @keyframes fadeUp {
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeSlideIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-view { animation: fadeUp 0.18s ease-out forwards; }
+        .animate-view {
+            animation: fadeSlideIn 0.2s ease-out forwards;
+        }
         .canaleta-header {
-            background: linear-gradient(135deg, #223447 0%, #1b2c3d 55%, #0068B7 100%);
+            background: linear-gradient(135deg, #223447 0%, #0068B7 58%, #009C82 100%);
         }
         .canaleta-ribbon {
-            background: linear-gradient(90deg, #F9C916 0%, #D6143A 20%, #9E1F81 40%, #0068B7 65%, #009C82 85%, #223447 100%);
+            background: linear-gradient(90deg, #F9C916 0%, #009C82 25%, #0068B7 50%, #9E1F81 75%, #D6143A 100%);
         }
     </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4 text-slate-800">
+<body class="min-h-screen flex items-center justify-center sm:p-4 text-slate-900">
 
-    <!-- CONTENIDOR MÒBIL -->
-    <div class="w-full max-w-[480px] min-h-screen sm:min-h-[820px] sm:h-[860px] bg-[#f8fafc] sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200 flex flex-col relative overflow-hidden">
+    <!-- CONTENIDOR PRINCIPAL -->
+    <div id="app-shell" class="w-full max-w-[480px] h-[100dvh] sm:h-[850px] bg-[#f8fafc] sm:rounded-[32px] sm:shadow-2xl sm:border sm:border-slate-200/90 flex flex-col overflow-hidden relative">
 
         <!-- ========================================================= -->
-        <!-- PANTALLA 1: ACCÉS / BLOQUEIG (LOGIN)                      -->
+        <!-- PANTALLA 1: ACCÉS RESTRINGIT (LOGIN)                      -->
         <!-- ========================================================= -->
-        <div id="login-screen" class="flex-1 flex flex-col justify-between p-6 bg-white z-30">
-            <div class="canaleta-ribbon h-1.5 -mx-6 -mt-6 mb-4"></div>
-
-            <div class="pt-4 flex flex-col items-center text-center">
-                <!-- Logotip oficial exacte (molinet geomètric Escola La Canaleta) -->
-                <div class="w-28 h-28 rounded-3xl bg-white shadow-md border border-slate-200/80 flex items-center justify-center p-2.5 mb-4 overflow-hidden">
+        <div id="login-screen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto no-scrollbar bg-white">
+            <div class="pt-6 text-center space-y-3">
+                <div class="w-24 h-24 mx-auto rounded-3xl bg-white shadow-lg shadow-slate-900/10 border border-slate-100 flex items-center justify-center p-3">
                     <svg viewBox="0 0 200 191" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logotip Escola La Canaleta">
-                        <!-- 1. Groc daurat (punta superior esquerra) -->
                         <polygon points="41,15 144,54 73,86 58,50" fill="#F9C916"/>
-                        <!-- 2. Verd turquesa (punta inferior esquerra) -->
                         <polygon points="58,50 88,122 18,148" fill="#009C82"/>
-                        <!-- 3. Blau marí fosc (quadrat superior dret) -->
                         <polygon points="108,70 144,54 159,90 123,106" fill="#223447"/>
-                        <!-- 4. Vermell carmesí (punta superior dreta) -->
                         <polygon points="144,54 179,39 159,90" fill="#D6143A"/>
-                        <!-- 5. Blau elèctric (triangle dret inferior) -->
                         <polygon points="88,122 159,90 138,142" fill="#0068B7"/>
-                        <!-- 6. Lila / Magenta (triangle inferior esquerre) -->
                         <polygon points="52,135 88,122 103,157" fill="#9E1F81"/>
-                        <!-- 7. Blau marí fosc (punta inferior dreta) -->
                         <polygon points="88,122 138,142 155,176 103,157" fill="#223447"/>
                     </svg>
                 </div>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-[#223447] border border-slate-200 mb-2">
-                    <span class="w-2 h-2 rounded-full bg-[#009C82]"></span>
-                    <span>Accés restringit · Claustre</span>
-                </span>
-                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Escola La Canaleta</h1>
-                <p class="text-xs text-slate-500 mt-1">Canal de difusió intern del centre</p>
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-[#223447] text-[11px] font-bold uppercase tracking-wider mb-1">
+                        Accés restringit al personal
+                    </span>
+                    <h1 class="text-2xl font-extrabold tracking-tight text-[#223447]">Escola La Canaleta</h1>
+                    <p class="text-sm text-slate-500 mt-0.5">Canal de difusió · Claustre i Comunicació</p>
+                </div>
             </div>
 
-            <form id="login-form" class="space-y-4 my-auto py-4" novalidate>
+            <!-- Formulari d'accés -->
+            <form id="login-form" class="my-6 space-y-4">
                 <div>
                     <label for="password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                        Contrasenya d'accés
+                        Clau d'accés del centre
                     </label>
                     <div class="relative">
                         <input
                             type="password"
                             id="password-input"
+                            required
                             autocomplete="current-password"
                             placeholder="Introdueix la contrasenya..."
-                            class="w-full px-4 py-3.5 pr-12 rounded-2xl border border-slate-300 bg-slate-50 text-slate-900 font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb] focus:bg-white transition-all"
+                            class="w-full pl-4 pr-12 py-3.5 rounded-2xl border border-slate-300 bg-slate-50 text-base font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0068B7] focus:border-[#0068B7] focus:bg-white transition-all"
                         >
                         <button
                             type="button"
                             id="toggle-password-btn"
                             aria-label="Mostrar o amagar contrasenya"
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors"
+                            class="absolute inset-y-0 right-0 px-3.5 flex items-center text-slate-400 hover:text-[#223447] transition-colors"
                         >
                             <svg id="icon-eye-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                <circle cx="12" cy="12" r="3"/>
                             </svg>
                             <svg id="icon-eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
                             </svg>
                         </button>
                     </div>
@@ -196,7 +216,6 @@
                         <span>Surt</span>
                     </button>
                 </div>
-                <!-- Franja subtil amb tots els colors de l'escola -->
                 <div class="canaleta-ribbon h-1 w-full"></div>
             </header>
 
@@ -224,18 +243,18 @@
                 </div>
 
                 <!-- ================================================= -->
-                <!-- PESTANYA 1: INICI (ORDRE EXACTE DEMANAT)          -->
+                <!-- PESTANYA 1: INICI                                 -->
                 <!-- ================================================= -->
                 <section id="view-inici" class="space-y-4 animate-view">
 
-                    <!-- 1) A DALT DE TOT: ELS 3 ACCESSOS PRINCIPALS AMB ELS COLORS DEL LOGOTIP DE FONS -->
+                    <!-- 1) ACCESSOS PRINCIPALS -->
                     <div class="space-y-2.5">
                         <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-0.5">
                             Accessos principals
                         </h2>
 
                         <div class="space-y-2.5">
-                            <!-- Accés 1: Substitucions d'avui (Verd turquesa del logo #009C82) -->
+                            <!-- Accés 1: Substitucions d'avui -->
                             <div class="w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-2 text-white">
                                 <a
                                     href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
@@ -273,7 +292,7 @@
                                 </div>
                             </div>
 
-                            <!-- Accés 2: Keep in Mind (Groc daurat del logo #F9C916 amb text blau marí fosc #223447) -->
+                            <!-- Accés 2: Keep in Mind -->
                             <div class="w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex items-center justify-between gap-2 text-[#223447]">
                                 <a
                                     href="https://docs.google.com/document/d/14hfdzArSI8Q8JIRIR9DiKNOTHAqjAFE9dCCHzdQrQOI/edit?tab=t.0"
@@ -311,7 +330,7 @@
                                 </div>
                             </div>
 
-                            <!-- Accés 3: Calendari de l'escola (Blau elèctric del logo #0068B7) -->
+                            <!-- Accés 3: Calendari de l'escola -->
                             <a
                                 href="https://calendar.google.com"
                                 target="_blank"
@@ -334,7 +353,7 @@
                         </div>
                     </div>
 
-                    <!-- 2) JUST A SOTA: COORDINACIÓ D'AVUI (EN LILA CANALETA #9E1F81) + PÍNDOLES -->
+                    <!-- 2) COORDINACIÓ D'AVUI (LILA CANALETA) + PÍNDOLES -->
                     <div id="today-coord-card" class="bg-[#9E1F81]/[0.06] border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
                         <div class="flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-3 min-w-0">
@@ -356,11 +375,10 @@
                             </span>
                         </div>
 
-                        <!-- 5 píndoles de colors de Dl a Dv d'un cop d'ull -->
                         <div id="today-coord-pills" class="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#9E1F81]/15"></div>
                     </div>
 
-                    <!-- 3) A SOTA: ÚLTIMA HORA · AVISOS DEL CLAUSTRE -->
+                    <!-- 3) ÚLTIMA HORA · AVISOS DEL CLAUSTRE -->
                     <div class="space-y-3 pt-0.5">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
@@ -483,7 +501,7 @@
                             <button type="button" data-day="dv" class="pati-day-btn py-2.5 rounded-xl text-xs font-extrabold transition-all">Dv</button>
                         </div>
 
-                        <!-- Targetes per zones -->
+                        <!-- Targetes per zones amb botó d'avisar relleu per a Cap d'estudis -->
                         <div id="pati-zones-list" class="space-y-2.5"></div>
                     </div>
 
@@ -552,12 +570,12 @@
                         <span class="w-1.5 h-8 rounded-full bg-[#ea580c] shrink-0"></span>
                         <div>
                             <h2 class="font-extrabold text-lg text-slate-900">Recursos del centre</h2>
-                            <p class="text-xs text-slate-500">Documentació oficial i enllaços del curs</p>
+                            <p class="text-xs text-slate-500">Documentació oficial, guies i enllaços del curs</p>
                         </div>
                     </div>
 
                     <div class="space-y-3">
-                        <!-- 1. Menú del menjador (Targeta destacada Taronja Coral) -->
+                        <!-- 1. Menú del menjador -->
                         <a
                             href="https://agora.xtec.cat/escolalacanaleta/categoria/menjador-escolar/"
                             target="_blank"
@@ -581,7 +599,31 @@
                             </div>
                         </a>
 
-                        <!-- 2. Normativa i Pla de Centre -->
+                        <!-- 2. Kit de supervivència -->
+                        <a
+                            href="https://docs.google.com/document/d/1iO32_lU76kB2kL2k_f8dI577g7X7T1nZ6a4_kM5_L90/edit?usp=sharing"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="block bg-white hover:bg-[#9E1F81]/[0.05] border border-slate-200 hover:border-[#9E1F81]/35 rounded-2xl p-4 shadow-xs transition-all"
+                        >
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3.5 min-w-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-[#9E1F81]/10 text-[#9E1F81] border border-[#9E1F81]/25 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <h3 class="font-extrabold text-sm text-slate-900 truncate">Kit de supervivència</h3>
+                                            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-[#9E1F81]/10 text-[#9E1F81] shrink-0">Guia</span>
+                                        </div>
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Funcionament bàsic i info clau per a mestres nous</p>
+                                    </div>
+                                </div>
+                                <svg class="w-4 h-4 text-[#9E1F81] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                            </div>
+                        </a>
+
+                        <!-- 3. Normativa i Pla de Centre -->
                         <a
                             href="https://agora.xtec.cat/escolalacanaleta/documents-del-centre/"
                             target="_blank"
@@ -602,28 +644,28 @@
                             </div>
                         </a>
 
-                        <!-- 3. Kit de supervivència -->
+                        <!-- 4. Autoritzacions i Sortides -->
                         <a
-                            href="https://docs.google.com/document/d/13chRLBkOZrQCqFJRb8wmw4EckmFEz19cKrcxKN-eFgo/edit?usp=drivesdk"
+                            href="https://agora.xtec.cat/escolalacanaleta/"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="block bg-white hover:bg-[#fff7ed]/60 border border-slate-200 hover:border-orange-200 rounded-2xl p-4 shadow-xs transition-all"
                         >
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xl bg-purple-50 text-[#9E1F81] border border-purple-200/70 flex items-center justify-center shrink-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-[#fff7ed] text-[#f97316] border border-orange-200/70 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="font-extrabold text-sm text-slate-900 truncate">Kit de supervivència</h3>
-                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Guia pràctica i recursos bàsics del centre</p>
+                                        <h3 class="font-extrabold text-sm text-slate-900 truncate">Autoritzacions i Sortides</h3>
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Models de permisos, colònies i excursions</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-[#f97316] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
                             </div>
                         </a>
 
-                        <!-- 4. Docs de Claustre -->
+                        <!-- 5. Docs de Claustre (Unitat compartida directa) -->
                         <a
                             href="https://drive.google.com/drive/folders/0ABPryHWWGOIYUk9PVA"
                             target="_blank"
@@ -637,7 +679,7 @@
                                     </div>
                                     <div class="min-w-0">
                                         <h3 class="font-extrabold text-sm text-slate-900 truncate">Docs de Claustre</h3>
-                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Carpeta compartida de Google Drive (@lacanaleta.cat)</p>
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Unitat compartida de Google Drive (@lacanaleta.cat)</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-[#ea580c] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -645,236 +687,308 @@
                         </a>
                     </div>
 
-                    <!-- Insígnia de seguretat -->
-                    <div class="bg-[#fff7ed] border border-orange-200/80 rounded-2xl p-4 flex items-start gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#ea580c] to-[#f97316] text-white flex items-center justify-center shrink-0 mt-0.5">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <!-- TARGETA D'INFORMACIÓ INSTITUCIONAL DE L'ESCOLA LA CANALETA -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-[#223447] text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-extrabold text-sm text-slate-900 truncate">Dades de l'Escola La Canaleta</h3>
+                                    <p class="text-[11px] text-slate-500 truncate">Toca qualsevol dada per copiar-la al moment</p>
+                                </div>
+                            </div>
                         </div>
-                        <div class="text-xs space-y-1">
-                            <p class="font-extrabold text-slate-900">Entorn intern · Escola La Canaleta</p>
-                            <p class="text-slate-600 leading-relaxed">Accés protegit per al claustre amb recursos vinculats als comptes <span class="font-semibold text-[#ea580c]">@lacanaleta.cat</span>.</p>
+
+                        <!-- Codi de centre i NIF copiables amb un toc -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button
+                                type="button"
+                                data-copy-text="43011492"
+                                data-copy-label="Codi de centre copiat: 43011492"
+                                class="text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all group"
+                            >
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Codi de centre</span>
+                                <div class="flex items-center justify-between gap-1 mt-0.5">
+                                    <span class="font-mono font-extrabold text-xs text-slate-900">43011492</span>
+                                    <span class="text-[10px] font-bold text-[#0068B7]">Copiar</span>
+                                </div>
+                            </button>
+
+                            <button
+                                type="button"
+                                data-copy-text="S4300279I"
+                                data-copy-label="NIF copiat: S4300279I"
+                                class="text-left p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all group"
+                            >
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">NIF</span>
+                                <div class="flex items-center justify-between gap-1 mt-0.5">
+                                    <span class="font-mono font-extrabold text-xs text-slate-900">S4300279I</span>
+                                    <span class="text-[10px] font-bold text-[#0068B7]">Copiar</span>
+                                </div>
+                            </button>
                         </div>
+
+                        <!-- Adreça completa escrita directament -->
+                        <button
+                            type="button"
+                            data-copy-text="Escola La Canaleta · Carrer d'Alfons I, 18 · 43480 Vila-seca (Tarragona)"
+                            data-copy-label="Adreça copiada"
+                            class="w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all"
+                        >
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-7 h-7 rounded-lg bg-[#009C82]/15 text-[#009C82] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><circle cx="12" cy="11" r="3"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Adreça</span>
+                                    <p class="font-extrabold text-xs text-slate-900">Carrer d'Alfons I, 18</p>
+                                    <p class="text-[11px] font-semibold text-slate-600">43480 Vila-seca (Tarragona)</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] font-bold text-[#009C82] shrink-0">Copiar</span>
+                        </button>
+
+                        <!-- Telèfon i correu electrònic escrits directament -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button
+                                type="button"
+                                data-copy-text="977 78 35 65"
+                                data-copy-label="Telèfon copiat: 977 78 35 65"
+                                class="text-left flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all"
+                            >
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg bg-[#0068B7]/15 text-[#0068B7] flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Telèfon</span>
+                                        <span class="font-extrabold text-xs text-slate-900">977 78 35 65</span>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold text-[#0068B7] shrink-0">Copiar</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                data-copy-text="e3011492@xtec.cat"
+                                data-copy-label="Correu copiat: e3011492@xtec.cat"
+                                class="text-left flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all"
+                            >
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <span class="w-7 h-7 rounded-lg bg-[#ea580c]/15 text-[#ea580c] flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    </span>
+                                    <div class="min-w-0">
+                                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Correu</span>
+                                        <span class="font-extrabold text-xs text-slate-900 truncate block">e3011492@xtec.cat</span>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold text-[#ea580c] shrink-0">Copiar</span>
+                            </button>
+                        </div>
+
+                        <!-- Web oficial escrit directament -->
+                        <button
+                            type="button"
+                            data-copy-text="https://agora.xtec.cat/escolalacanaleta/"
+                            data-copy-label="Enllaç del web copiat"
+                            class="w-full text-left flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:scale-[0.99] border border-slate-200/80 transition-all"
+                        >
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Web del centre</span>
+                                <span class="font-mono font-bold text-[11px] text-slate-800 truncate block">agora.xtec.cat/escolalacanaleta/</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-[#223447] shrink-0">Copiar</span>
+                        </button>
                     </div>
                 </section>
             </main>
 
-            <!-- BARRA DE NAVEGACIÓ INFERIOR FIXA (4 PESTANYES AMB ELS 4 COLORS CANALETA) -->
+            <!-- BARRA DE NAVEGACIÓ INFERIOR -->
             <nav class="bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shrink-0 z-20">
                 <button type="button" data-tab="inici" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-[#2563eb]">
-                    <div class="nav-pill px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1V9.5z"/></svg>
-                    </div>
-                    <span class="text-[11px] font-bold">Inici</span>
+                    <span class="nav-pill px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    </span>
+                    <span class="text-[10px] font-extrabold">Inici</span>
                 </button>
 
                 <button type="button" data-tab="pati" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-                    </div>
-                    <span class="text-[11px] font-semibold">Pati · Coord.</span>
+                    </span>
+                    <span class="text-[10px] font-extrabold">Pati · Coord.</span>
                 </button>
 
                 <button type="button" data-tab="enquestes" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/></svg>
-                    </div>
-                    <span class="text-[11px] font-semibold">Enquestes</span>
+                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    </span>
+                    <span class="text-[10px] font-extrabold">Enquestes</span>
                 </button>
 
                 <button type="button" data-tab="recursos" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
-                    </div>
-                    <span class="text-[11px] font-semibold">Recursos</span>
+                    </span>
+                    <span class="text-[10px] font-extrabold">Recursos</span>
                 </button>
             </nav>
         </div>
 
         <!-- ========================================================= -->
-        <!-- MODALS                                                    -->
+        <!-- MODALS DE GESTIÓ                                          -->
         <!-- ========================================================= -->
 
-        <!-- Modal Nou Avís (Blau viu) -->
-        <div id="modal-notice" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-new-notice" class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+        <!-- MODAL 1: CONFIGURACIÓ NOTIFICACIONS PUSH (ONESIGNAL) -->
+        <div id="modal-cloud-setup" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-cloud-setup" class="w-full bg-white rounded-3xl p-5 shadow-2xl space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 class="font-extrabold text-base text-slate-900">Nou avís del claustre</h3>
-                    <button type="button" data-close-modal="modal-notice" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-                </div>
-                <div class="space-y-3 text-xs">
                     <div>
-                        <label class="block font-bold text-slate-600 mb-1">Categoria de l'avís</label>
-                        <select id="notice-tag-input" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
-                            <option value="Urgent">Urgent (Coral / Vermell)</option>
-                            <option value="Recordatori">Recordatori (Ambre daurat)</option>
-                            <option value="Acte">Acte / Sortida (Verd maragda)</option>
-                            <option value="Secretaria">Secretaria (Blau viu)</option>
-                        </select>
+                        <h3 class="font-extrabold text-base text-slate-900">Notificacions Push al mòbil</h3>
+                        <p class="text-[11px] text-slate-500">Connecta OneSignal perquè arribin avisos al claustre</p>
                     </div>
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Títol de l'avís</label>
-                        <input type="text" id="notice-title-input" required placeholder="Ex: Avui fem pati cobert per pluja" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">Descripció</label>
-                        <textarea id="notice-body-input" rows="3" required placeholder="Detalla les indicacions per al claustre..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-[#2563eb]"></textarea>
-                    </div>
+                    <button type="button" data-close-modal="modal-cloud-setup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
                 </div>
-                <div class="space-y-2">
-                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        <span>Publicar i enviar notificació al claustre</span>
-                    </button>
-                    <button type="button" id="btn-share-notice-whatsapp" class="w-full py-3 rounded-2xl bg-[#009C82]/10 hover:bg-[#009C82]/20 text-[#007a65] border border-[#009C82]/30 font-bold text-xs flex items-center justify-center gap-2 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                        <span>Publicar + compartir còpia per WhatsApp / Correu</span>
-                    </button>
-                </div>
-            </form>
-        </div>
 
-        <!-- Modal Configuració Notificacions Push (OneSignal) -->
-        <div id="modal-cloud-setup" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-cloud-setup" class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Notificacions Push del Centre</h3>
-                        <p class="text-[11px] text-slate-500">Connexió gratuïta amb OneSignal per avisar al mòbil</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-cloud-setup" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-                </div>
                 <div class="space-y-3 text-xs">
-                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-950 space-y-1">
-                        <p class="font-extrabold">Com funciona l'enviament automàtic:</p>
-                        <p class="text-[11px] text-blue-900 leading-relaxed">
-                            Quan enganxis aquí l'<strong>App ID</strong> i la <strong>REST API Key</strong> gratuïts de OneSignal, cada avís que publiquis enviarà una notificació real a la pantalla bloquejada de tots els mestres subscrits.
-                        </p>
-                    </div>
                     <div>
                         <label class="block font-bold text-slate-600 mb-1">OneSignal App ID</label>
-                        <input type="text" id="onesignal-app-id" placeholder="Ex: 8f3a12bc-45d6-78e9-a012-3456789abcde" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                        <input type="text" id="onesignal-app-id" placeholder="Ex: 12345678-abcd-..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-600 mb-1">OneSignal REST API Key</label>
-                        <input type="password" id="onesignal-api-key" placeholder="Enganxa la clau REST API..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                        <input type="password" id="onesignal-api-key" placeholder="Clau REST API de OneSignal" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
                     </div>
                 </div>
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#223447] hover:bg-[#192736] text-white font-bold text-xs shadow-md transition-all">
-                    Desar connexió de notificacions
+
+                <button type="submit" class="w-full py-3 rounded-2xl canaleta-header text-white font-extrabold text-sm shadow-md">
+                    Desa la configuració
                 </button>
             </form>
         </div>
 
-        <!-- Modal Editar Torns de Pati (Verd maragda) -->
-        <div id="modal-pati" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-edit-pati" class="bg-white w-full max-h-[90%] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-                    <div>
-                        <h3 id="modal-pati-title" class="font-extrabold text-base text-slate-900">Editar torns de pati</h3>
-                        <p class="text-[11px] text-slate-500">Modifica el nom de cada zona i els mestres assignats</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-pati" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+        <!-- MODAL 2: NOU AVÍS AL CLAUSTRE -->
+        <div id="modal-notice" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-new-notice" class="w-full bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-extrabold text-base text-slate-900">Publicar nou avís</h3>
+                    <button type="button" data-close-modal="modal-notice" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
                 </div>
 
-                <div class="overflow-y-auto no-scrollbar py-3 space-y-3 flex-1">
-                    <div id="pati-edit-fields" class="space-y-3 text-xs"></div>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Etiqueta de l'avís</label>
+                        <select id="notice-tag-input" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                            <option value="Urgent">Urgent</option>
+                            <option value="Recordatori">Recordatori</option>
+                            <option value="Acte">Acte</option>
+                            <option value="Secretaria">Secretaria</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Títol</label>
+                        <input type="text" id="notice-title-input" required placeholder="Escriu un títol breu i clar..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Missatge</label>
+                        <textarea id="notice-body-input" rows="3" required placeholder="Detalla l'avís per al claustre..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2563eb]"></textarea>
+                    </div>
+                </div>
 
-                    <button
-                        type="button"
-                        id="btn-add-pati-zone"
-                        class="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-400 bg-[#ecfdf5] hover:bg-emerald-100/70 text-[#059669] font-bold text-xs transition-all"
-                    >
-                        + Afegir nova zona de pati
+                <div class="grid grid-cols-1 gap-2 pt-1">
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-extrabold text-sm shadow-md transition-all">
+                        Publica i envia notificació
                     </button>
+                    <button type="button" id="btn-share-notice-whatsapp" class="w-full py-2.5 rounded-2xl bg-[#009C82]/10 hover:bg-[#009C82]/20 text-[#009C82] border border-[#009C82]/25 font-extrabold text-xs transition-all">
+                        Publica i comparteix per WhatsApp / Mòbil
+                    </button>
+                </div>
+            </form>
+        </div>
 
-                    <label class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs cursor-pointer select-none">
-                        <input type="checkbox" id="pati-sync-week-zones" class="w-4 h-4 rounded accent-[#059669]">
-                        <span class="font-semibold text-slate-700">Aplica aquests mateixos noms de zones a tots els dies de la setmana (Dl–Dv)</span>
+        <!-- MODAL 3: EDITAR TORNS DE PATI -->
+        <div id="modal-pati" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-edit-pati" class="w-full max-h-[88dvh] flex flex-col bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <h3 id="modal-pati-title" class="font-extrabold text-base text-slate-900">Editar torns de pati</h3>
+                    <button type="button" data-close-modal="modal-pati" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div id="pati-edit-fields" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 pr-0.5 text-xs"></div>
+
+                <div class="space-y-2.5 pt-2 border-t border-slate-100 shrink-0">
+                    <button type="button" id="btn-add-pati-zone" class="w-full py-2 rounded-xl border border-dashed border-slate-300 hover:border-[#059669] text-slate-600 hover:text-[#059669] text-xs font-extrabold transition-colors">
+                        + Afegir una nova zona
+                    </button>
+                    <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="pati-sync-week-zones" class="rounded text-[#059669]">
+                        <span>Aplicar els noms d'aquestes zones a tota la setmana</span>
                     </label>
-                </div>
-
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs shadow-md shrink-0 mt-1 transition-all">
-                    Desar canvis del pati
-                </button>
-            </form>
-        </div>
-
-        <!-- Modal Editar Coordinacions Setmanals (Lila Canaleta #9E1F81) -->
-        <div id="modal-reunions" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-edit-reunions" class="bg-white w-full max-h-[90%] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-                    <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Editar coordinacions de la setmana</h3>
-                        <p class="text-[11px] text-slate-500">Adapta qualsevol dia (Ex: canviar Comissions per FIC)</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-reunions" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-                </div>
-
-                <div id="reunions-edit-fields" class="overflow-y-auto no-scrollbar py-3 space-y-2.5 text-xs flex-1"></div>
-
-                <div class="space-y-2 shrink-0 pt-2 border-t border-slate-100">
-                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#9E1F81] hover:bg-[#82186a] text-white font-bold text-xs shadow-md transition-all">
-                        Desar coordinacions
-                    </button>
-                    <button type="button" id="btn-reset-reunions" class="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all">
-                        Restaurar setmana habitual (Comissions · Comunitats · Nivells...)
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-sm shadow-md">
+                        Desar canvis de pati
                     </button>
                 </div>
             </form>
         </div>
 
-        <!-- Modal Nova Enquesta (Ambre daurat) -->
-        <div id="modal-poll" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <form id="form-new-poll" class="bg-white w-full max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl overflow-hidden">
+        <!-- MODAL 4: EDITAR COORDINACIONS SETMANALS -->
+        <div id="modal-reunions" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-edit-reunions" class="w-full max-h-[88dvh] flex flex-col bg-white rounded-3xl p-5 shadow-2xl space-y-3">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
-                    <h3 class="font-extrabold text-base text-slate-900">Nova enquesta</h3>
-                    <button type="button" data-close-modal="modal-poll" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
+                    <h3 class="font-extrabold text-base text-slate-900">Editar coordinacions setmanals</h3>
+                    <button type="button" data-close-modal="modal-reunions" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
                 </div>
 
-                <div class="space-y-3.5 text-xs overflow-y-auto no-scrollbar py-3 flex-1 min-h-0">
-                    <div>
-                        <label for="poll-question-input" class="block font-bold text-slate-600 mb-1">Pregunta o títol de l'enquesta</label>
-                        <input
-                            type="text"
-                            id="poll-question-input"
-                            required
-                            placeholder="Ex: Tens alguna al·lèrgia o dieta especial per al dinar?"
-                            class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706] focus:bg-white"
-                        >
-                    </div>
+                <div id="reunions-edit-fields" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 pr-0.5 text-xs"></div>
 
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-100 shrink-0">
+                    <button type="button" id="btn-reset-reunions" class="px-3.5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs">
+                        Restaurar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-[#9E1F81] hover:bg-[#82186a] text-white font-extrabold text-sm shadow-md">
+                        Desar setmana
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- MODAL 5: NOVA ENQUESTA -->
+        <div id="modal-poll" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-new-poll" class="w-full max-h-[88dvh] flex flex-col bg-white rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <h3 class="font-extrabold text-base text-slate-900">Crear nova enquesta</h3>
+                    <button type="button" data-close-modal="modal-poll" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto no-scrollbar space-y-3 text-xs">
                     <div>
-                        <label for="poll-type-select" class="block font-bold text-slate-600 mb-1">Tipus de resposta</label>
-                        <select
-                            id="poll-type-select"
-                            class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#d97706] focus:bg-white"
-                        >
+                        <label class="block font-bold text-slate-600 mb-1">Tipus d'enquesta</label>
+                        <select id="poll-type-select" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706]">
+                            <option value="single">Selecció única (1 resposta)</option>
+                            <option value="multiple">Selecció múltiple (vàries respostes)</option>
                             <option value="short">Resposta curta (text lliure)</option>
-                            <option value="single">Selecció única (cercles ◉)</option>
-                            <option value="multiple">Selecció múltiple (caselles ☑)</option>
                         </select>
                     </div>
 
-                    <!-- Caixa informativa quan es tria Resposta curta -->
-                    <div id="poll-short-info" class="p-3.5 rounded-xl bg-[#fffbeb] border border-amber-200 text-amber-950 space-y-1">
-                        <p class="font-extrabold text-xs">Mode resposta oberta activat</p>
-                        <p class="text-[11px] text-amber-900 leading-relaxed">
-                            No cal definir opcions prèvies: els mestres veuran un <strong>únic requadre de text</strong> per escriure i enviar la seva resposta.
-                        </p>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Pregunta per al claustre</label>
+                        <input type="text" id="poll-question-input" required placeholder="Escriu la pregunta..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706]">
                     </div>
 
-                    <!-- Contenidor d'opcions dinàmiques (fins a 8) per a Selecció única o múltiple -->
-                    <div id="poll-options-wrapper" class="hidden space-y-2">
+                    <div id="poll-short-info" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 font-medium">
+                        Els mestres podran escriure una resposta curta de text lliure i veure les respostes enviades.
+                    </div>
+
+                    <div id="poll-options-wrapper" class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="block font-bold text-slate-600">Opcions de resposta (fins a 8)</label>
+                            <label class="font-bold text-slate-600">Opcions de resposta</label>
                             <span id="poll-options-counter" class="text-[11px] font-bold text-slate-400">4 / 8</span>
                         </div>
                         <div id="poll-options-inputs" class="space-y-2"></div>
-                        <button
-                            type="button"
-                            id="btn-add-poll-option"
-                            class="w-full py-2.5 px-3 rounded-xl border border-dashed border-amber-400 bg-[#fffbeb] hover:bg-amber-100/60 text-[#d97706] font-bold text-xs transition-all"
-                        >
+                        <button type="button" id="btn-add-poll-option" class="w-full py-2 rounded-xl border border-dashed border-amber-300 text-[#d97706] hover:bg-amber-50 font-extrabold text-xs">
                             + Afegir opció
                         </button>
                     </div>
@@ -915,7 +1029,6 @@
                 }
             ];
 
-            // --- COORDINACIONS SETMANALS FIXES AMB TOTS ELS COLORS DE LA CANALETA ---
             const DEFAULT_COORDINATIONS = [
                 {
                     key: 'dl',
@@ -981,7 +1094,7 @@
 
             let weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
 
-            let selectedPatiMode = 'normal'; // 'normal' | 'rain'
+            let selectedPatiMode = 'normal';
 
             let patiDataNormal = {
                 dl: {
@@ -1187,6 +1300,28 @@
                 toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2400);
             }
 
+            function copyToClipboard(text, successMsg) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast(successMsg || 'Copiat al porta-retalls');
+                } catch (e) {
+                    showToast('Copia: ' + text);
+                }
+            }
+
+            document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    copyToClipboard(btn.dataset.copyText, btn.dataset.copyLabel);
+                });
+            });
+
             function setTodayHeader() {
                 const days = ['Dg.', 'Dl.', 'Dt.', 'Dc.', 'Dj.', 'Dv.', 'Ds.'];
                 const months = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
@@ -1199,7 +1334,7 @@
 
             // --- GESTIÓ DE SESSIÓ / LOGIN AMB RECORDATORI DE 30 DIES ---
             function saveSessionRole(selectedRole) {
-                const maxAgeSeconds = 30 * 24 * 60 * 60; // 30 dies
+                const maxAgeSeconds = 30 * 24 * 60 * 60;
                 document.cookie = 'canaleta_role=' + encodeURIComponent(selectedRole) + '; max-age=' + maxAgeSeconds + '; path=/; SameSite=Lax';
             }
 
@@ -1292,7 +1427,6 @@
                 const appId = localStorage.getItem('canaleta_os_app_id');
                 const apiKey = localStorage.getItem('canaleta_os_api_key');
 
-                // 1) Notificació local immediata si aquest dispositiu té permís
                 if ('Notification' in window && Notification.permission === 'granted') {
                     try {
                         new Notification('Escola La Canaleta · ' + tag, {
@@ -1301,7 +1435,6 @@
                     } catch (err) {}
                 }
 
-                // 2) Enviament massiu a tots els mòbils del claustre via OneSignal (si està configurat)
                 if (appId && apiKey) {
                     fetch('https://api.onesignal.com/notifications', {
                         method: 'POST',
@@ -1350,7 +1483,7 @@
                 document.getElementById('icon-eye-closed').classList.toggle('hidden', !isHidden);
             });
 
-            // --- NAVEGACIÓ INFERIOR AMB ELS 4 COLORS DE LA CANALETA ---
+            // --- NAVEGACIÓ INFERIOR ---
             const TAB_THEMES = {
                 inici: {
                     text: 'text-[#2563eb]',
@@ -1391,7 +1524,7 @@
                 });
             });
 
-            // --- SUBPESTANYES DINS DE PATI (VERD MARAGDA) ---
+            // --- SUBPESTANYES DINS DE PATI ---
             function switchPatiSubtab(sub) {
                 const isPati = sub === 'pati';
                 document.getElementById('subview-pati').classList.toggle('hidden', !isPati);
@@ -1422,9 +1555,9 @@
                 switchPatiSubtab('reunions');
             });
 
-            // --- RENDER: COORDINACIONS SETMANALS MULTICOLOR ---
+            // --- RENDER: COORDINACIONS SETMANALS ---
             function renderCoordinations() {
-                const jsDay = new Date().getDay(); // 0=dg, 1=dl...6=ds
+                const jsDay = new Date().getDay();
                 const isWeekend = (jsDay === 0 || jsDay === 6);
                 const activeKey = isWeekend ? 'dl' : dayMap[jsDay];
                 const currentItem = weeklyCoordinations.find(function (c) { return c.key === activeKey; }) || weeklyCoordinations[0];
@@ -1442,7 +1575,6 @@
                 badgeEl.textContent = isWeekend ? 'Dilluns' : 'Avui';
                 badgeEl.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0';
 
-                // 5 píndoles de colors de Dl a Dv a la targeta d'Inici
                 document.getElementById('today-coord-pills').innerHTML = weeklyCoordinations.map(function (item) {
                     const isCurrent = item.key === activeKey;
                     const cls = isCurrent ? item.pillActiveCls : item.pillIdleCls;
@@ -1454,7 +1586,6 @@
                     );
                 }).join('');
 
-                // Llista completa a tot color dins de Pati -> Coordinacions setmanals
                 document.getElementById('reunions-week-list').innerHTML = weeklyCoordinations.map(function (item) {
                     const isCurrent = item.key === activeKey;
                     const cardCls = isCurrent
@@ -1541,11 +1672,10 @@
                 });
             }
 
-            // --- RENDER: TORNS DE PATI (SOL / PLUJA) ---
+            // --- RENDER: TORNS DE PATI (SOL / PLUJA + BOTÓ AVISAR RELLEU) ---
             function renderPati() {
                 const isRain = selectedPatiMode === 'rain';
 
-                // Estils del commutador Sol / Pluja
                 document.getElementById('btn-pati-mode-normal').className = !isRain
                     ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5'
                     : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
@@ -1577,8 +1707,14 @@
 
                 const store = getActivePatiStore();
                 const dayObj = store[selectedPatiDay];
-                document.getElementById('pati-zones-list').innerHTML = dayObj.zones.map(function (z) {
+                document.getElementById('pati-zones-list').innerHTML = dayObj.zones.map(function (z, idx) {
                     const isEmpty = !z.staff || z.staff === '—';
+                    const notifyBtn = (role === 'admin' && !isEmpty)
+                        ? '<button type="button" data-pati-alert="' + idx + '" title="Avisar absència o relleu de pati" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#D6143A] border border-rose-200/80 text-[11px] font-extrabold shrink-0 flex items-center gap-1 transition-colors">' +
+                            '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>' +
+                            '<span>Avisar relleu</span>' +
+                          '</button>'
+                        : '';
                     return (
                         '<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 ' + (isEmpty ? 'opacity-65' : '') + '">' +
                             '<div class="flex items-center gap-3 min-w-0">' +
@@ -1588,9 +1724,23 @@
                                     '<p class="text-xs text-slate-600 font-semibold mt-0.5 leading-snug">' + esc(z.staff) + '</p>' +
                                 '</div>' +
                             '</div>' +
+                            notifyBtn +
                         '</div>'
                     );
                 }).join('');
+
+                document.querySelectorAll('[data-pati-alert]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const z = dayObj.zones[Number(btn.dataset.patiAlert)];
+                        if (!z) return;
+                        const modeText = isRain ? ' (Pati de pluja)' : '';
+                        openPresetNotice(
+                            'Urgent',
+                            'Relleu de pati · ' + z.zone + ' (' + dayObj.name + ')',
+                            'Avui ' + dayObj.name.toLowerCase() + modeText + ', en la zona "' + z.zone + '" (assignat a ' + z.staff + ') cal relleu de vigilància de pati per absència. El/la substitut/a serà: '
+                        );
+                    });
+                });
             }
 
             document.getElementById('btn-pati-mode-normal').addEventListener('click', function () {
@@ -1619,7 +1769,7 @@
                 });
             });
 
-            // --- RENDER: ENQUESTES (AMBRE / GROC DAURAT ESTIL GOOGLE FORMS) ---
+            // --- RENDER: ENQUESTES ---
             function renderPolls() {
                 const container = document.getElementById('polls-container');
                 if (polls.length === 0) {
@@ -1632,7 +1782,6 @@
                         ? '<button type="button" data-del-poll="' + poll.id + '" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Esborrar</button>'
                         : '';
 
-                    // 1) TIPUS: RESPOSTA CURTA ('short')
                     if (poll.type === 'short') {
                         const responsesList = poll.responses.length > 0
                             ? poll.responses.map(function (r) {
@@ -1672,7 +1821,6 @@
                         );
                     }
 
-                    // 2) TIPUS: SELECCIÓ ÚNICA ('single') O SELECCIÓ MÚLTIPLE ('multiple')
                     const isMultiple = poll.type === 'multiple';
                     const totalVotes = poll.options.reduce(function (acc, o) { return acc + o.votes; }, 0);
                     const activeSelection = isMultiple ? poll.draftChoices : poll.userChoices;
@@ -1752,7 +1900,6 @@
                     );
                 }).join('');
 
-                // Esdeveniments per a Resposta curta ('short')
                 container.querySelectorAll('[data-short-form]').forEach(function (form) {
                     form.addEventListener('submit', function (e) {
                         e.preventDefault();
@@ -1768,7 +1915,6 @@
                     });
                 });
 
-                // Esdeveniments per a Selecció única i múltiple
                 container.querySelectorAll('[data-vote-poll]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
                         const poll = polls.find(function (p) { return p.id === btn.dataset.votePoll; });
@@ -1824,7 +1970,7 @@
                 });
             }
 
-            // --- MODAL NOVA ENQUESTA (CANVI DINÀMIC SEGONS TIPUS GOOGLE FORMS) ---
+            // --- MODAL NOVA ENQUESTA ---
             const pollTypeSelect = document.getElementById('poll-type-select');
             const pollShortInfo = document.getElementById('poll-short-info');
             const pollOptionsWrapper = document.getElementById('poll-options-wrapper');
@@ -1919,7 +2065,7 @@
                 showToast('Enquesta publicada');
             });
 
-            // --- MODAL NOU AVÍS I AVISOS RÀPIDS DE SUBSTITUCIONS / KEEP IN MIND ---
+            // --- MODAL NOU AVÍS I AVISOS RÀPIDS ---
             function openPresetNotice(tag, title, body) {
                 document.getElementById('form-new-notice').reset();
                 if (tag) document.getElementById('notice-tag-input').value = tag;
@@ -1994,7 +2140,7 @@
                 if (created) {
                     dispatchPushNotification(created.tag, created.title, created.body);
                     const hasPushCloud = Boolean(localStorage.getItem('canaleta_os_app_id') && localStorage.getItem('canaleta_os_api_key'));
-                    showToast(hasPushCloud ? 'Avís publicat i notificació enviada al claustre!' : 'Avís publicat (connecta OneSignal per a push a tots els mòbils)');
+                    showToast(hasPushCloud ? 'Avís publicat i notificació enviada al claustre!' : 'Avís publicat al tauler');
                 }
             });
 
@@ -2018,7 +2164,7 @@
                 showToast('Avís publicat i notificat');
             });
 
-            // --- MODAL EDITAR TORNS DE PATI (ZONES I MESTRES EDITABLES) ---
+            // --- MODAL EDITAR TORNS DE PATI ---
             const PATI_ZONE_COLORS = ['#f59e0b', '#2563eb', '#10b981', '#f43f5e', '#9E1F81', '#ea580c', '#009C82'];
             const patiEditFields = document.getElementById('pati-edit-fields');
 
@@ -2173,7 +2319,6 @@
             setTodayHeader();
             switchTab('inici');
 
-            // Si ja havia iniciat sessió en els darrers 30 dies, entra automàticament
             const savedRole = getSavedSessionRole();
             if (savedRole === 'admin' || savedRole === 'staff') {
                 enterApp(savedRole, false);
