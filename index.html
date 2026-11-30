@@ -424,14 +424,6 @@
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button
                                     type="button"
-                                    id="btn-cloud-setup"
-                                    title="Configurar notificacions push i núvol"
-                                    class="hidden p-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 transition-all"
-                                >
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-                                </button>
-                                <button
-                                    type="button"
                                     id="btn-open-notice-modal"
                                     class="px-3.5 py-2 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-95 text-white text-xs font-bold shadow-sm transition-all"
                                 >
@@ -880,34 +872,6 @@
         <!-- ========================================================= -->
         <!-- MODALS DE GESTIÓ                                          -->
         <!-- ========================================================= -->
-
-        <!-- MODAL 1: CONFIGURACIÓ NOTIFICACIONS PUSH (ONESIGNAL) -->
-        <div id="modal-cloud-setup" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
-            <form id="form-cloud-setup" class="w-full bg-white rounded-3xl p-5 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Notificacions Push al mòbil</h3>
-                        <p class="text-[11px] text-slate-500">Connecta OneSignal perquè arribin avisos al claustre</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-cloud-setup" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
-                </div>
-
-                <div class="space-y-3 text-xs">
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">OneSignal App ID</label>
-                        <input type="text" id="onesignal-app-id" placeholder="Ex: 12345678-abcd-..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-600 mb-1">OneSignal REST API Key</label>
-                        <input type="password" id="onesignal-api-key" placeholder="Clau REST API de OneSignal" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
-                    </div>
-                </div>
-
-                <button type="submit" class="w-full py-3 rounded-2xl canaleta-header text-white font-extrabold text-sm shadow-md">
-                    Desa la configuració
-                </button>
-            </form>
-        </div>
 
         <!-- MODAL 2: NOU AVÍS AL CLAUSTRE -->
         <div id="modal-notice" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
@@ -1441,7 +1405,6 @@
                     : 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/20 text-white border border-white/30 shrink-0';
 
                 document.getElementById('btn-open-notice-modal').classList.toggle('hidden', !isAdmin);
-                document.getElementById('btn-cloud-setup').classList.toggle('hidden', !isAdmin);
                 document.getElementById('btn-edit-pati').classList.toggle('hidden', !isAdmin);
                 document.getElementById('btn-edit-reunions').classList.toggle('hidden', !isAdmin);
                 document.getElementById('btn-open-poll-modal').classList.toggle('hidden', !isAdmin);
@@ -1625,22 +1588,6 @@
                         showToast('Permís no concedit. Revisa els ajustaments del navegador.');
                     }
                 });
-            });
-
-            document.getElementById('btn-cloud-setup').addEventListener('click', function () {
-                document.getElementById('onesignal-app-id').value = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
-                document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
-                document.getElementById('modal-cloud-setup').classList.remove('hidden');
-            });
-
-            document.getElementById('form-cloud-setup').addEventListener('submit', function (e) {
-                e.preventDefault();
-                const appId = document.getElementById('onesignal-app-id').value.trim();
-                const apiKey = document.getElementById('onesignal-api-key').value.trim();
-                if (appId) localStorage.setItem('canaleta_os_app_id', appId);
-                if (apiKey) localStorage.setItem('canaleta_os_api_key', apiKey);
-                document.getElementById('modal-cloud-setup').classList.add('hidden');
-                showToast('Configuració de notificacions desada');
             });
 
             function dispatchPushNotification(tag, title, body) {
@@ -2689,7 +2636,7 @@
                 });
             });
 
-            ['modal-cloud-setup', 'modal-notice', 'modal-pati', 'modal-reunions', 'modal-poll', 'modal-subs'].forEach(function (id) {
+            ['modal-notice', 'modal-pati', 'modal-reunions', 'modal-poll', 'modal-subs'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('click', function (e) {
