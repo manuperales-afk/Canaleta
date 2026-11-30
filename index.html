@@ -824,28 +824,30 @@
             <!-- BARRA DE NAVEGACIÓ INFERIOR -->
             <nav class="bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shrink-0 z-20">
                 <button type="button" data-tab="inici" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-[#2563eb]">
-                    <span class="nav-pill px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
+                    <span class="nav-pill relative px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span id="badge-nav-inici" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">0</span>
                     </span>
                     <span class="text-[10px] font-extrabold">Inici</span>
                 </button>
 
                 <button type="button" data-tab="pati" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                    <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
                     </span>
                     <span class="text-[10px] font-extrabold">Pati · Coord.</span>
                 </button>
 
                 <button type="button" data-tab="enquestes" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                    <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <span id="badge-nav-enquestes" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">0</span>
                     </span>
                     <span class="text-[10px] font-extrabold">Enquestes</span>
                 </button>
 
                 <button type="button" data-tab="recursos" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
-                    <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+                    <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
                     </span>
                     <span class="text-[10px] font-extrabold">Recursos</span>
@@ -1584,9 +1586,13 @@
                     btn.className = 'nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 ' + (active ? theme.text : 'text-slate-400');
                     const pill = btn.querySelector('.nav-pill');
                     if (pill) {
-                        pill.className = 'nav-pill px-3.5 py-1 rounded-full transition-colors ' + (active ? theme.pill : '');
+                        pill.className = 'nav-pill relative px-3.5 py-1 rounded-full transition-colors ' + (active ? theme.pill : '');
                     }
                 });
+
+                if (tabName === 'inici') {
+                    markAllNoticesAsSeen();
+                }
 
                 document.getElementById('main-scroll').scrollTop = 0;
             }
@@ -1730,8 +1736,56 @@
             });
 
             // --- RENDER: ÚLTIMA HORA (AVISOS) ---
+            function getSeenNoticeIds() {
+                try {
+                    return JSON.parse(localStorage.getItem('canaleta_seen_notices') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function markAllNoticesAsSeen() {
+                try {
+                    const ids = notices.map(function (n) { return n.id; });
+                    localStorage.setItem('canaleta_seen_notices', JSON.stringify(ids));
+                } catch (e) {}
+                updateAppBadges();
+            }
+
+            function updateAppBadges() {
+                const seenIds = getSeenNoticeIds();
+                const unreadNotices = notices.filter(function (n) { return !seenIds.includes(n.id); }).length;
+                const pendingPolls = polls.filter(function (p) {
+                    if (p.type === 'short') return p.responses.length === 0;
+                    return !p.userChoices || p.userChoices.length === 0;
+                }).length;
+
+                const badgeInici = document.getElementById('badge-nav-inici');
+                if (badgeInici) {
+                    badgeInici.textContent = unreadNotices > 9 ? '9+' : String(unreadNotices);
+                    badgeInici.classList.toggle('hidden', unreadNotices === 0);
+                }
+
+                const badgeEnquestes = document.getElementById('badge-nav-enquestes');
+                if (badgeEnquestes) {
+                    badgeEnquestes.textContent = pendingPolls > 9 ? '9+' : String(pendingPolls);
+                    badgeEnquestes.classList.toggle('hidden', pendingPolls === 0);
+                }
+
+                // Actualitza també el globo natiu de la icona de l'app a l'escriptori (iOS / Android)
+                const totalBadge = unreadNotices + pendingPolls;
+                if ('setAppBadge' in navigator) {
+                    if (totalBadge > 0) {
+                        navigator.setAppBadge(totalBadge).catch(function () {});
+                    } else if ('clearAppBadge' in navigator) {
+                        navigator.clearAppBadge().catch(function () {});
+                    }
+                }
+            }
+
             function renderNotices() {
                 const container = document.getElementById('notices-container');
+                updateAppBadges();
                 if (!notices.length) {
                     container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">No hi ha avisos publicats ara mateix.</div>';
                     return;
@@ -2011,6 +2065,7 @@
 
             function renderPolls() {
                 const container = document.getElementById('polls-container');
+                updateAppBadges();
                 if (!polls.length) {
                     container.innerHTML = '<div class="bg-white rounded-2xl border border-amber-200/80 p-6 text-center text-xs text-slate-400">No hi ha enquestes actives ara mateix.</div>';
                     return;
