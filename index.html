@@ -108,6 +108,14 @@
         .canaleta-ribbon {
             background: linear-gradient(90deg, #F9C916 0%, #009C82 25%, #0068B7 50%, #9E1F81 75%, #D6143A 100%);
         }
+        /* Evita que etiquetes flotants externes tapin la barra de navegació inferior */
+        iframe[src*="netlify"],
+        div[id*="netlify-"],
+        a[href*="netlify.com"][style*="fixed"] {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center sm:p-4 text-slate-900">
@@ -829,7 +837,7 @@
             </main>
 
             <!-- BARRA DE NAVEGACIÓ INFERIOR -->
-            <nav class="bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shrink-0 z-20">
+            <nav class="bg-white border-t border-slate-200 px-2 pt-2 pb-4 sm:pb-2.5 flex items-center justify-around shrink-0 z-30" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
                 <button type="button" data-tab="inici" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-[#2563eb]">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
