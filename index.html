@@ -270,11 +270,13 @@
 
                         <div class="space-y-2.5">
                             <!-- Accés 1: Substitucions d'avui -->
-                            <div class="w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-2 text-white">
+                            <div id="card-subs" class="relative w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-2 text-white">
+                                <span id="badge-card-subs" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
                                 <a
                                     href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    id="link-subs"
                                     class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
                                 >
                                     <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
@@ -308,11 +310,13 @@
                             </div>
 
                             <!-- Accés 2: Keep in Mind -->
-                            <div class="w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex items-center justify-between gap-2 text-[#223447]">
+                            <div id="card-keep" class="relative w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex items-center justify-between gap-2 text-[#223447]">
+                                <span id="badge-card-keep" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
                                 <a
                                     href="https://docs.google.com/document/d/14hfdzArSI8Q8JIRIR9DiKNOTHAqjAFE9dCCHzdQrQOI/edit?tab=t.0"
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    id="link-keep"
                                     class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
                                 >
                                     <div class="w-12 h-12 rounded-2xl bg-[#223447]/10 text-[#223447] flex items-center justify-center shrink-0">
@@ -369,7 +373,8 @@
                     </div>
 
                     <!-- 2) COORDINACIÓ D'AVUI (LILA CANALETA) + PÍNDOLES -->
-                    <div id="today-coord-card" class="bg-[#9E1F81]/[0.06] border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
+                    <div id="today-coord-card" class="relative bg-[#9E1F81]/[0.06] border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
+                        <span id="badge-card-coord" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Avui</span>
                         <div class="flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div id="today-coord-icon" class="w-11 h-11 rounded-2xl bg-[#9E1F81] text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -595,8 +600,10 @@
                             href="https://agora.xtec.cat/escolalacanaleta/categoria/menjador-escolar/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="block bg-[#fff7ed] hover:bg-orange-100/70 border border-orange-200 rounded-2xl p-4 shadow-xs transition-all"
+                            id="link-recurs-menu"
+                            class="relative block bg-[#fff7ed] hover:bg-orange-100/70 border border-orange-200 rounded-2xl p-4 shadow-xs transition-all"
                         >
+                            <span id="badge-recurs-menu" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3.5 min-w-0">
                                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#ea580c] to-[#f97316] text-white shadow-sm shadow-orange-500/20 flex items-center justify-center shrink-0">
@@ -834,6 +841,7 @@
                 <button type="button" data-tab="pati" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                        <span id="badge-nav-pati" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">1</span>
                     </span>
                     <span class="text-[10px] font-extrabold">Pati · Coord.</span>
                 </button>
@@ -849,6 +857,7 @@
                 <button type="button" data-tab="recursos" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+                        <span id="badge-nav-recursos" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">1</span>
                     </span>
                     <span class="text-[10px] font-extrabold">Recursos</span>
                 </button>
@@ -1439,45 +1448,7 @@
                 document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
                 document.getElementById('modal-cloud-setup').classList.remove('hidden');
             });
-
-            document.getElementById('form-cloud-setup').addEventListener('submit', function (e) {
-                e.preventDefault();
-                const appId = document.getElementById('onesignal-app-id').value.trim() || DEFAULT_ONESIGNAL_APP_ID;
-                const apiKey = document.getElementById('onesignal-api-key').value.trim() || DEFAULT_ONESIGNAL_API_KEY;
-                localStorage.setItem('canaleta_os_app_id', appId);
-                localStorage.setItem('canaleta_os_api_key', apiKey);
-                document.getElementById('modal-cloud-setup').classList.add('hidden');
-                showToast(appId && apiKey ? 'Notificacions push connectades!' : 'Configuració desada');
-            });
-
-            function dispatchPushNotification(tag, title, body) {
-                const appId = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
-                const apiKey = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
-
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try {
-                        new Notification('[' + tag + '] ' + title, { body: body });
-                    } catch (e) {}
-                }
-
-                if (appId && apiKey) {
-                    fetch('https://onesignal.com/api/v1/notifications', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json; charset=utf-8',
-                            'Authorization': 'Basic ' + apiKey
-                        },
-                        body: JSON.stringify({
-                            app_id: appId,
-                            included_segments: ['Subscribed Users'],
-                            headings: { ca: '[' + tag + '] ' + title, es: '[' + tag + '] ' + title, en: '[' + tag + '] ' + title },
-                            contents: { ca: body, es: body, en: body }
-                        })
-                    }).catch(function () {});
-                }
-            }
-
-            function triggerQuickAlert(tag, title, body, toastText) {
+            function triggerQuickAlert(tag, title, body, toastText, sectionKey) {
                 const now = new Date();
                 const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
                 notices.unshift({
@@ -1487,6 +1458,9 @@
                     body: body,
                     time: timeStr
                 });
+                if (sectionKey) {
+                    setSectionAlert(sectionKey, true);
+                }
                 renderNotices();
                 dispatchPushNotification(tag, title, body);
                 showToast(toastText || 'Avís publicat i notificació enviada!');
@@ -1498,7 +1472,42 @@
                     'Urgent',
                     'Substitucions d\'avui actualitzades',
                     'S\'han actualitzat els relleus i guàrdies del dia. Revisa el full de Substitucions.',
-                    'Notificació de Substitucions enviada al claustre!'
+                    'Notificació de Substitucions enviada al claustre!',
+                    'subs'
+                );
+            });
+
+            document.getElementById('btn-notify-keep').addEventListener('click', function (e) {
+                e.stopPropagation();
+                triggerQuickAlert(
+                    'Recordatori',
+                    'Nou apunt a Keep in Mind',
+                    'Hi ha una nova nota important al document compartit Keep in Mind del claustre.',
+                    'Notificació de Keep in Mind enviada al claustre!',
+                    'keep'
+                );
+            });
+
+            document.getElementById('btn-notify-rain').addEventListener('click', function (e) {
+                e.stopPropagation();
+                triggerQuickAlert(
+                    'Urgent',
+                    'Activat Pati de Pluja',
+                    'Avui fem pati interior. Consulta la distribució d\'aules, suports i EE/SIEI a la pestanya Pati.',
+                    'Avís de Pati de Pluja enviat a tot el claustre!',
+                    'pati'
+                );
+            });
+
+            document.getElementById('btn-notify-reunions').addEventListener('click', function () {
+                const todayKey = dayMap[new Date().getDay()] || 'dl';
+                const item = weeklyCoordinations.find(function (c) { return c.key === todayKey; }) || weeklyCoordinations[0];
+                triggerQuickAlert(
+                    'Recordatori',
+                    'Coordinació d\'avui: ' + item.title,
+                    item.day + ' · ' + item.desc,
+                    'Avís de coordinació enviat al claustre!',
+                    'pati'
                 );
             });
 
@@ -1592,6 +1601,10 @@
 
                 if (tabName === 'inici') {
                     markAllNoticesAsSeen();
+                } else if (tabName === 'pati') {
+                    setSectionAlert('pati', false);
+                } else if (tabName === 'recursos') {
+                    setSectionAlert('recursos', false);
                 }
 
                 document.getElementById('main-scroll').scrollTop = 0;
@@ -1736,6 +1749,51 @@
             });
 
             // --- RENDER: ÚLTIMA HORA (AVISOS) ---
+            function getTodayIsoKey() {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            function getSectionAlerts() {
+                try {
+                    const todayKey = getTodayIsoKey();
+                    const raw = JSON.parse(localStorage.getItem('canaleta_section_alerts') || 'null');
+                    if (!raw || raw.date !== todayKey) {
+                        const fresh = {
+                            date: todayKey,
+                            subs: false,
+                            keep: false,
+                            pati: Boolean(dayMap[new Date().getDay()]),
+                            recursos: new Date().getDate() <= 5
+                        };
+                        localStorage.setItem('canaleta_section_alerts', JSON.stringify(fresh));
+                        return fresh;
+                    }
+                    return raw;
+                } catch (e) {
+                    return { subs: false, keep: false, pati: false, recursos: false };
+                }
+            }
+
+            function setSectionAlert(key, active) {
+                try {
+                    const alerts = getSectionAlerts();
+                    alerts[key] = active;
+                    localStorage.setItem('canaleta_section_alerts', JSON.stringify(alerts));
+                } catch (e) {}
+                updateAppBadges();
+            }
+
+            document.getElementById('link-subs').addEventListener('click', function () {
+                setSectionAlert('subs', false);
+            });
+            document.getElementById('link-keep').addEventListener('click', function () {
+                setSectionAlert('keep', false);
+            });
+            document.getElementById('link-recurs-menu').addEventListener('click', function () {
+                setSectionAlert('recursos', false);
+            });
+
             function getSeenNoticeIds() {
                 try {
                     return JSON.parse(localStorage.getItem('canaleta_seen_notices') || '[]');
@@ -1754,7 +1812,12 @@
 
             function updateAppBadges() {
                 const seenIds = getSeenNoticeIds();
+                const sectionAlerts = getSectionAlerts();
                 const unreadNotices = notices.filter(function (n) { return !seenIds.includes(n.id); }).length;
+                const iniciExtra = (sectionAlerts.subs ? 1 : 0) + (sectionAlerts.keep ? 1 : 0);
+                const iniciCount = unreadNotices + iniciExtra;
+                const patiCount = sectionAlerts.pati ? 1 : 0;
+                const recursosCount = sectionAlerts.recursos ? 1 : 0;
                 const pendingPolls = polls.filter(function (p) {
                     if (p.type === 'short') return p.responses.length === 0;
                     return !p.userChoices || p.userChoices.length === 0;
@@ -1762,8 +1825,14 @@
 
                 const badgeInici = document.getElementById('badge-nav-inici');
                 if (badgeInici) {
-                    badgeInici.textContent = unreadNotices > 9 ? '9+' : String(unreadNotices);
-                    badgeInici.classList.toggle('hidden', unreadNotices === 0);
+                    badgeInici.textContent = iniciCount > 9 ? '9+' : String(iniciCount);
+                    badgeInici.classList.toggle('hidden', iniciCount === 0);
+                }
+
+                const badgePati = document.getElementById('badge-nav-pati');
+                if (badgePati) {
+                    badgePati.textContent = String(patiCount);
+                    badgePati.classList.toggle('hidden', patiCount === 0);
                 }
 
                 const badgeEnquestes = document.getElementById('badge-nav-enquestes');
@@ -1772,8 +1841,26 @@
                     badgeEnquestes.classList.toggle('hidden', pendingPolls === 0);
                 }
 
+                const badgeRecursos = document.getElementById('badge-nav-recursos');
+                if (badgeRecursos) {
+                    badgeRecursos.textContent = String(recursosCount);
+                    badgeRecursos.classList.toggle('hidden', recursosCount === 0);
+                }
+
+                const badgeCardSubs = document.getElementById('badge-card-subs');
+                if (badgeCardSubs) badgeCardSubs.classList.toggle('hidden', !sectionAlerts.subs);
+
+                const badgeCardKeep = document.getElementById('badge-card-keep');
+                if (badgeCardKeep) badgeCardKeep.classList.toggle('hidden', !sectionAlerts.keep);
+
+                const badgeCardCoord = document.getElementById('badge-card-coord');
+                if (badgeCardCoord) badgeCardCoord.classList.toggle('hidden', !sectionAlerts.pati);
+
+                const badgeRecursMenu = document.getElementById('badge-recurs-menu');
+                if (badgeRecursMenu) badgeRecursMenu.classList.toggle('hidden', !sectionAlerts.recursos);
+
                 // Actualitza també el globo natiu de la icona de l'app a l'escriptori (iOS / Android)
-                const totalBadge = unreadNotices + pendingPolls;
+                const totalBadge = iniciCount + patiCount + pendingPolls + recursosCount;
                 if ('setAppBadge' in navigator) {
                     if (totalBadge > 0) {
                         navigator.setAppBadge(totalBadge).catch(function () {});
@@ -1954,7 +2041,8 @@
                             'Urgent',
                             'Canvi torn de pati (' + dayInfo.name + ') · ' + zoneName,
                             'Torn assignat actualitzat: ' + staffName + '. Revisa la graella de Pati.',
-                            'Notificació de torn de pati enviada!'
+                            'Notificació de torn de pati enviada!',
+                            'pati'
                         );
                     });
                 });
