@@ -243,7 +243,7 @@
             </header>
 
             <!-- CONTINGUT DESPLAÇABLE -->
-            <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-24 space-y-5">
+            <main id="main-scroll" class="flex-1 overflow-y-auto no-scrollbar p-4 pb-32 space-y-5">
 
                 <!-- BANNER D'ACTIVACIÓ DE NOTIFICACIONS PUSH AL MÒBIL -->
                 <div id="push-permission-banner" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 shadow-md flex items-center justify-between gap-3">
@@ -836,8 +836,8 @@
                 </section>
             </main>
 
-            <!-- BARRA DE NAVEGACIÓ INFERIOR -->
-            <nav class="bg-white border-t border-slate-200 px-2 pt-2 pb-4 sm:pb-2.5 flex items-center justify-around shrink-0 z-30" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
+            <!-- BARRA DE NAVEGACIÓ INFERIOR (ELEVADA PER EVITAR SOLAPAMENTS DEL NAVEGADOR/NETLIFY) -->
+            <nav id="bottom-nav" class="bg-white border-t border-slate-200 px-2 pt-2.5 pb-10 sm:pb-3 flex items-center justify-around shrink-0 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
                 <button type="button" data-tab="inici" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-[#2563eb]">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -1037,7 +1037,7 @@
         </div>
 
         <!-- Toast de confirmació -->
-        <div id="toast" class="hidden absolute bottom-20 left-4 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg z-50 text-center"></div>
+        <div id="toast" class="hidden absolute bottom-28 left-4 right-4 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg z-50 text-center"></div>
     </div>
 
     <!-- ========================================================= -->
@@ -1045,6 +1045,18 @@
     <!-- ========================================================= -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            // Amaga qualsevol barra flotant externa de Netlify que es pugui injectar al DOM
+            function hideExternalOverlays() {
+                document.querySelectorAll('body > iframe, body > div:not(#app-shell)').forEach(function (el) {
+                    if (el.id !== 'app-shell') {
+                        el.style.setProperty('display', 'none', 'important');
+                    }
+                });
+            }
+            hideExternalOverlays();
+            setTimeout(hideExternalOverlays, 1200);
+            setTimeout(hideExternalOverlays, 3000);
+
             let role = 'admin';
             let notices = [
                 {
@@ -1456,6 +1468,50 @@
                 document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
                 document.getElementById('modal-cloud-setup').classList.remove('hidden');
             });
+
+            document.getElementById('form-cloud-setup').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const appId = document.getElementById('onesignal-app-id').value.trim();
+                const apiKey = document.getElementById('onesignal-api-key').value.trim();
+                if (appId) localStorage.setItem('canaleta_os_app_id', appId);
+                if (apiKey) localStorage.setItem('canaleta_os_api_key', apiKey);
+                document.getElementById('modal-cloud-setup').classList.add('hidden');
+                showToast('Configuració de notificacions desada');
+            });
+
+            function dispatchPushNotification(tag, title, body) {
+                const appId = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
+                const apiKey = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
+                const fullTitle = 'Escola La Canaleta · ' + tag + ': ' + title;
+
+                // 1) Notificació local immediata al dispositiu
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        new Notification(fullTitle, { body: body });
+                    } catch (e) {}
+                }
+
+                // 2) Enviament real a tots els mòbils del claustre via OneSignal
+                if (appId && apiKey) {
+                    fetch('https://api.onesignal.com/notifications?c=push', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Key ' + apiKey
+                        },
+                        body: JSON.stringify({
+                            app_id: appId,
+                            included_segments: ['All'],
+                            headings: { en: fullTitle, ca: fullTitle, es: fullTitle },
+                            contents: { en: body, ca: body, es: body },
+                            url: 'https://canaleta.netlify.app'
+                        })
+                    }).catch(function (err) {
+                        console.warn('OneSignal push error:', err);
+                    });
+                }
+            }
+
             function triggerQuickAlert(tag, title, body, toastText, sectionKey) {
                 const now = new Date();
                 const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
