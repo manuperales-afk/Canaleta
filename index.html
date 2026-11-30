@@ -12,6 +12,21 @@
     <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="favicon-icon" rel="icon" type="image/png" href="">
     <title>Escola La Canaleta — Canal de difusió</title>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            try {
+                if (window.location.hostname === 'canaleta.netlify.app') {
+                    await OneSignal.init({
+                        appId: "ee35c028-2c81-46f0-8596-43bf65376441"
+                    });
+                }
+            } catch (err) {
+                console.warn('OneSignal init:', err);
+            }
+        });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -824,7 +839,7 @@
 
                 <button type="button" data-tab="enquestes" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
                     <span class="nav-pill px-3.5 py-1 rounded-full transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     </span>
                     <span class="text-[10px] font-extrabold">Enquestes</span>
                 </button>
@@ -1377,6 +1392,9 @@
             }
 
             // --- GESTIÓ DE PERMISOS I ENVIAMENT DE NOTIFICACIONS PUSH ---
+            const DEFAULT_ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
+            const DEFAULT_ONESIGNAL_API_KEY = 'os_v2_app_5y24akbmqfdpbbmwio7wkn3eieypio7zdxqusu4lv5s6lbmqpkt7756corhvsghmu46j3h5y6yozrpzitgnznmacaxvnc7wfwpx47oy';
+
             function checkPushBannerVisibility() {
                 const banner = document.getElementById('push-permission-banner');
                 if (!banner) return;
@@ -1389,34 +1407,41 @@
 
             document.getElementById('btn-enable-push').addEventListener('click', function () {
                 if (!('Notification' in window)) {
-                    showToast('Aquest navegador no admet notificacions');
+                    showToast('Afegeix l\'app a la pantalla d\'inici per activar avisos.');
                     return;
                 }
                 Notification.requestPermission().then(function (perm) {
                     checkPushBannerVisibility();
                     if (perm === 'granted') {
-                        showToast('Notificacions activades en aquest mòbil!');
+                        if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
+                            window.OneSignalDeferred.push(async function(OneSignal) {
+                                try {
+                                    await OneSignal.Notifications.requestPermission();
+                                } catch (e) {}
+                            });
+                        }
+                        showToast('Avisos activats en aquest dispositiu!');
                         try {
                             new Notification('Escola La Canaleta', {
-                                body: 'Avisos del claustre activats correctament.'
+                                body: 'Ja rebràs les notificacions del claustre en aquest mòbil.'
                             });
-                        } catch (err) {}
+                        } catch (e) {}
                     } else {
-                        showToast('Has denegat el permís d\'avisos al navegador');
+                        showToast('Permís no concedit. Revisa els ajustaments del navegador.');
                     }
                 });
             });
 
             document.getElementById('btn-cloud-setup').addEventListener('click', function () {
-                document.getElementById('onesignal-app-id').value = localStorage.getItem('canaleta_os_app_id') || '';
-                document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || '';
+                document.getElementById('onesignal-app-id').value = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
+                document.getElementById('onesignal-api-key').value = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
                 document.getElementById('modal-cloud-setup').classList.remove('hidden');
             });
 
             document.getElementById('form-cloud-setup').addEventListener('submit', function (e) {
                 e.preventDefault();
-                const appId = document.getElementById('onesignal-app-id').value.trim();
-                const apiKey = document.getElementById('onesignal-api-key').value.trim();
+                const appId = document.getElementById('onesignal-app-id').value.trim() || DEFAULT_ONESIGNAL_APP_ID;
+                const apiKey = document.getElementById('onesignal-api-key').value.trim() || DEFAULT_ONESIGNAL_API_KEY;
                 localStorage.setItem('canaleta_os_app_id', appId);
                 localStorage.setItem('canaleta_os_api_key', apiKey);
                 document.getElementById('modal-cloud-setup').classList.add('hidden');
@@ -1424,97 +1449,145 @@
             });
 
             function dispatchPushNotification(tag, title, body) {
-                const appId = localStorage.getItem('canaleta_os_app_id');
-                const apiKey = localStorage.getItem('canaleta_os_api_key');
+                const appId = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
+                const apiKey = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
 
                 if ('Notification' in window && Notification.permission === 'granted') {
                     try {
-                        new Notification('Escola La Canaleta · ' + tag, {
-                            body: title + ' — ' + body
-                        });
-                    } catch (err) {}
+                        new Notification('[' + tag + '] ' + title, { body: body });
+                    } catch (e) {}
                 }
 
                 if (appId && apiKey) {
-                    fetch('https://api.onesignal.com/notifications', {
+                    fetch('https://onesignal.com/api/v1/notifications', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Key ' + apiKey
+                            'Content-Type': 'application/json; charset=utf-8',
+                            'Authorization': 'Basic ' + apiKey
                         },
                         body: JSON.stringify({
                             app_id: appId,
-                            included_segments: ['All'],
-                            headings: { ca: 'Escola La Canaleta · ' + tag, es: 'Escola La Canaleta · ' + tag },
-                            contents: { ca: title + ': ' + body, es: title + ': ' + body },
-                            url: window.location.href
+                            included_segments: ['Subscribed Users'],
+                            headings: { ca: '[' + tag + '] ' + title, es: '[' + tag + '] ' + title, en: '[' + tag + '] ' + title },
+                            contents: { ca: body, es: body, en: body }
                         })
                     }).catch(function () {});
                 }
             }
 
+            function triggerQuickAlert(tag, title, body, toastText) {
+                const now = new Date();
+                const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
+                notices.unshift({
+                    id: 'av_' + Date.now(),
+                    tag: tag,
+                    title: title,
+                    body: body,
+                    time: timeStr
+                });
+                renderNotices();
+                dispatchPushNotification(tag, title, body);
+                showToast(toastText || 'Avís publicat i notificació enviada!');
+            }
+
+            document.getElementById('btn-notify-subs').addEventListener('click', function (e) {
+                e.stopPropagation();
+                triggerQuickAlert(
+                    'Urgent',
+                    'Substitucions d\'avui actualitzades',
+                    'S\'han actualitzat els relleus i guàrdies del dia. Revisa el full de Substitucions.',
+                    'Notificació de Substitucions enviada al claustre!'
+                );
+            });
+
+            document.getElementById('btn-notify-keep').addEventListener('click', function (e) {
+                e.stopPropagation();
+                triggerQuickAlert(
+                    'Recordatori',
+                    'Nou apunt a Keep in Mind',
+                    'Hi ha una nova nota important al document compartit Keep in Mind del claustre.',
+                    'Notificació de Keep in Mind enviada al claustre!'
+                );
+            });
+
+            document.getElementById('btn-notify-rain').addEventListener('click', function (e) {
+                e.stopPropagation();
+                triggerQuickAlert(
+                    'Urgent',
+                    'Activat Pati de Pluja',
+                    'Avui fem pati interior. Consulta la distribució d\'aules, suports i EE/SIEI a la pestanya Pati.',
+                    'Avís de Pati de Pluja enviat a tot el claustre!'
+                );
+            });
+
+            document.getElementById('btn-notify-reunions').addEventListener('click', function () {
+                const todayKey = dayMap[new Date().getDay()] || 'dl';
+                const item = weeklyCoordinations.find(function (c) { return c.key === todayKey; }) || weeklyCoordinations[0];
+                triggerQuickAlert(
+                    'Recordatori',
+                    'Coordinació d\'avui: ' + item.title,
+                    item.day + ' · ' + item.desc,
+                    'Avís de coordinació enviat al claustre!'
+                );
+            });
+
+            const togglePassBtn = document.getElementById('toggle-password-btn');
+            const passInput = document.getElementById('password-input');
+            togglePassBtn.addEventListener('click', function () {
+                const isHidden = passInput.type === 'password';
+                passInput.type = isHidden ? 'text' : 'password';
+                document.getElementById('icon-eye-open').classList.toggle('hidden', isHidden);
+                document.getElementById('icon-eye-closed').classList.toggle('hidden', !isHidden);
+            });
+
             document.getElementById('login-form').addEventListener('submit', function (e) {
                 e.preventDefault();
-                const val = document.getElementById('password-input').value.trim();
+                const val = passInput.value.trim();
                 if (val === 'Escola2009') {
                     enterApp('admin', true);
-                    showToast('Sessió iniciada com a Direcció (recordada 30 dies)');
                 } else if (val === 'Claustre2009') {
-                    enterApp('staff', true);
-                    showToast('Sessió iniciada com a Claustre (recordada 30 dies)');
+                    enterApp('teacher', true);
                 } else {
                     document.getElementById('login-error').classList.remove('hidden');
+                    passInput.focus();
                 }
             });
 
             document.getElementById('logout-btn').addEventListener('click', function () {
                 clearSessionRole();
-                document.getElementById('password-input').value = '';
-                document.getElementById('login-error').classList.add('hidden');
                 document.getElementById('main-app').classList.add('hidden');
                 document.getElementById('login-screen').classList.remove('hidden');
-            });
-
-            const pwdInput = document.getElementById('password-input');
-            document.getElementById('toggle-password-btn').addEventListener('click', function () {
-                const isHidden = pwdInput.type === 'password';
-                pwdInput.type = isHidden ? 'text' : 'password';
-                document.getElementById('icon-eye-open').classList.toggle('hidden', isHidden);
-                document.getElementById('icon-eye-closed').classList.toggle('hidden', !isHidden);
+                passInput.value = '';
+                passInput.type = 'password';
+                document.getElementById('icon-eye-open').classList.remove('hidden');
+                document.getElementById('icon-eye-closed').classList.add('hidden');
+                document.getElementById('login-error').classList.add('hidden');
             });
 
             // --- NAVEGACIÓ INFERIOR ---
-            const TAB_THEMES = {
-                inici: {
-                    text: 'text-[#2563eb]',
-                    pill: 'bg-[#eff6ff] border border-[#bfdbfe]'
-                },
-                pati: {
-                    text: 'text-[#059669]',
-                    pill: 'bg-[#ecfdf5] border border-emerald-200'
-                },
-                enquestes: {
-                    text: 'text-[#d97706]',
-                    pill: 'bg-[#fffbeb] border border-amber-200'
-                },
-                recursos: {
-                    text: 'text-[#ea580c]',
-                    pill: 'bg-[#fff7ed] border border-orange-200'
-                }
-            };
+            function switchTab(tabName) {
+                ['inici', 'pati', 'enquestes', 'recursos'].forEach(function (v) {
+                    const sec = document.getElementById('view-' + v);
+                    if (sec) sec.classList.toggle('hidden', v !== tabName);
+                });
 
-            function switchTab(tab) {
-                ['inici', 'pati', 'enquestes', 'recursos'].forEach(function (id) {
-                    document.getElementById('view-' + id).classList.toggle('hidden', id !== tab);
-                });
+                const tabTheme = {
+                    inici: { text: 'text-[#2563eb]', pill: 'bg-[#eff6ff] border border-[#bfdbfe]' },
+                    pati: { text: 'text-[#059669]', pill: 'bg-[#ecfdf5] border border-[#a7f3d0]' },
+                    enquestes: { text: 'text-[#d97706]', pill: 'bg-[#fffbeb] border border-[#fde68a]' },
+                    recursos: { text: 'text-[#ea580c]', pill: 'bg-[#fff7ed] border border-[#fed7aa]' }
+                };
+
                 document.querySelectorAll('.nav-tab-btn').forEach(function (btn) {
-                    const t = btn.dataset.tab;
-                    const active = t === tab;
-                    const c = TAB_THEMES[t];
-                    btn.className = 'nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 ' + (active ? c.text : 'text-slate-400');
+                    const active = btn.dataset.tab === tabName;
+                    const theme = tabTheme[btn.dataset.tab] || tabTheme.inici;
+                    btn.className = 'nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 ' + (active ? theme.text : 'text-slate-400');
                     const pill = btn.querySelector('.nav-pill');
-                    pill.className = 'nav-pill px-3.5 py-1 rounded-full transition-colors ' + (active ? c.pill : '');
+                    if (pill) {
+                        pill.className = 'nav-pill px-3.5 py-1 rounded-full transition-colors ' + (active ? theme.pill : '');
+                    }
                 });
+
                 document.getElementById('main-scroll').scrollTop = 0;
             }
 
@@ -1524,592 +1597,184 @@
                 });
             });
 
-            // --- SUBPESTANYES DINS DE PATI ---
-            function switchPatiSubtab(sub) {
-                const isPati = sub === 'pati';
+            // --- SUB-PESTANYES DE PATI I REUNIONS ---
+            function switchPatiSubtab(subtab) {
+                const isPati = subtab === 'pati';
                 document.getElementById('subview-pati').classList.toggle('hidden', !isPati);
                 document.getElementById('subview-reunions').classList.toggle('hidden', isPati);
 
                 const btnPati = document.getElementById('subtab-pati-btn');
                 const btnReunions = document.getElementById('subtab-reunions-btn');
 
-                btnPati.className = isPati
-                    ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#059669] shadow-xs transition-all flex items-center justify-center gap-1.5'
-                    : 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
-
-                btnReunions.className = !isPati
-                    ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#059669] shadow-xs transition-all flex items-center justify-center gap-1.5'
-                    : 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                if (isPati) {
+                    btnPati.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#059669] shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    btnReunions.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                } else {
+                    btnReunions.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#9E1F81] shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    btnPati.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                }
             }
 
             document.getElementById('subtab-pati-btn').addEventListener('click', function () {
                 switchPatiSubtab('pati');
             });
-
             document.getElementById('subtab-reunions-btn').addEventListener('click', function () {
                 switchPatiSubtab('reunions');
             });
+
+            // --- RENDER: COORDINACIÓ D'AVUI (INICI) + PÍNDOLES ---
+            function renderTodayCoordination() {
+                const todayKey = dayMap[new Date().getDay()] || 'dl';
+                const isWeekend = !dayMap[new Date().getDay()];
+                const item = weeklyCoordinations.find(function (c) { return c.key === todayKey; }) || weeklyCoordinations[0];
+
+                document.getElementById('today-coord-context').textContent = (isWeekend ? 'Pròxima coordinació · ' : 'Coordinació d\'avui · ') + item.day;
+                document.getElementById('today-coord-title').textContent = item.title;
+                document.getElementById('today-coord-desc').textContent = item.desc;
+
+                const badgeEl = document.getElementById('today-coord-badge');
+                badgeEl.textContent = isWeekend ? item.shortDay : 'Avui';
+
+                const pillsContainer = document.getElementById('today-coord-pills');
+                pillsContainer.innerHTML = weeklyCoordinations.map(function (c) {
+                    const isCurrent = c.key === todayKey;
+                    const cls = isCurrent
+                        ? 'bg-[#9E1F81] text-white shadow-xs'
+                        : 'bg-white text-[#9E1F81] border border-[#9E1F81]/20';
+                    return '<div class="rounded-xl py-1.5 px-1 text-center transition-all ' + cls + '">' +
+                        '<span class="block text-[9px] font-extrabold uppercase opacity-80">' + esc(c.shortDay) + '</span>' +
+                        '<span class="block text-[10px] font-extrabold truncate">' + esc(c.title) + '</span>' +
+                    '</div>';
+                }).join('');
+            }
 
             document.getElementById('today-coord-card').addEventListener('click', function () {
                 switchTab('pati');
                 switchPatiSubtab('reunions');
             });
 
-            // --- RENDER: COORDINACIONS SETMANALS ---
-            function renderCoordinations() {
-                const jsDay = new Date().getDay();
-                const isWeekend = (jsDay === 0 || jsDay === 6);
-                const activeKey = isWeekend ? 'dl' : dayMap[jsDay];
-                const currentItem = weeklyCoordinations.find(function (c) { return c.key === activeKey; }) || weeklyCoordinations[0];
+            // --- RENDER: COORDINACIONS SETMANALS (LILA #9E1F81) ---
+            function renderWeeklyCoordinations() {
+                const list = document.getElementById('reunions-week-list');
+                const todayKey = dayMap[new Date().getDay()] || 'dl';
 
-                document.getElementById('today-coord-context').textContent = isWeekend
-                    ? 'Pròxima coordinació · ' + currentItem.day
-                    : 'Coordinació d\'avui · ' + currentItem.day;
-                document.getElementById('today-coord-title').textContent = currentItem.title;
-                document.getElementById('today-coord-desc').textContent = currentItem.desc;
+                list.innerHTML = weeklyCoordinations.map(function (c) {
+                    const isToday = c.key === todayKey;
+                    const cardCls = isToday
+                        ? 'bg-[#9E1F81]/[0.06] border-[#9E1F81]/45 ring-1 ring-[#9E1F81]/20'
+                        : 'bg-white border-slate-200';
+                    const dayBoxCls = isToday
+                        ? 'bg-[#9E1F81] text-white'
+                        : 'bg-[#9E1F81]/10 text-[#9E1F81]';
+                    const tagCls = isToday
+                        ? 'bg-[#9E1F81] text-white'
+                        : 'bg-[#9E1F81]/15 text-[#9E1F81]';
 
-                const iconEl = document.getElementById('today-coord-icon');
-                iconEl.className = 'w-11 h-11 rounded-2xl bg-[#9E1F81] text-white flex items-center justify-center shrink-0 shadow-xs';
-
-                const badgeEl = document.getElementById('today-coord-badge');
-                badgeEl.textContent = isWeekend ? 'Dilluns' : 'Avui';
-                badgeEl.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0';
-
-                document.getElementById('today-coord-pills').innerHTML = weeklyCoordinations.map(function (item) {
-                    const isCurrent = item.key === activeKey;
-                    const cls = isCurrent ? item.pillActiveCls : item.pillIdleCls;
-                    return (
-                        '<div class="rounded-xl py-1.5 px-1 text-center transition-all ' + cls + '">' +
-                            '<div class="text-[9px] font-extrabold uppercase opacity-85">' + esc(item.shortDay) + '</div>' +
-                            '<div class="text-[10px] font-extrabold truncate">' + esc(item.title) + '</div>' +
-                        '</div>'
-                    );
-                }).join('');
-
-                document.getElementById('reunions-week-list').innerHTML = weeklyCoordinations.map(function (item) {
-                    const isCurrent = item.key === activeKey;
-                    const cardCls = isCurrent
-                        ? 'bg-white border-2 shadow-sm'
-                        : 'bg-white border border-slate-200';
-                    const borderStyle = isCurrent ? 'style="border-color:' + item.hex + '"' : '';
-                    const tagLabel = isCurrent
-                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase text-white" style="background-color:' + item.hex + '">' + (isWeekend ? 'Pròxim' : 'Avui') + '</span>'
-                        : '';
-
-                    return (
-                        '<div class="' + cardCls + ' rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3" ' + borderStyle + '>' +
-                            '<div class="flex items-center gap-3 min-w-0">' +
-                                '<span class="w-3 h-10 rounded-full shrink-0" style="background-color:' + item.hex + '"></span>' +
-                                '<div class="min-w-0">' +
-                                    '<div class="flex items-center gap-2">' +
-                                        '<span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">' + esc(item.day) + '</span>' +
-                                        tagLabel +
-                                    '</div>' +
-                                    '<h3 class="font-extrabold text-base text-slate-900 leading-tight mt-0.5">' + esc(item.title) + '</h3>' +
-                                    '<p class="text-xs text-slate-500 font-medium truncate">' + esc(item.desc) + '</p>' +
-                                '</div>' +
+                    return '<div class="rounded-2xl border p-3.5 shadow-xs flex items-center justify-between gap-3 ' + cardCls + '">' +
+                        '<div class="flex items-center gap-3 min-w-0">' +
+                            '<div class="w-11 h-11 rounded-2xl font-extrabold text-sm flex items-center justify-center shrink-0 ' + dayBoxCls + '">' +
+                                esc(c.shortDay) +
                             '</div>' +
-                            '<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ' + item.badgeCls + '">' + esc(item.title) + '</span>' +
-                        '</div>'
-                    );
+                            '<div class="min-w-0">' +
+                                '<div class="flex items-center gap-2">' +
+                                    '<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">' + esc(c.day) + '</span>' +
+                                    (isToday ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-[#9E1F81] text-white">Avui</span>' : '') +
+                                '</div>' +
+                                '<h3 class="font-extrabold text-sm text-slate-900 mt-0.5 truncate">' + esc(c.title) + '</h3>' +
+                                '<p class="text-xs text-slate-600 truncate mt-0.5">' + esc(c.desc) + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        '<span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold shrink-0 ' + tagCls + '">' + esc(c.title) + '</span>' +
+                    '</div>';
                 }).join('');
             }
 
-            // --- RENDER: AVISOS DEL CLAUSTRE ---
+            // --- MODAL EDITAR COORDINACIONS SETMANALS ---
+            document.getElementById('btn-edit-reunions').addEventListener('click', function () {
+                const container = document.getElementById('reunions-edit-fields');
+                container.innerHTML = weeklyCoordinations.map(function (c, idx) {
+                    return '<div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">' +
+                        '<div class="flex items-center gap-2">' +
+                            '<span class="w-6 h-6 rounded-lg font-extrabold text-[11px] flex items-center justify-center shrink-0 bg-[#9E1F81]/15 text-[#9E1F81]">' + esc(c.shortDay) + '</span>' +
+                            '<span class="font-extrabold text-xs text-slate-800">' + esc(c.day) + '</span>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 gap-1.5">' +
+                            '<input type="text" data-reunion-title="' + idx + '" value="' + esc(c.title) + '" required placeholder="Tipus (ex: Comissions)" class="w-full p-2 rounded-xl border border-slate-200 bg-white font-extrabold text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
+                            '<input type="text" data-reunion-desc="' + idx + '" value="' + esc(c.desc) + '" placeholder="Descripció breu..." class="w-full p-2 rounded-xl border border-slate-200 bg-white font-medium text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+                document.getElementById('modal-reunions').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-reset-reunions').addEventListener('click', function () {
+                weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
+                renderTodayCoordination();
+                renderWeeklyCoordinations();
+                document.getElementById('modal-reunions').classList.add('hidden');
+                showToast('Coordinacions setmanals restaurades');
+            });
+
+            document.getElementById('form-edit-reunions').addEventListener('submit', function (e) {
+                e.preventDefault();
+                weeklyCoordinations.forEach(function (c, idx) {
+                    const tInput = document.querySelector('[data-reunion-title="' + idx + '"]');
+                    const dInput = document.querySelector('[data-reunion-desc="' + idx + '"]');
+                    if (tInput && tInput.value.trim()) c.title = tInput.value.trim();
+                    if (dInput) c.desc = dInput.value.trim();
+                });
+                renderTodayCoordination();
+                renderWeeklyCoordinations();
+                document.getElementById('modal-reunions').classList.add('hidden');
+                showToast('Coordinacions setmanals desades');
+            });
+
+            // --- RENDER: ÚLTIMA HORA (AVISOS) ---
             function renderNotices() {
-                const box = document.getElementById('notices-container');
-                if (notices.length === 0) {
-                    box.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-xs text-slate-400">Cap avís publicat ara mateix.</div>';
+                const container = document.getElementById('notices-container');
+                if (!notices.length) {
+                    container.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">No hi ha avisos publicats ara mateix.</div>';
                     return;
                 }
 
                 const tagStyles = {
-                    Urgent: {
-                        badge: 'bg-rose-50 text-[#e11d48] border border-rose-200',
-                        bar: 'bg-[#f43f5e]'
-                    },
-                    Recordatori: {
-                        badge: 'bg-[#fffbeb] text-[#d97706] border border-amber-200',
-                        bar: 'bg-[#f59e0b]'
-                    },
-                    Acte: {
-                        badge: 'bg-[#ecfdf5] text-[#059669] border border-emerald-200',
-                        bar: 'bg-[#10b981]'
-                    },
-                    Secretaria: {
-                        badge: 'bg-[#eff6ff] text-[#2563eb] border border-blue-200',
-                        bar: 'bg-[#2563eb]'
-                    }
+                    'Urgent': 'bg-rose-50 text-rose-700 border-rose-200',
+                    'Recordatori': 'bg-blue-50 text-[#2563eb] border-blue-200',
+                    'Acte': 'bg-emerald-50 text-[#059669] border-emerald-200',
+                    'Secretaria': 'bg-amber-50 text-[#d97706] border-amber-200'
                 };
 
-                box.innerHTML = notices.map(function (n) {
-                    const st = tagStyles[n.tag] || tagStyles.Secretaria;
+                container.innerHTML = notices.map(function (n) {
+                    const badgeCls = tagStyles[n.tag] || tagStyles['Recordatori'];
                     const delBtn = role === 'admin'
-                        ? '<button type="button" data-del-notice="' + n.id + '" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Esborrar</button>'
-                        : '';
-                    return (
-                        '<article class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex gap-3">' +
-                            '<span class="w-1.5 rounded-full ' + st.bar + ' shrink-0"></span>' +
-                            '<div class="flex-1 min-w-0 space-y-1.5">' +
-                                '<div class="flex items-center justify-between gap-2">' +
-                                    '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ' + st.badge + '">' + esc(n.tag) + '</span>' +
-                                    '<span class="text-[11px] text-slate-400 font-medium">' + esc(n.time) + '</span>' +
-                                '</div>' +
-                                '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(n.title) + '</h3>' +
-                                '<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">' + esc(n.body) + '</p>' +
-                                (delBtn ? '<div class="pt-1 flex justify-end">' + delBtn + '</div>' : '') +
-                            '</div>' +
-                        '</article>'
-                    );
-                }).join('');
-
-                box.querySelectorAll('[data-del-notice]').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        notices = notices.filter(function (item) { return item.id !== btn.dataset.delNotice; });
-                        renderNotices();
-                        showToast('Avís esborrat');
-                    });
-                });
-            }
-
-            // --- RENDER: TORNS DE PATI (SOL / PLUJA + BOTÓ AVISAR RELLEU) ---
-            function renderPati() {
-                const isRain = selectedPatiMode === 'rain';
-
-                document.getElementById('btn-pati-mode-normal').className = !isRain
-                    ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5'
-                    : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
-
-                document.getElementById('btn-pati-mode-rain').className = isRain
-                    ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all flex items-center justify-center gap-1.5'
-                    : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-50 hover:text-[#0068B7] transition-all flex items-center justify-center gap-1.5';
-
-                document.getElementById('pati-rain-banner').classList.toggle('hidden', !isRain);
-                document.getElementById('pati-accent-bar').className = isRain
-                    ? 'w-1.5 h-8 rounded-full bg-[#0068B7] shrink-0'
-                    : 'w-1.5 h-8 rounded-full bg-[#059669] shrink-0';
-                document.getElementById('btn-edit-pati').className = isRain
-                    ? 'px-3.5 py-2 rounded-xl bg-[#0068B7] hover:bg-[#005596] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0'
-                    : 'px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
-
-                document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
-                    const active = btn.dataset.day === selectedPatiDay;
-                    if (isRain) {
-                        btn.className = active
-                            ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all'
-                            : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:bg-sky-50 hover:text-[#0068B7] transition-all';
-                    } else {
-                        btn.className = active
-                            ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all'
-                            : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:bg-[#ecfdf5] hover:text-[#059669] transition-all';
-                    }
-                });
-
-                const store = getActivePatiStore();
-                const dayObj = store[selectedPatiDay];
-                document.getElementById('pati-zones-list').innerHTML = dayObj.zones.map(function (z, idx) {
-                    const isEmpty = !z.staff || z.staff === '—';
-                    const notifyBtn = (role === 'admin' && !isEmpty)
-                        ? '<button type="button" data-pati-alert="' + idx + '" title="Avisar absència o relleu de pati" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#D6143A] border border-rose-200/80 text-[11px] font-extrabold shrink-0 flex items-center gap-1 transition-colors">' +
-                            '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>' +
-                            '<span>Avisar relleu</span>' +
-                          '</button>'
-                        : '';
-                    return (
-                        '<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3 ' + (isEmpty ? 'opacity-65' : '') + '">' +
-                            '<div class="flex items-center gap-3 min-w-0">' +
-                                '<span class="w-3 h-10 rounded-full shrink-0" style="background-color:' + z.color + '"></span>' +
-                                '<div class="min-w-0">' +
-                                    '<h3 class="font-extrabold text-sm text-slate-900 leading-tight">' + esc(z.zone) + '</h3>' +
-                                    '<p class="text-xs text-slate-600 font-semibold mt-0.5 leading-snug">' + esc(z.staff) + '</p>' +
-                                '</div>' +
-                            '</div>' +
-                            notifyBtn +
-                        '</div>'
-                    );
-                }).join('');
-
-                document.querySelectorAll('[data-pati-alert]').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        const z = dayObj.zones[Number(btn.dataset.patiAlert)];
-                        if (!z) return;
-                        const modeText = isRain ? ' (Pati de pluja)' : '';
-                        openPresetNotice(
-                            'Urgent',
-                            'Relleu de pati · ' + z.zone + ' (' + dayObj.name + ')',
-                            'Avui ' + dayObj.name.toLowerCase() + modeText + ', en la zona "' + z.zone + '" (assignat a ' + z.staff + ') cal relleu de vigilància de pati per absència. El/la substitut/a serà: '
-                        );
-                    });
-                });
-            }
-
-            document.getElementById('btn-pati-mode-normal').addEventListener('click', function () {
-                selectedPatiMode = 'normal';
-                renderPati();
-            });
-
-            document.getElementById('btn-pati-mode-rain').addEventListener('click', function () {
-                selectedPatiMode = 'rain';
-                renderPati();
-            });
-
-            document.getElementById('btn-notify-rain').addEventListener('click', function () {
-                const dayName = patiDataRain[selectedPatiDay].name;
-                openPresetNotice(
-                    'Urgent',
-                    'Avui fem PATI DE PLUJA (' + dayName + ')',
-                    'Per pluja, avui s\'aplica la distribució de pati interior per cursos, suports, EE/SIEI i Max. Consulteu la pestanya Pati · Coord. → Pati de pluja.'
-                );
-            });
-
-            document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    selectedPatiDay = btn.dataset.day;
-                    renderPati();
-                });
-            });
-
-            // --- RENDER: ENQUESTES ---
-            function renderPolls() {
-                const container = document.getElementById('polls-container');
-                if (polls.length === 0) {
-                    container.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 text-center text-xs text-slate-400">Cap enquesta activa ara mateix.</div>';
-                    return;
-                }
-
-                container.innerHTML = polls.map(function (poll) {
-                    const delBtn = role === 'admin'
-                        ? '<button type="button" data-del-poll="' + poll.id + '" class="text-[11px] font-bold text-rose-600 hover:underline shrink-0">Esborrar</button>'
+                        ? '<button type="button" data-delete-notice="' + n.id + '" title="Esborrar avís" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded-lg">✕</button>'
                         : '';
 
-                    if (poll.type === 'short') {
-                        const responsesList = poll.responses.length > 0
-                            ? poll.responses.map(function (r) {
-                                return (
-                                    '<div class="bg-[#fffbeb]/70 border border-amber-200/70 rounded-xl px-3 py-2 text-xs flex items-center justify-between gap-2">' +
-                                        '<span class="font-medium text-slate-800">' + esc(r.text) + '</span>' +
-                                        '<span class="text-[10px] text-amber-800/70 shrink-0">' + esc(r.time) + '</span>' +
-                                    '</div>'
-                                );
-                            }).join('')
-                            : '<p class="text-[11px] text-slate-400 italic">Encara no hi ha cap resposta escrita.</p>';
-
-                        return (
-                            '<article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">' +
-                                '<div class="flex items-start justify-between gap-2">' +
-                                    '<div>' +
-                                        '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fffbeb] text-[#d97706] border border-amber-200 text-[10px] font-extrabold uppercase tracking-wider mb-1">✎ Resposta curta</span>' +
-                                        '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(poll.question) + '</h3>' +
-                                    '</div>' +
-                                    delBtn +
-                                '</div>' +
-
-                                '<form data-short-form="' + poll.id + '" class="flex items-center gap-2">' +
-                                    '<input type="text" required placeholder="Escriu la teva resposta..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#f59e0b] focus:bg-white">' +
-                                    '<button type="submit" class="px-3.5 py-2.5 rounded-xl bg-[#d97706] hover:bg-[#b45309] active:scale-95 text-white text-xs font-bold shrink-0 transition-all">Envia</button>' +
-                                '</form>' +
-
-                                '<details class="pt-1 border-t border-slate-100" open>' +
-                                    '<summary class="cursor-pointer text-[11px] font-bold text-slate-500 hover:text-slate-800 select-none">' +
-                                        'Respostes enviades (' + poll.responses.length + ')' +
-                                    '</summary>' +
-                                    '<div class="mt-2 space-y-1.5 max-h-40 overflow-y-auto no-scrollbar">' +
-                                        responsesList +
-                                    '</div>' +
-                                '</details>' +
-                            '</article>'
-                        );
-                    }
-
-                    const isMultiple = poll.type === 'multiple';
-                    const totalVotes = poll.options.reduce(function (acc, o) { return acc + o.votes; }, 0);
-                    const activeSelection = isMultiple ? poll.draftChoices : poll.userChoices;
-
-                    const modeBadge = isMultiple
-                        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fffbeb] text-[#d97706] border border-amber-200 text-[10px] font-extrabold uppercase tracking-wider mb-1">☑ Selecció múltiple</span>'
-                        : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#fffbeb] text-[#b45309] border border-amber-200 text-[10px] font-extrabold uppercase tracking-wider mb-1">◉ Selecció única</span>';
-
-                    const optionsHtml = poll.options.map(function (opt) {
-                        const isSelected = activeSelection.indexOf(opt.id) !== -1;
-                        const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
-
-                        const borderCls = isSelected
-                            ? 'border-[#d97706] bg-[#fffbeb]/80'
-                            : 'border-slate-200 bg-white hover:bg-[#fffbeb]/30';
-                        const barColor = 'bg-amber-200/45';
-                        const countColor = 'text-[#d97706]';
-
-                        let indicatorHtml = '';
-                        if (isMultiple) {
-                            indicatorHtml = isSelected
-                                ? '<span class="w-4 h-4 rounded-md bg-[#d97706] text-white text-[11px] flex items-center justify-center font-black shrink-0">✓</span>'
-                                : '<span class="w-4 h-4 rounded-md border-2 border-slate-300 bg-white shrink-0"></span>';
-                        } else {
-                            indicatorHtml = isSelected
-                                ? '<span class="w-4 h-4 rounded-full border-2 border-[#d97706] bg-white flex items-center justify-center shrink-0"><span class="w-2 h-2 rounded-full bg-[#d97706]"></span></span>'
-                                : '<span class="w-4 h-4 rounded-full border-2 border-slate-300 bg-white shrink-0"></span>';
-                        }
-
-                        return (
-                            '<button type="button" data-vote-poll="' + poll.id + '" data-vote-opt="' + opt.id + '" class="w-full text-left relative overflow-hidden rounded-xl border ' + borderCls + ' p-3 transition-all">' +
-                                '<div class="absolute inset-y-0 left-0 ' + barColor + ' transition-all duration-300" style="width:' + pct + '%"></div>' +
-                                '<div class="relative flex items-center justify-between gap-2 text-xs">' +
-                                    '<div class="flex items-center gap-2.5 min-w-0">' +
-                                        indicatorHtml +
-                                        '<span class="font-bold text-slate-800 truncate">' + esc(opt.label) + '</span>' +
-                                    '</div>' +
-                                    '<span class="font-extrabold ' + countColor + ' shrink-0">' + opt.votes + ' (' + pct + '%)</span>' +
-                                '</div>' +
-                            '</button>'
-                        );
-                    }).join('');
-
-                    let footerHtml = '';
-                    if (isMultiple) {
-                        const hasChanges = JSON.stringify(poll.draftChoices.slice().sort()) !== JSON.stringify(poll.userChoices.slice().sort());
-                        const btnCls = hasChanges
-                            ? 'bg-[#d97706] hover:bg-[#b45309] text-white shadow-sm'
-                            : 'bg-[#fffbeb] text-[#b45309] border border-amber-200';
-                        const btnLabel = hasChanges
-                            ? 'Confirma els meus vots (' + poll.draftChoices.length + ')'
-                            : 'Vots confirmats (' + poll.userChoices.length + ')';
-
-                        footerHtml =
-                            '<div class="pt-1 flex items-center justify-between gap-2">' +
-                                '<button type="button" data-confirm-poll="' + poll.id + '" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all ' + btnCls + '">' +
-                                    btnLabel +
-                                '</button>' +
-                                '<span class="text-[11px] text-slate-400 font-semibold">Total vots: ' + totalVotes + '</span>' +
-                            '</div>';
-                    } else {
-                        footerHtml = '<p class="text-[11px] text-slate-400 font-semibold text-right">Total vots registrats: ' + totalVotes + '</p>';
-                    }
-
-                    return (
-                        '<article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">' +
-                            '<div class="flex items-start justify-between gap-2">' +
-                                '<div>' +
-                                    modeBadge +
-                                    '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(poll.question) + '</h3>' +
-                                '</div>' +
+                    return '<article class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs space-y-1.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                            '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ' + badgeCls + '">' + esc(n.tag) + '</span>' +
+                            '<div class="flex items-center gap-1.5">' +
+                                '<span class="text-[11px] font-medium text-slate-400">' + esc(n.time) + '</span>' +
                                 delBtn +
                             '</div>' +
-                            '<div class="space-y-2">' + optionsHtml + '</div>' +
-                            footerHtml +
-                        '</article>'
-                    );
+                        '</div>' +
+                        '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(n.title) + '</h3>' +
+                        '<p class="text-xs text-slate-600 leading-relaxed">' + esc(n.body) + '</p>' +
+                    '</article>';
                 }).join('');
 
-                container.querySelectorAll('[data-short-form]').forEach(function (form) {
-                    form.addEventListener('submit', function (e) {
-                        e.preventDefault();
-                        const poll = polls.find(function (p) { return p.id === form.dataset.shortForm; });
-                        const inp = form.querySelector('input');
-                        const txt = inp.value.trim();
-                        if (!poll || !txt) return;
-                        const now = new Date();
-                        const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
-                        poll.responses.unshift({ id: 'r_' + Date.now(), text: txt, time: timeStr });
-                        renderPolls();
-                        showToast('Resposta enviada');
-                    });
-                });
-
-                container.querySelectorAll('[data-vote-poll]').forEach(function (btn) {
+                container.querySelectorAll('[data-delete-notice]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
-                        const poll = polls.find(function (p) { return p.id === btn.dataset.votePoll; });
-                        const optId = btn.dataset.voteOpt;
-                        if (!poll) return;
-
-                        if (poll.type === 'multiple') {
-                            const idx = poll.draftChoices.indexOf(optId);
-                            if (idx === -1) poll.draftChoices.push(optId);
-                            else poll.draftChoices.splice(idx, 1);
-                            renderPolls();
-                        } else {
-                            const prevId = poll.userChoices[0];
-                            if (prevId === optId) return;
-                            if (prevId) {
-                                const prevOpt = poll.options.find(function (o) { return o.id === prevId; });
-                                if (prevOpt) prevOpt.votes = Math.max(0, prevOpt.votes - 1);
-                            }
-                            const newOpt = poll.options.find(function (o) { return o.id === optId; });
-                            if (newOpt) newOpt.votes += 1;
-                            poll.userChoices = [optId];
-                            poll.draftChoices = [optId];
-                            renderPolls();
-                            showToast('Vot registrat');
-                        }
+                        notices = notices.filter(function (x) { return x.id !== btn.dataset.deleteNotice; });
+                        renderNotices();
+                        showToast('Avís eliminat');
                     });
                 });
-
-                container.querySelectorAll('[data-confirm-poll]').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        const poll = polls.find(function (p) { return p.id === btn.dataset.confirmPoll; });
-                        if (!poll) return;
-                        poll.userChoices.forEach(function (oldId) {
-                            const o = poll.options.find(function (item) { return item.id === oldId; });
-                            if (o) o.votes = Math.max(0, o.votes - 1);
-                        });
-                        poll.draftChoices.forEach(function (newId) {
-                            const o = poll.options.find(function (item) { return item.id === newId; });
-                            if (o) o.votes += 1;
-                        });
-                        poll.userChoices = poll.draftChoices.slice();
-                        renderPolls();
-                        showToast('Vots múltiples confirmats');
-                    });
-                });
-
-                container.querySelectorAll('[data-del-poll]').forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        polls = polls.filter(function (p) { return p.id !== btn.dataset.delPoll; });
-                        renderPolls();
-                        showToast('Enquesta eliminada');
-                    });
-                });
-            }
-
-            // --- MODAL NOVA ENQUESTA ---
-            const pollTypeSelect = document.getElementById('poll-type-select');
-            const pollShortInfo = document.getElementById('poll-short-info');
-            const pollOptionsWrapper = document.getElementById('poll-options-wrapper');
-            const pollOptionsContainer = document.getElementById('poll-options-inputs');
-            const pollOptionsCounter = document.getElementById('poll-options-counter');
-            const btnAddPollOption = document.getElementById('btn-add-poll-option');
-
-            function syncPollModalType() {
-                const isShort = pollTypeSelect.value === 'short';
-                pollShortInfo.classList.toggle('hidden', !isShort);
-                pollOptionsWrapper.classList.toggle('hidden', isShort);
-            }
-
-            pollTypeSelect.addEventListener('change', syncPollModalType);
-
-            function updatePollOptionControls() {
-                const rows = pollOptionsContainer.querySelectorAll('.poll-opt-row');
-                pollOptionsCounter.textContent = rows.length + ' / 8';
-                btnAddPollOption.classList.toggle('hidden', rows.length >= 8);
-                rows.forEach(function (row, idx) {
-                    row.querySelector('input').placeholder = 'Opció ' + (idx + 1);
-                    const rmBtn = row.querySelector('.rm-poll-opt');
-                    rmBtn.classList.toggle('hidden', rows.length <= 2);
-                });
-            }
-
-            function addPollOptionRow(value) {
-                const count = pollOptionsContainer.querySelectorAll('.poll-opt-row').length;
-                if (count >= 8) return;
-                const row = document.createElement('div');
-                row.className = 'poll-opt-row flex items-center gap-2';
-                row.innerHTML =
-                    '<input type="text" value="' + esc(value || '') + '" placeholder="Opció ' + (count + 1) + '" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706] focus:bg-white">' +
-                    '<button type="button" class="rm-poll-opt px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 font-bold hover:bg-rose-100" title="Eliminar opció">✕</button>';
-                row.querySelector('.rm-poll-opt').addEventListener('click', function () {
-                    row.remove();
-                    updatePollOptionControls();
-                });
-                pollOptionsContainer.appendChild(row);
-                updatePollOptionControls();
-            }
-
-            document.getElementById('btn-open-poll-modal').addEventListener('click', function () {
-                document.getElementById('form-new-poll').reset();
-                pollOptionsContainer.innerHTML = '';
-                for (let i = 0; i < 4; i++) addPollOptionRow('');
-                syncPollModalType();
-                document.getElementById('modal-poll').classList.remove('hidden');
-            });
-
-            btnAddPollOption.addEventListener('click', function () {
-                addPollOptionRow('');
-            });
-
-            document.getElementById('form-new-poll').addEventListener('submit', function (e) {
-                e.preventDefault();
-                const q = document.getElementById('poll-question-input').value.trim();
-                const type = pollTypeSelect.value;
-                if (!q) return;
-
-                if (type === 'short') {
-                    polls.unshift({
-                        id: 'enq_' + Date.now(),
-                        type: 'short',
-                        question: q,
-                        responses: []
-                    });
-                } else {
-                    const labels = Array.from(pollOptionsContainer.querySelectorAll('input'))
-                        .map(function (inp) { return inp.value.trim(); })
-                        .filter(Boolean);
-
-                    if (labels.length < 2) {
-                        showToast('Afegeix com a mínim 2 opcions');
-                        return;
-                    }
-
-                    polls.unshift({
-                        id: 'enq_' + Date.now(),
-                        type: type,
-                        question: q,
-                        userChoices: [],
-                        draftChoices: [],
-                        options: labels.map(function (lbl, i) {
-                            return { id: 'opt_' + Date.now() + '_' + i, label: lbl, votes: 0 };
-                        })
-                    });
-                }
-
-                renderPolls();
-                document.getElementById('modal-poll').classList.add('hidden');
-                showToast('Enquesta publicada');
-            });
-
-            // --- MODAL NOU AVÍS I AVISOS RÀPIDS ---
-            function openPresetNotice(tag, title, body) {
-                document.getElementById('form-new-notice').reset();
-                if (tag) document.getElementById('notice-tag-input').value = tag;
-                if (title) document.getElementById('notice-title-input').value = title;
-                if (body) document.getElementById('notice-body-input').value = body;
-                document.getElementById('modal-notice').classList.remove('hidden');
             }
 
             document.getElementById('btn-open-notice-modal').addEventListener('click', function () {
-                openPresetNotice('Urgent', '', '');
-            });
-
-            document.getElementById('btn-notify-subs').addEventListener('click', function () {
-                openPresetNotice(
-                    'Urgent',
-                    'Substitucions d\'avui actualitzades',
-                    'Ja estan penjades les substitucions i guàrdies d\'avui al document compartit. Si us plau, reviseu el vostre horari.'
-                );
-            });
-
-            document.getElementById('btn-notify-keep').addEventListener('click', function () {
-                openPresetNotice(
-                    'Recordatori',
-                    'Novetat al Keep in Mind',
-                    'S\'ha afegit un punt important al Keep in Mind del claustre. Doneu-hi un cop d\'ull quan pugueu.'
-                );
-            });
-
-            document.getElementById('btn-notify-reunions').addEventListener('click', function () {
-                const changes = [];
-                weeklyCoordinations.forEach(function (item, idx) {
-                    const def = DEFAULT_COORDINATIONS[idx];
-                    if (def && item.title.trim().toLowerCase() !== def.title.trim().toLowerCase()) {
-                        changes.push(item.day + ': ' + item.title + ' (en lloc de ' + def.title + ')');
-                    }
-                });
-                const bodyText = changes.length > 0
-                    ? 'Atenció, aquesta setmana hi ha un canvi a les coordinacions:\n• ' + changes.join('\n• ')
-                    : 'Recordatori de les coordinacions d\'aquesta setmana. Consulteu l\'apartat de Pati · Coord. per veure l\'organització.';
-                openPresetNotice(
-                    'Urgent',
-                    'Canvi en les coordinacions setmanals',
-                    bodyText
-                );
+                document.getElementById('modal-notice').classList.remove('hidden');
+                document.getElementById('notice-title-input').focus();
             });
 
             function publishNoticeFromForm() {
@@ -2120,18 +1785,12 @@
 
                 const now = new Date();
                 const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
-
-                notices.unshift({
-                    id: 'av_' + Date.now(),
-                    tag: tag,
-                    title: title,
-                    body: body,
-                    time: timeStr
-                });
-
+                const item = { id: 'av_' + Date.now(), tag: tag, title: title, body: body, time: timeStr };
+                notices.unshift(item);
                 renderNotices();
+                document.getElementById('form-new-notice').reset();
                 document.getElementById('modal-notice').classList.add('hidden');
-                return { tag: tag, title: title, body: body };
+                return item;
             }
 
             document.getElementById('form-new-notice').addEventListener('submit', function (e) {
@@ -2139,113 +1798,198 @@
                 const created = publishNoticeFromForm();
                 if (created) {
                     dispatchPushNotification(created.tag, created.title, created.body);
-                    const hasPushCloud = Boolean(localStorage.getItem('canaleta_os_app_id') && localStorage.getItem('canaleta_os_api_key'));
-                    showToast(hasPushCloud ? 'Avís publicat i notificació enviada al claustre!' : 'Avís publicat al tauler');
+                    const hasPush = Boolean(localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID);
+                    showToast(hasPush ? 'Avís publicat i notificació enviada!' : 'Avís publicat al canal!');
                 }
             });
 
             document.getElementById('btn-share-notice-whatsapp').addEventListener('click', function () {
                 const created = publishNoticeFromForm();
-                if (!created) {
-                    showToast('Omple el títol i la descripció de l\'avís');
-                    return;
-                }
+                if (!created) return;
                 dispatchPushNotification(created.tag, created.title, created.body);
-                const shareText = '📢 *Escola La Canaleta — ' + created.tag.toUpperCase() + '*\n*' + created.title + '*\n' + created.body + '\n\n👉 Obre l\'app del claustre: ' + window.location.href;
+                const shareText = '📢 *Escola La Canaleta — ' + created.tag + '*\n*' + created.title + '*\n' + created.body;
                 if (navigator.share) {
-                    navigator.share({
-                        title: 'Escola La Canaleta — ' + created.title,
-                        text: shareText
-                    }).catch(function () {});
+                    navigator.share({ title: 'Escola La Canaleta · ' + created.title, text: shareText }).catch(function () {});
                 } else {
-                    const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText);
-                    window.open(waUrl, '_blank', 'noopener,noreferrer');
+                    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText), '_blank');
                 }
-                showToast('Avís publicat i notificat');
             });
 
-            // --- MODAL EDITAR TORNS DE PATI ---
-            const PATI_ZONE_COLORS = ['#f59e0b', '#2563eb', '#10b981', '#f43f5e', '#9E1F81', '#ea580c', '#009C82'];
-            const patiEditFields = document.getElementById('pati-edit-fields');
+            // --- RENDER: TORNS DE PATI (SOL vs PLUJA) ---
+            function updatePatiModeUI() {
+                const isRain = selectedPatiMode === 'rain';
+                const btnNormal = document.getElementById('btn-pati-mode-normal');
+                const btnRain = document.getElementById('btn-pati-mode-rain');
+                const banner = document.getElementById('pati-rain-banner');
+                const bar = document.getElementById('pati-accent-bar');
+                const subtitle = document.getElementById('pati-subtitle');
+                const editBtn = document.getElementById('btn-edit-pati');
 
-            function appendPatiZoneRow(zoneName, staffName, color) {
-                const idx = patiEditFields.querySelectorAll('.pati-edit-row').length;
-                const rowColor = color || PATI_ZONE_COLORS[idx % PATI_ZONE_COLORS.length];
-                const row = document.createElement('div');
-                row.className = 'pati-edit-row bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2';
-                row.dataset.zoneColor = rowColor;
-                row.innerHTML =
-                    '<div class="flex items-center justify-between gap-2">' +
-                        '<div class="flex items-center gap-2">' +
-                            '<span class="w-3 h-3 rounded-full shrink-0" style="background-color:' + rowColor + '"></span>' +
-                            '<span class="pati-zone-label text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Zona ' + (idx + 1) + '</span>' +
-                        '</div>' +
-                        '<button type="button" class="rm-pati-zone px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 font-bold text-[11px] hover:bg-rose-100" title="Eliminar zona">✕</button>' +
-                    '</div>' +
-                    '<input type="text" class="pati-zone-name w-full p-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Nom de la zona (Ex: Pati Infantil)" value="' + esc(zoneName || '') + '">' +
-                    '<input type="text" class="pati-zone-staff w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Mestres assignats (Ex: Anna i Marc)" value="' + esc(staffName || '') + '">';
-
-                row.querySelector('.rm-pati-zone').addEventListener('click', function () {
-                    row.remove();
-                    refreshPatiZoneRows();
-                });
-
-                patiEditFields.appendChild(row);
-                refreshPatiZoneRows();
+                if (isRain) {
+                    btnRain.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    btnNormal.className = 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                    banner.classList.remove('hidden');
+                    bar.className = 'w-1.5 h-8 rounded-full bg-[#0068B7] shrink-0';
+                    subtitle.textContent = 'Pati interior (pluja) · Aules 1r–6è, suports i EE/SIEI';
+                    editBtn.className = 'px-3.5 py-2 rounded-xl bg-[#0068B7] hover:bg-[#005596] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
+                } else {
+                    btnNormal.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                    btnRain.className = 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-50 hover:text-[#0068B7] transition-all flex items-center justify-center gap-1.5';
+                    banner.classList.add('hidden');
+                    bar.className = 'w-1.5 h-8 rounded-full bg-[#059669] shrink-0';
+                    subtitle.textContent = 'Vigilància per zones i suports · 11:00 - 11:30 h';
+                    editBtn.className = 'px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
+                }
             }
 
-            function refreshPatiZoneRows() {
-                const rows = patiEditFields.querySelectorAll('.pati-edit-row');
-                rows.forEach(function (row, i) {
-                    row.querySelector('.pati-zone-label').textContent = 'Zona ' + (i + 1);
-                    const rmBtn = row.querySelector('.rm-pati-zone');
-                    rmBtn.classList.toggle('hidden', rows.length <= 1);
+            document.getElementById('btn-pati-mode-normal').addEventListener('click', function () {
+                selectedPatiMode = 'normal';
+                updatePatiModeUI();
+                renderPati();
+            });
+
+            document.getElementById('btn-pati-mode-rain').addEventListener('click', function () {
+                selectedPatiMode = 'rain';
+                updatePatiModeUI();
+                renderPati();
+            });
+
+            function renderPati() {
+                const isRain = selectedPatiMode === 'rain';
+                const activeStore = getActivePatiStore();
+                const activeDayCls = isRain
+                    ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all'
+                    : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all';
+                const idleDayCls = isRain
+                    ? 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-[#0068B7] hover:bg-sky-50/70 transition-all'
+                    : 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold text-slate-500 hover:text-[#059669] hover:bg-emerald-50/70 transition-all';
+
+                document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
+                    const active = btn.dataset.day === selectedPatiDay;
+                    btn.className = active ? activeDayCls : idleDayCls;
                 });
+
+                const dayInfo = activeStore[selectedPatiDay] || activeStore.dl;
+                const list = document.getElementById('pati-zones-list');
+                const borderHover = isRain ? 'border-sky-200/70' : 'border-emerald-200/70';
+
+                list.innerHTML = dayInfo.zones.map(function (z) {
+                    const c = z.color || (isRain ? '#0068B7' : '#059669');
+                    const staffEmpty = !z.staff || z.staff.trim() === '—';
+                    const notifyBtn = role === 'admin'
+                        ? '<button type="button" data-notify-zone="' + esc(z.zone) + '" data-notify-staff="' + esc(z.staff) + '" title="Avisar relleu per notificació" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 transition-colors">Avisar relleu</button>'
+                        : '';
+
+                    return '<div class="bg-white rounded-2xl border ' + borderHover + ' p-3.5 shadow-xs flex items-center justify-between gap-2.5">' +
+                        '<div class="flex items-center gap-3 min-w-0">' +
+                            '<span class="w-1.5 h-9 rounded-full shrink-0" style="background-color:' + c + '"></span>' +
+                            '<div class="min-w-0">' +
+                                '<p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 truncate">' + esc(z.zone) + '</p>' +
+                                '<p class="text-sm font-extrabold ' + (staffEmpty ? 'text-slate-400' : 'text-slate-900') + ' truncate mt-0.5">' + esc(z.staff || '—') + '</p>' +
+                            '</div>' +
+                        '</div>' +
+                        notifyBtn +
+                    '</div>';
+                }).join('');
+
+                list.querySelectorAll('[data-notify-zone]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const zoneName = btn.dataset.notifyZone;
+                        const staffName = btn.dataset.notifyStaff;
+                        triggerQuickAlert(
+                            'Urgent',
+                            'Canvi torn de pati (' + dayInfo.name + ') · ' + zoneName,
+                            'Torn assignat actualitzat: ' + staffName + '. Revisa la graella de Pati.',
+                            'Notificació de torn de pati enviada!'
+                        );
+                    });
+                });
+            }
+
+            document.querySelectorAll('.pati-day-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    selectedPatiDay = btn.dataset.day;
+                    renderPati();
+                });
+            });
+
+            // --- MODAL EDITAR TORNS DE PATI (SOL O PLUJA) ---
+            const ZONE_COLORS = ['#0068B7', '#9E1F81', '#009C82', '#F9C916', '#ea580c', '#10b981', '#2563eb', '#D6143A', '#223447'];
+
+            function addPatiZoneField(zoneName, staffNames, colorHex) {
+                const container = document.getElementById('pati-edit-fields');
+                const idx = container.children.length;
+                const col = colorHex || ZONE_COLORS[idx % ZONE_COLORS.length];
+
+                const row = document.createElement('div');
+                row.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 pati-zone-row';
+                row.dataset.color = col;
+                row.innerHTML =
+                    '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Zona ' + (idx + 1) + '</span>' +
+                        '<button type="button" class="btn-remove-zone text-rose-600 hover:underline text-[11px] font-bold">Eliminar</button>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 gap-1.5">' +
+                        '<input type="text" class="pati-zone-name w-full p-2 rounded-xl border border-slate-200 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Nom de la zona o curs" value="' + esc(zoneName) + '" required>' +
+                        '<input type="text" class="pati-zone-staff w-full p-2 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#059669]" placeholder="Mestres assignats (ex: Joan · Georgina)" value="' + esc(staffNames) + '">' +
+                    '</div>';
+
+                row.querySelector('.btn-remove-zone').addEventListener('click', function () {
+                    row.remove();
+                });
+
+                container.appendChild(row);
             }
 
             document.getElementById('btn-edit-pati').addEventListener('click', function () {
-                const store = getActivePatiStore();
-                const dayObj = store[selectedPatiDay];
-                const modeLabel = selectedPatiMode === 'rain' ? 'Pati de pluja' : 'Pati normal';
-                document.getElementById('modal-pati-title').textContent = 'Editar ' + modeLabel + ' · ' + dayObj.name;
+                const activeStore = getActivePatiStore();
+                const dayInfo = activeStore[selectedPatiDay];
+                const modeLabel = selectedPatiMode === 'rain' ? ' (Pati de pluja)' : '';
+                document.getElementById('modal-pati-title').textContent = 'Editar ' + dayInfo.name + modeLabel;
                 document.getElementById('pati-sync-week-zones').checked = false;
-                patiEditFields.innerHTML = '';
-                dayObj.zones.forEach(function (z) {
-                    appendPatiZoneRow(z.zone, z.staff, z.color);
+                const container = document.getElementById('pati-edit-fields');
+                container.innerHTML = '';
+                dayInfo.zones.forEach(function (z) {
+                    addPatiZoneField(z.zone, z.staff, z.color);
                 });
                 document.getElementById('modal-pati').classList.remove('hidden');
             });
 
             document.getElementById('btn-add-pati-zone').addEventListener('click', function () {
-                appendPatiZoneRow('', '', null);
+                addPatiZoneField('', '', ZONE_COLORS[document.getElementById('pati-edit-fields').children.length % ZONE_COLORS.length]);
             });
 
             document.getElementById('form-edit-pati').addEventListener('submit', function (e) {
                 e.preventDefault();
-                const store = getActivePatiStore();
-                const dayObj = store[selectedPatiDay];
-                const rows = Array.from(patiEditFields.querySelectorAll('.pati-edit-row'));
-                const updatedZones = rows.map(function (row, idx) {
-                    const zoneVal = row.querySelector('.pati-zone-name').value.trim() || ('Zona ' + (idx + 1));
-                    const staffVal = row.querySelector('.pati-zone-staff').value.trim() || '—';
-                    return {
-                        zone: zoneVal,
-                        staff: staffVal,
-                        color: row.dataset.zoneColor || PATI_ZONE_COLORS[idx % PATI_ZONE_COLORS.length]
-                    };
+                const activeStore = getActivePatiStore();
+                const updatedZones = [];
+                document.querySelectorAll('#pati-edit-fields .pati-zone-row').forEach(function (row, idx) {
+                    const zName = row.querySelector('.pati-zone-name').value.trim();
+                    const zStaff = row.querySelector('.pati-zone-staff').value.trim();
+                    if (zName) {
+                        updatedZones.push({
+                            zone: zName,
+                            staff: zStaff || '—',
+                            color: row.dataset.color || ZONE_COLORS[idx % ZONE_COLORS.length]
+                        });
+                    }
                 });
 
-                dayObj.zones = updatedZones;
+                if (!updatedZones.length) {
+                    showToast('Afegeix com a mínim una zona');
+                    return;
+                }
+
+                activeStore[selectedPatiDay].zones = updatedZones;
 
                 if (document.getElementById('pati-sync-week-zones').checked) {
-                    ['dl', 'dt', 'dc', 'dj', 'dv'].forEach(function (dayKey) {
-                        if (dayKey === selectedPatiDay) return;
-                        const existingDay = store[dayKey];
-                        existingDay.zones = updatedZones.map(function (uz, idx) {
-                            const prevStaff = existingDay.zones[idx] ? existingDay.zones[idx].staff : '—';
+                    Object.keys(activeStore).forEach(function (dKey) {
+                        if (dKey === selectedPatiDay) return;
+                        const oldZones = activeStore[dKey].zones;
+                        activeStore[dKey].zones = updatedZones.map(function (uz, idx) {
                             return {
                                 zone: uz.zone,
-                                staff: prevStaff,
+                                staff: oldZones[idx] ? oldZones[idx].staff : '—',
                                 color: uz.color
                             };
                         });
@@ -2254,73 +1998,336 @@
 
                 renderPati();
                 document.getElementById('modal-pati').classList.add('hidden');
-                showToast('Torns de ' + dayObj.name + ' actualitzats');
+                showToast('Torns de pati actualitzats');
             });
 
-            // --- MODAL EDITAR COORDINACIONS SETMANALS ---
-            const reunionsEditFields = document.getElementById('reunions-edit-fields');
-
-            function populateReunionsEditFields() {
-                reunionsEditFields.innerHTML = weeklyCoordinations.map(function (item, idx) {
-                    return (
-                        '<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">' +
-                            '<div class="flex items-center gap-2">' +
-                                '<span class="w-3 h-3 rounded-full shrink-0" style="background-color:' + item.hex + '"></span>' +
-                                '<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">' + esc(item.day) + '</span>' +
-                            '</div>' +
-                            '<input type="text" data-reunion-title="' + idx + '" value="' + esc(item.title) + '" placeholder="Ex: FIC, Comissions, Claustre..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
-                            '<input type="text" data-reunion-desc="' + idx + '" value="' + esc(item.desc) + '" placeholder="Descripció breu de la sessió" class="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">' +
-                        '</div>'
-                    );
-                }).join('');
+            // --- RENDER: ENQUESTES ---
+            function arraysEqual(a, b) {
+                if (a.length !== b.length) return false;
+                const sa = a.slice().sort();
+                const sb = b.slice().sort();
+                return sa.every(function (val, i) { return val === sb[i]; });
             }
 
-            document.getElementById('btn-edit-reunions').addEventListener('click', function () {
-                populateReunionsEditFields();
-                document.getElementById('modal-reunions').classList.remove('hidden');
-            });
+            function renderPolls() {
+                const container = document.getElementById('polls-container');
+                if (!polls.length) {
+                    container.innerHTML = '<div class="bg-white rounded-2xl border border-amber-200/80 p-6 text-center text-xs text-slate-400">No hi ha enquestes actives ara mateix.</div>';
+                    return;
+                }
 
-            document.getElementById('form-edit-reunions').addEventListener('submit', function (e) {
-                e.preventDefault();
-                weeklyCoordinations.forEach(function (item, idx) {
-                    const tInp = reunionsEditFields.querySelector('[data-reunion-title="' + idx + '"]');
-                    const dInp = reunionsEditFields.querySelector('[data-reunion-desc="' + idx + '"]');
-                    if (tInp && tInp.value.trim()) item.title = tInp.value.trim();
-                    if (dInp) item.desc = dInp.value.trim() || 'Sessió de coordinació';
+                container.innerHTML = polls.map(function (poll) {
+                    const delBtn = role === 'admin'
+                        ? '<button type="button" data-delete-poll="' + poll.id + '" title="Eliminar enquesta" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded-lg">✕</button>'
+                        : '';
+
+                    if (poll.type === 'short') {
+                        const responsesHtml = poll.responses.length
+                            ? poll.responses.map(function (r) {
+                                return '<div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/70 flex items-start justify-between gap-2">' +
+                                    '<p class="text-xs font-semibold text-slate-800">' + esc(r.text) + '</p>' +
+                                    '<span class="text-[10px] font-medium text-slate-400 shrink-0">' + esc(r.time) + '</span>' +
+                                '</div>';
+                            }).join('')
+                            : '<p class="text-xs text-slate-400 italic">Encara no hi ha cap resposta curta.</p>';
+
+                        return '<article class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-xs space-y-3">' +
+                            '<div class="flex items-start justify-between gap-2">' +
+                                '<div class="space-y-1">' +
+                                    '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-[#d97706] border border-amber-200">Resposta curta</span>' +
+                                    '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(poll.question) + '</h3>' +
+                                '</div>' +
+                                delBtn +
+                            '</div>' +
+                            '<form data-short-poll-form="' + poll.id + '" class="flex items-center gap-2">' +
+                                '<input type="text" required placeholder="Escriu la teva resposta curta..." class="flex-1 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706] focus:bg-white">' +
+                                '<button type="submit" class="px-3.5 py-2.5 rounded-xl bg-[#d97706] hover:bg-[#b45309] active:scale-95 text-white text-xs font-extrabold shrink-0 transition-all">Enviar</button>' +
+                            '</form>' +
+                            '<div class="space-y-1.5 pt-2 border-t border-slate-100">' +
+                                '<p class="text-[11px] font-bold text-slate-500">' + poll.responses.length + ' respostes rebudes</p>' +
+                                '<div class="space-y-1.5 max-h-40 overflow-y-auto no-scrollbar">' + responsesHtml + '</div>' +
+                            '</div>' +
+                        '</article>';
+                    }
+
+                    const isMulti = poll.type === 'multiple';
+                    const typeLabel = isMulti ? 'Selecció múltiple' : 'Selecció única';
+                    const totalVotes = poll.options.reduce(function (acc, o) { return acc + o.votes; }, 0);
+                    const hasChanges = !arraysEqual(poll.userChoices, poll.draftChoices);
+                    const hasDraft = poll.draftChoices.length > 0;
+
+                    const optionsHtml = poll.options.map(function (opt) {
+                        const selectedInDraft = poll.draftChoices.includes(opt.id);
+                        const savedChoice = poll.userChoices.includes(opt.id);
+                        const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
+
+                        const boxCls = selectedInDraft
+                            ? 'border-[#d97706] bg-amber-50/70'
+                            : 'border-slate-200 bg-slate-50/50 hover:border-amber-300';
+
+                        const indicator = isMulti
+                            ? '<span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ' + (selectedInDraft ? 'bg-[#d97706] border-[#d97706] text-white' : 'border-slate-300 bg-white') + '">' +
+                                (selectedInDraft ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '') +
+                              '</span>'
+                            : '<span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ' + (selectedInDraft ? 'border-[#d97706] bg-white' : 'border-slate-300 bg-white') + '">' +
+                                (selectedInDraft ? '<span class="w-2 h-2 rounded-full bg-[#d97706]"></span>' : '') +
+                              '</span>';
+
+                        return '<button type="button" data-select-poll="' + poll.id + '" data-select-opt="' + opt.id + '" class="w-full text-left rounded-xl border p-2.5 transition-all relative overflow-hidden ' + boxCls + '">' +
+                            '<div class="absolute inset-y-0 left-0 bg-amber-500/10 transition-all duration-300" style="width:' + pct + '%"></div>' +
+                            '<div class="relative flex items-center justify-between gap-2 text-xs">' +
+                                '<div class="flex items-center gap-2 min-w-0">' +
+                                    indicator +
+                                    '<span class="font-bold text-slate-800 truncate">' + esc(opt.label) + '</span>' +
+                                    (savedChoice ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-[#b45309] text-[9px] font-extrabold shrink-0">Enviat</span>' : '') +
+                                '</div>' +
+                                '<span class="font-extrabold text-slate-600 shrink-0">' + opt.votes + ' (' + pct + '%)</span>' +
+                            '</div>' +
+                        '</button>';
+                    }).join('');
+
+                    let sendBtnCls = 'w-full py-2.5 rounded-xl text-xs font-extrabold transition-all ';
+                    let sendBtnText = 'Envia resposta';
+                    let sendBtnDisabled = false;
+
+                    if (!hasDraft) {
+                        sendBtnCls += 'bg-slate-100 text-slate-400 cursor-not-allowed';
+                        sendBtnText = isMulti ? 'Marca una o més opcions per enviar' : 'Selecciona una opció per enviar';
+                        sendBtnDisabled = true;
+                    } else if (hasChanges) {
+                        sendBtnCls += 'bg-[#d97706] hover:bg-[#b45309] active:scale-[0.99] text-white shadow-sm';
+                        sendBtnText = poll.userChoices.length ? 'Actualitza i envia resposta' : 'Envia resposta';
+                    } else {
+                        sendBtnCls += 'bg-emerald-50 text-[#059669] border border-emerald-200';
+                        sendBtnText = '✓ Resposta enviada';
+                        sendBtnDisabled = true;
+                    }
+
+                    return '<article class="bg-white rounded-2xl border border-amber-200/90 p-4 shadow-xs space-y-3">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div class="space-y-1">' +
+                                '<span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-amber-50 text-[#d97706] border border-amber-200">' + typeLabel + '</span>' +
+                                '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(poll.question) + '</h3>' +
+                            '</div>' +
+                            delBtn +
+                        '</div>' +
+                        '<div class="space-y-2">' + optionsHtml + '</div>' +
+                        '<button type="button" data-submit-poll="' + poll.id + '" ' + (sendBtnDisabled ? 'disabled' : '') + ' class="' + sendBtnCls + '">' +
+                            sendBtnText +
+                        '</button>' +
+                        '<p class="text-[11px] font-semibold text-slate-400">' + totalVotes + ' vots registrats</p>' +
+                    '</article>';
+                }).join('');
+
+                container.querySelectorAll('[data-select-poll]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const poll = polls.find(function (p) { return p.id === btn.dataset.selectPoll; });
+                        if (!poll) return;
+                        const optId = btn.dataset.selectOpt;
+
+                        if (poll.type === 'single') {
+                            poll.draftChoices = [optId];
+                        } else {
+                            if (poll.draftChoices.includes(optId)) {
+                                poll.draftChoices = poll.draftChoices.filter(function (id) { return id !== optId; });
+                            } else {
+                                poll.draftChoices.push(optId);
+                            }
+                        }
+                        renderPolls();
+                    });
                 });
-                renderCoordinations();
-                document.getElementById('modal-reunions').classList.add('hidden');
-                showToast('Coordinacions de la setmana actualitzades');
+
+                container.querySelectorAll('[data-submit-poll]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const poll = polls.find(function (p) { return p.id === btn.dataset.submitPoll; });
+                        if (!poll || !poll.draftChoices.length) return;
+
+                        poll.userChoices.forEach(function (oldId) {
+                            const opt = poll.options.find(function (o) { return o.id === oldId; });
+                            if (opt && opt.votes > 0) opt.votes--;
+                        });
+
+                        poll.draftChoices.forEach(function (newId) {
+                            const opt = poll.options.find(function (o) { return o.id === newId; });
+                            if (opt) opt.votes++;
+                        });
+
+                        poll.userChoices = poll.draftChoices.slice();
+                        renderPolls();
+                        showToast('Resposta enviada correctament!');
+                    });
+                });
+
+                container.querySelectorAll('[data-short-poll-form]').forEach(function (form) {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        const poll = polls.find(function (p) { return p.id === form.dataset.shortPollForm; });
+                        if (!poll) return;
+                        const input = form.querySelector('input');
+                        const txt = input.value.trim();
+                        if (!txt) return;
+
+                        const now = new Date();
+                        const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
+                        poll.responses.unshift({ id: 'r_' + Date.now(), text: txt, time: timeStr });
+                        input.value = '';
+                        renderPolls();
+                        showToast('Resposta curta enviada!');
+                    });
+                });
+
+                container.querySelectorAll('[data-delete-poll]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        polls = polls.filter(function (p) { return p.id !== btn.dataset.deletePoll; });
+                        renderPolls();
+                        showToast('Enquesta eliminada');
+                    });
+                });
+            }
+
+            // --- MODAL NOVA ENQUESTA ---
+            const pollTypeSelect = document.getElementById('poll-type-select');
+            const pollOptionsWrapper = document.getElementById('poll-options-wrapper');
+            const pollShortInfo = document.getElementById('poll-short-info');
+            const pollOptionsInputs = document.getElementById('poll-options-inputs');
+            const pollOptionsCounter = document.getElementById('poll-options-counter');
+
+            function updatePollOptionControls() {
+                const count = pollOptionsInputs.children.length;
+                if (pollOptionsCounter) {
+                    pollOptionsCounter.textContent = count + ' / 8';
+                }
+                const addBtn = document.getElementById('btn-add-poll-option');
+                if (addBtn) {
+                    addBtn.classList.toggle('hidden', count >= 8);
+                }
+                Array.from(pollOptionsInputs.children).forEach(function (row, idx) {
+                    const inp = row.querySelector('input');
+                    if (inp) inp.placeholder = 'Opció ' + (idx + 1);
+                });
+            }
+
+            function addPollOptionRow(placeholderText) {
+                if (pollOptionsInputs.children.length >= 8) return;
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-1.5';
+                row.innerHTML =
+                    '<input type="text" placeholder="' + esc(placeholderText) + '" class="flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706]">' +
+                    '<button type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 font-bold shrink-0">✕</button>';
+                row.querySelector('button').addEventListener('click', function () {
+                    if (pollOptionsInputs.children.length > 2) {
+                        row.remove();
+                        updatePollOptionControls();
+                    } else {
+                        showToast('Mínim 2 opcions de resposta');
+                    }
+                });
+                pollOptionsInputs.appendChild(row);
+                updatePollOptionControls();
+            }
+
+            function resetPollModal() {
+                pollTypeSelect.value = 'single';
+                document.getElementById('poll-question-input').value = '';
+                pollOptionsInputs.innerHTML = '';
+                addPollOptionRow('Opció 1');
+                addPollOptionRow('Opció 2');
+                addPollOptionRow('Opció 3');
+                addPollOptionRow('Opció 4');
+                pollOptionsWrapper.classList.remove('hidden');
+                pollShortInfo.classList.add('hidden');
+            }
+
+            pollTypeSelect.addEventListener('change', function () {
+                const isShort = pollTypeSelect.value === 'short';
+                pollOptionsWrapper.classList.toggle('hidden', isShort);
+                pollShortInfo.classList.toggle('hidden', !isShort);
             });
 
-            document.getElementById('btn-reset-reunions').addEventListener('click', function () {
-                weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
-                populateReunionsEditFields();
-                renderCoordinations();
-                showToast('Setmana habitual restaurada');
+            document.getElementById('btn-open-poll-modal').addEventListener('click', function () {
+                resetPollModal();
+                document.getElementById('modal-poll').classList.remove('hidden');
+                document.getElementById('poll-question-input').focus();
             });
 
-            // --- TANCAR MODALS ---
+            document.getElementById('btn-add-poll-option').addEventListener('click', function () {
+                addPollOptionRow('Opció ' + (pollOptionsInputs.children.length + 1));
+            });
+
+            document.getElementById('form-new-poll').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const type = pollTypeSelect.value;
+                const question = document.getElementById('poll-question-input').value.trim();
+                if (!question) return;
+
+                if (type === 'short') {
+                    polls.unshift({
+                        id: 'enq_' + Date.now(),
+                        type: 'short',
+                        question: question,
+                        responses: []
+                    });
+                } else {
+                    const opts = [];
+                    pollOptionsInputs.querySelectorAll('input').forEach(function (inp, idx) {
+                        const val = inp.value.trim();
+                        if (val) {
+                            opts.push({ id: 'opt_' + Date.now() + '_' + idx, label: val, votes: 0 });
+                        }
+                    });
+                    if (opts.length < 2) {
+                        showToast('Escriu com a mínim 2 opcions');
+                        return;
+                    }
+                    polls.unshift({
+                        id: 'enq_' + Date.now(),
+                        type: type,
+                        question: question,
+                        userChoices: [],
+                        draftChoices: [],
+                        options: opts
+                    });
+                }
+
+                renderPolls();
+                document.getElementById('modal-poll').classList.add('hidden');
+                dispatchPushNotification('Enquesta', 'Nova enquesta per al claustre', question);
+                showToast('Enquesta enviada i publicada!');
+            });
+
+            // --- TANCAMENT DE MODALS ---
             document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+                    const modal = document.getElementById(btn.dataset.closeModal);
+                    if (modal) modal.classList.add('hidden');
                 });
             });
 
-            // --- INICIALITZACIÓ ---
+            ['modal-cloud-setup', 'modal-notice', 'modal-pati', 'modal-reunions', 'modal-poll'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('click', function (e) {
+                        if (e.target === el) el.classList.add('hidden');
+                    });
+                }
+            });
+
             function renderAll() {
                 setTodayHeader();
-                renderCoordinations();
+                renderTodayCoordination();
+                renderWeeklyCoordinations();
                 renderNotices();
+                updatePatiModeUI();
                 renderPati();
                 renderPolls();
             }
 
             setTodayHeader();
-            switchTab('inici');
 
+            // Si el mestre ja va iniciar sessió fa menys de 30 dies, entra automàticament
             const savedRole = getSavedSessionRole();
-            if (savedRole === 'admin' || savedRole === 'staff') {
+            if (savedRole === 'admin' || savedRole === 'teacher') {
                 enterApp(savedRole, false);
             }
         });
