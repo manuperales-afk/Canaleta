@@ -1010,7 +1010,7 @@
                         <span class="w-3 h-3 rounded-full bg-[#009C82]"></span>
                         <div>
                             <h3 class="font-extrabold text-base text-slate-900">Avisar substitucions d'avui</h3>
-                            <p class="text-[11px] text-slate-500">Indica qui substitueix i quin curs o franja cobreix</p>
+                            <p class="text-[11px] text-slate-500">Indica el nom, la classe i la sessió (1a, 2a, 3a o 4a)</p>
                         </div>
                     </div>
                     <button type="button" data-close-modal="modal-subs" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
@@ -1455,11 +1455,18 @@
                     const delBtn = role === 'admin'
                         ? '<button type="button" data-delete-sub="' + item.id + '" title="Eliminar aquest relleu" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">✕</button>'
                         : '';
+                    const classTag = item.className
+                        ? '<span class="px-2 py-0.5 rounded-md bg-[#009C82]/10 text-[#009C82] font-extrabold text-[11px]">' + esc(item.className) + '</span>'
+                        : '';
+                    const sessionTag = item.session
+                        ? '<span class="px-2 py-0.5 rounded-md bg-[#223447]/10 text-[#223447] font-extrabold text-[11px]">' + esc(item.session) + '</span>'
+                        : (item.detail ? '<span class="px-2 py-0.5 rounded-md bg-[#009C82]/10 text-[#009C82] font-extrabold text-[11px]">' + esc(item.detail) + '</span>' : '');
                     return '<div class="bg-white text-slate-900 rounded-xl px-3 py-2 shadow-xs flex items-center justify-between gap-2">' +
-                        '<div class="flex items-center gap-2 min-w-0 flex-wrap">' +
+                        '<div class="flex items-center gap-1.5 min-w-0 flex-wrap">' +
                             '<span class="font-extrabold text-xs text-[#223447]">' + esc(item.teacher) + '</span>' +
                             '<span class="text-[#009C82] font-extrabold text-xs">→</span>' +
-                            '<span class="px-2 py-0.5 rounded-md bg-[#009C82]/10 text-[#009C82] font-extrabold text-[11px]">' + esc(item.detail) + '</span>' +
+                            classTag +
+                            sessionTag +
                         '</div>' +
                         delBtn +
                     '</div>';
@@ -1476,7 +1483,7 @@
                 });
             }
 
-            function addSubInputRow(teacherVal, detailVal) {
+            function addSubInputRow(teacherVal, classVal, sessionVal) {
                 const container = document.getElementById('subs-rows-container');
                 const idx = container.children.length + 1;
                 const row = document.createElement('div');
@@ -1486,14 +1493,26 @@
                         '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu ' + idx + '</span>' +
                         '<button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 font-bold text-xs px-1">✕</button>' +
                     '</div>' +
-                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                    '<div class="space-y-2">' +
                         '<div>' +
-                            '<label class="block text-[10px] font-bold text-slate-500 mb-1">Mestre/a que substitueix</label>' +
+                            '<label class="block text-[10px] font-bold text-slate-500 mb-1">1. Nom de la persona</label>' +
                             '<input type="text" class="sub-teacher-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]" placeholder="Ex: Gerard" value="' + esc(teacherVal || '') + '" required>' +
                         '</div>' +
-                        '<div>' +
-                            '<label class="block text-[10px] font-bold text-slate-500 mb-1">Curs / Franja / Nota</label>' +
-                            '<input type="text" class="sub-detail-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]" placeholder="Ex: 4t A · 10:00-11:00h" value="' + esc(detailVal || '') + '" required>' +
+                        '<div class="grid grid-cols-2 gap-2">' +
+                            '<div>' +
+                                '<label class="block text-[10px] font-bold text-slate-500 mb-1">2. Classe</label>' +
+                                '<input type="text" class="sub-class-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]" placeholder="Ex: 4t A" value="' + esc(classVal || '') + '" required>' +
+                            '</div>' +
+                            '<div>' +
+                                '<label class="block text-[10px] font-bold text-slate-500 mb-1">3. Sessió</label>' +
+                                '<select class="sub-session-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]">' +
+                                    '<option value="1a sessió"' + (sessionVal === '1a sessió' ? ' selected' : '') + '>1a sessió</option>' +
+                                    '<option value="2a sessió"' + (sessionVal === '2a sessió' ? ' selected' : '') + '>2a sessió</option>' +
+                                    '<option value="3a sessió"' + (sessionVal === '3a sessió' ? ' selected' : '') + '>3a sessió</option>' +
+                                    '<option value="4a sessió"' + (sessionVal === '4a sessió' ? ' selected' : '') + '>4a sessió</option>' +
+                                    '<option value="Tot el dia"' + (sessionVal === 'Tot el dia' ? ' selected' : '') + '>Tot el dia</option>' +
+                                '</select>' +
+                            '</div>' +
                         '</div>' +
                     '</div>';
 
@@ -1508,7 +1527,7 @@
             }
 
             document.getElementById('btn-add-sub-row').addEventListener('click', function () {
-                addSubInputRow('', '');
+                addSubInputRow('', '', '1a sessió');
             });
 
             document.getElementById('form-new-subs').addEventListener('submit', function (e) {
@@ -1516,18 +1535,20 @@
                 const newItems = [];
                 document.querySelectorAll('#subs-rows-container .sub-input-row').forEach(function (row, i) {
                     const teacher = row.querySelector('.sub-teacher-input').value.trim();
-                    const detail = row.querySelector('.sub-detail-input').value.trim();
-                    if (teacher && detail) {
+                    const className = row.querySelector('.sub-class-input').value.trim();
+                    const session = row.querySelector('.sub-session-input').value;
+                    if (teacher && className) {
                         newItems.push({
                             id: 'sub_' + Date.now() + '_' + i,
                             teacher: teacher,
-                            detail: detail
+                            className: className,
+                            session: session
                         });
                     }
                 });
 
                 if (!newItems.length) {
-                    showToast('Omple el nom del mestre/a i el curs');
+                    showToast('Omple el nom i la classe');
                     return;
                 }
 
@@ -1536,11 +1557,11 @@
                 renderTodaySubstitutions();
 
                 const summaryLines = newItems.map(function (it) {
-                    return it.teacher + ' → ' + it.detail;
+                    return it.teacher + ' → ' + it.className + ' (' + it.session + ')';
                 });
                 const summaryBody = summaryLines.join(' · ');
                 const titleText = newItems.length === 1
-                    ? 'Substitució: ' + newItems[0].teacher + ' (' + newItems[0].detail + ')'
+                    ? 'Substitució: ' + newItems[0].teacher + ' → ' + newItems[0].className + ' (' + newItems[0].session + ')'
                     : 'Substitucions d\'avui (' + newItems.length + ' relleus)';
 
                 setSectionAlert('subs', true);
@@ -1645,7 +1666,7 @@
                 e.stopPropagation();
                 const container = document.getElementById('subs-rows-container');
                 container.innerHTML = '';
-                addSubInputRow('', '');
+                addSubInputRow('', '', '1a sessió');
                 document.getElementById('modal-subs').classList.remove('hidden');
                 const firstInput = container.querySelector('.sub-teacher-input');
                 if (firstInput) firstInput.focus();
