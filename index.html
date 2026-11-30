@@ -4,7 +4,45 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="La Canaleta">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" href="">
     <title>Escola La Canaleta — Canal de difusió</title>
+    <script>
+        (function () {
+            try {
+                var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+                    '<rect width="200" height="200" fill="#ffffff"/>' +
+                    '<g transform="translate(0, 4.5)">' +
+                        '<polygon points="41,15 144,54 73,86 58,50" fill="#F9C916"/>' +
+                        '<polygon points="58,50 88,122 18,148" fill="#009C82"/>' +
+                        '<polygon points="108,70 144,54 159,90 123,106" fill="#223447"/>' +
+                        '<polygon points="144,54 179,39 159,90" fill="#D6143A"/>' +
+                        '<polygon points="88,122 159,90 138,142" fill="#0068B7"/>' +
+                        '<polygon points="52,135 88,122 103,157" fill="#9E1F81"/>' +
+                        '<polygon points="88,122 138,142 155,176 103,157" fill="#223447"/>' +
+                    '</g></svg>';
+                var img = new Image();
+                img.onload = function () {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = 512;
+                    canvas.height = 512;
+                    var ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, 512, 512);
+                    ctx.drawImage(img, 36, 36, 440, 440);
+                    var pngUrl = canvas.toDataURL('image/png');
+                    var appleLink = document.getElementById('apple-touch-icon-link');
+                    var favLink = document.getElementById('favicon-link');
+                    if (appleLink) appleLink.href = pngUrl;
+                    if (favLink) favLink.href = pngUrl;
+                };
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            } catch (e) {}
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -564,21 +602,21 @@
                             </div>
                         </a>
 
-                        <!-- 3. Autoritzacions i Sortides -->
+                        <!-- 3. Kit de supervivència -->
                         <a
-                            href="https://agora.xtec.cat/escolalacanaleta/"
+                            href="https://docs.google.com/document/d/13chRLBkOZrQCqFJRb8wmw4EckmFEz19cKrcxKN-eFgo/edit?usp=drivesdk"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="block bg-white hover:bg-[#fff7ed]/60 border border-slate-200 hover:border-orange-200 rounded-2xl p-4 shadow-xs transition-all"
                         >
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xl bg-[#fff7ed] text-[#f97316] border border-orange-200/70 flex items-center justify-center shrink-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-purple-50 text-[#9E1F81] border border-purple-200/70 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <h3 class="font-extrabold text-sm text-slate-900 truncate">Autoritzacions i Sortides</h3>
-                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Models de permisos, colònies i excursions</p>
+                                        <h3 class="font-extrabold text-sm text-slate-900 truncate">Kit de supervivència</h3>
+                                        <p class="text-xs text-slate-500 mt-0.5 truncate">Guia pràctica i recursos bàsics del centre</p>
                                     </div>
                                 </div>
                                 <svg class="w-4 h-4 text-[#f97316] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
@@ -587,7 +625,7 @@
 
                         <!-- 4. Docs de Claustre -->
                         <a
-                            href="https://drive.google.com"
+                            href="https://drive.google.com/drive/folders/0ABPryHWWGOIYUk9PVA"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="block bg-white hover:bg-[#fff7ed]/60 border border-slate-200 hover:border-orange-200 rounded-2xl p-4 shadow-xs transition-all"
