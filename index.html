@@ -278,43 +278,48 @@
 
                         <div class="space-y-2.5">
                             <!-- Accés 1: Substitucions d'avui -->
-                            <div id="card-subs" class="relative w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 flex items-center justify-between gap-2 text-white">
+                            <div id="card-subs" class="relative w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 space-y-3 text-white">
                                 <span id="badge-card-subs" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
-                                <a
-                                    href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    id="link-subs"
-                                    class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
-                                >
-                                    <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Substitucions d'avui</h3>
-                                        <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Consulta els relleus i guàrdies del dia</p>
-                                    </div>
-                                </a>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                        type="button"
-                                        id="btn-notify-subs"
-                                        title="Avisar al claustre de substitucions"
-                                        class="admin-quick-notify px-2.5 py-2 rounded-xl bg-white text-[#009C82] hover:bg-emerald-50 active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                        <span>Avisar</span>
-                                    </button>
+                                <div class="flex items-center justify-between gap-2">
                                     <a
                                         href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        aria-label="Obrir Substitucions"
-                                        class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+                                        id="link-subs"
+                                        class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
                                     >
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                        <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Substitucions d'avui</h3>
+                                            <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Consulta els relleus i guàrdies del dia</p>
+                                        </div>
                                     </a>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                            type="button"
+                                            id="btn-notify-subs"
+                                            title="Publicar i avisar relleus d'avui"
+                                            class="admin-quick-notify px-2.5 py-2 rounded-xl bg-white text-[#009C82] hover:bg-emerald-50 active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
+                                        >
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                            <span>Avisar</span>
+                                        </button>
+                                        <a
+                                            href="https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label="Obrir Substitucions"
+                                            class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors"
+                                        >
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                        </a>
+                                    </div>
                                 </div>
+
+                                <!-- Llista desplegada de relleus d'avui (només visible quan n'hi ha) -->
+                                <div id="subs-today-list" class="hidden pt-2.5 border-t border-white/20 space-y-1.5"></div>
                             </div>
 
                             <!-- Accés 2: Keep in Mind -->
@@ -1001,36 +1006,61 @@
                     <div>
                         <label class="block font-bold text-slate-600 mb-1">Tipus d'enquesta</label>
                         <select id="poll-type-select" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706]">
-                            <option value="single">Selecció única (1 resposta)</option>
-                            <option value="multiple">Selecció múltiple (vàries respostes)</option>
+                            <option value="single">Selecció única (una sola opció)</option>
+                            <option value="multiple">Selecció múltiple (vàries opcions)</option>
                             <option value="short">Resposta curta (text lliure)</option>
                         </select>
                     </div>
-
                     <div>
                         <label class="block font-bold text-slate-600 mb-1">Pregunta per al claustre</label>
                         <input type="text" id="poll-question-input" required placeholder="Escriu la pregunta..." class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#d97706]">
                     </div>
-
-                    <div id="poll-short-info" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 font-medium">
-                        Els mestres podran escriure una resposta curta de text lliure i veure les respostes enviades.
-                    </div>
-
                     <div id="poll-options-wrapper" class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <label class="font-bold text-slate-600">Opcions de resposta</label>
+                            <label class="block font-bold text-slate-600">Opcions de resposta</label>
                             <span id="poll-options-counter" class="text-[11px] font-bold text-slate-400">4 / 8</span>
                         </div>
-                        <div id="poll-options-inputs" class="space-y-2"></div>
-                        <button type="button" id="btn-add-poll-option" class="w-full py-2 rounded-xl border border-dashed border-amber-300 text-[#d97706] hover:bg-amber-50 font-extrabold text-xs">
-                            + Afegir opció
+                        <div id="poll-options-inputs" class="space-y-1.5"></div>
+                        <button type="button" id="btn-add-poll-option" class="w-full py-2 rounded-xl border border-dashed border-amber-300 hover:bg-amber-50 text-[#d97706] font-extrabold text-xs transition-colors">
+                            + Afegir una opció
                         </button>
+                    </div>
+                    <div id="poll-short-info" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-amber-900 font-medium">
+                        Els mestres podran escriure directament una resposta curta (text lliure).
                     </div>
                 </div>
 
                 <div class="pt-2 border-t border-slate-100 shrink-0 bg-white">
                     <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#d97706] hover:bg-[#b45309] active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all">
                         Envia i publica l'enquesta
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- MODAL 6: SUBSTITUCIONS D'AVUI (2 CASELLES PER RELLEU) -->
+        <div id="modal-subs" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
+            <form id="form-new-subs" class="w-full max-h-[88dvh] flex flex-col bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-[#009C82]"></span>
+                        <div>
+                            <h3 class="font-extrabold text-base text-slate-900">Avisar substitucions d'avui</h3>
+                            <p class="text-[11px] text-slate-500">Indica qui substitueix i quin curs o franja cobreix</p>
+                        </div>
+                    </div>
+                    <button type="button" data-close-modal="modal-subs" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+                </div>
+
+                <div id="subs-rows-container" class="flex-1 overflow-y-auto no-scrollbar space-y-2.5 text-xs pr-0.5"></div>
+
+                <button type="button" id="btn-add-sub-row" class="w-full py-2.5 rounded-xl border border-dashed border-[#009C82]/50 hover:bg-[#009C82]/5 text-[#009C82] font-extrabold text-xs transition-colors shrink-0">
+                    + Afegir un altre relleu
+                </button>
+
+                <div class="pt-2 border-t border-slate-100 shrink-0 space-y-2">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#009C82] hover:bg-[#00826c] active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all">
+                        Publica i avisa al claustre
                     </button>
                 </div>
             </form>
@@ -1058,6 +1088,7 @@
             setTimeout(hideExternalOverlays, 3000);
 
             let role = 'admin';
+            let todaySubstitutions = [];
             let notices = [
                 {
                     id: 'av_1',
@@ -1422,6 +1453,139 @@
                 renderAll();
             }
 
+            // --- GESTIÓ DE SUBSTITUCIONS D'AVUI (TARGETA VERDA + MODAL 2 CASELLES) ---
+            function loadTodaySubstitutions() {
+                try {
+                    const todayKey = getTodayIsoKey();
+                    const raw = JSON.parse(localStorage.getItem('canaleta_today_subs') || 'null');
+                    if (raw && raw.date === todayKey && Array.isArray(raw.items)) {
+                        todaySubstitutions = raw.items;
+                    } else {
+                        todaySubstitutions = [];
+                        localStorage.setItem('canaleta_today_subs', JSON.stringify({ date: todayKey, items: [] }));
+                    }
+                } catch (e) {
+                    todaySubstitutions = [];
+                }
+            }
+
+            function saveTodaySubstitutions() {
+                try {
+                    localStorage.setItem('canaleta_today_subs', JSON.stringify({
+                        date: getTodayIsoKey(),
+                        items: todaySubstitutions
+                    }));
+                } catch (e) {}
+            }
+
+            function renderTodaySubstitutions() {
+                const listEl = document.getElementById('subs-today-list');
+                if (!listEl) return;
+                if (!todaySubstitutions.length) {
+                    listEl.classList.add('hidden');
+                    listEl.innerHTML = '';
+                    return;
+                }
+
+                listEl.classList.remove('hidden');
+                listEl.innerHTML = todaySubstitutions.map(function (item) {
+                    const delBtn = role === 'admin'
+                        ? '<button type="button" data-delete-sub="' + item.id + '" title="Eliminar aquest relleu" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 font-bold text-xs flex items-center justify-center shrink-0 transition-colors">✕</button>'
+                        : '';
+                    return '<div class="bg-white text-slate-900 rounded-xl px-3 py-2 shadow-xs flex items-center justify-between gap-2">' +
+                        '<div class="flex items-center gap-2 min-w-0 flex-wrap">' +
+                            '<span class="font-extrabold text-xs text-[#223447]">' + esc(item.teacher) + '</span>' +
+                            '<span class="text-[#009C82] font-extrabold text-xs">→</span>' +
+                            '<span class="px-2 py-0.5 rounded-md bg-[#009C82]/10 text-[#009C82] font-extrabold text-[11px]">' + esc(item.detail) + '</span>' +
+                        '</div>' +
+                        delBtn +
+                    '</div>';
+                }).join('');
+
+                listEl.querySelectorAll('[data-delete-sub]').forEach(function (btn) {
+                    btn.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        todaySubstitutions = todaySubstitutions.filter(function (s) { return s.id !== btn.dataset.deleteSub; });
+                        saveTodaySubstitutions();
+                        renderTodaySubstitutions();
+                        showToast('Relleu eliminat');
+                    });
+                });
+            }
+
+            function addSubInputRow(teacherVal, detailVal) {
+                const container = document.getElementById('subs-rows-container');
+                const idx = container.children.length + 1;
+                const row = document.createElement('div');
+                row.className = 'p-3 rounded-2xl bg-[#009C82]/[0.06] border border-[#009C82]/25 space-y-2 sub-input-row';
+                row.innerHTML =
+                    '<div class="flex items-center justify-between">' +
+                        '<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu ' + idx + '</span>' +
+                        '<button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 font-bold text-xs px-1">✕</button>' +
+                    '</div>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+                        '<div>' +
+                            '<label class="block text-[10px] font-bold text-slate-500 mb-1">Mestre/a que substitueix</label>' +
+                            '<input type="text" class="sub-teacher-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]" placeholder="Ex: Gerard" value="' + esc(teacherVal || '') + '" required>' +
+                        '</div>' +
+                        '<div>' +
+                            '<label class="block text-[10px] font-bold text-slate-500 mb-1">Curs / Franja / Nota</label>' +
+                            '<input type="text" class="sub-detail-input w-full p-2.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#009C82]" placeholder="Ex: 4t A · 10:00-11:00h" value="' + esc(detailVal || '') + '" required>' +
+                        '</div>' +
+                    '</div>';
+
+                row.querySelector('.btn-remove-sub-row').addEventListener('click', function () {
+                    if (container.children.length > 1) {
+                        row.remove();
+                    } else {
+                        showToast('Ha d\'haver-hi com a mínim un relleu');
+                    }
+                });
+                container.appendChild(row);
+            }
+
+            document.getElementById('btn-add-sub-row').addEventListener('click', function () {
+                addSubInputRow('', '');
+            });
+
+            document.getElementById('form-new-subs').addEventListener('submit', function (e) {
+                e.preventDefault();
+                const newItems = [];
+                document.querySelectorAll('#subs-rows-container .sub-input-row').forEach(function (row, i) {
+                    const teacher = row.querySelector('.sub-teacher-input').value.trim();
+                    const detail = row.querySelector('.sub-detail-input').value.trim();
+                    if (teacher && detail) {
+                        newItems.push({
+                            id: 'sub_' + Date.now() + '_' + i,
+                            teacher: teacher,
+                            detail: detail
+                        });
+                    }
+                });
+
+                if (!newItems.length) {
+                    showToast('Omple el nom del mestre/a i el curs');
+                    return;
+                }
+
+                todaySubstitutions = newItems.concat(todaySubstitutions);
+                saveTodaySubstitutions();
+                renderTodaySubstitutions();
+
+                const summaryLines = newItems.map(function (it) {
+                    return it.teacher + ' → ' + it.detail;
+                });
+                const summaryBody = summaryLines.join(' · ');
+                const titleText = newItems.length === 1
+                    ? 'Substitució: ' + newItems[0].teacher + ' (' + newItems[0].detail + ')'
+                    : 'Substitucions d\'avui (' + newItems.length + ' relleus)';
+
+                setSectionAlert('subs', true);
+                dispatchPushNotification('Substitució', titleText, summaryBody);
+                document.getElementById('modal-subs').classList.add('hidden');
+                showToast('Substitució publicada i notificació enviada!');
+            });
+
             // --- GESTIÓ DE PERMISOS I ENVIAMENT DE NOTIFICACIONS PUSH ---
             const DEFAULT_ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
             const DEFAULT_ONESIGNAL_API_KEY = 'os_v2_app_5y24akbmqfdpbbmwio7wkn3eieypio7zdxqusu4lv5s6lbmqpkt7756corhvsghmu46j3h5y6yozrpzitgnznmacaxvnc7wfwpx47oy';
@@ -1532,13 +1696,12 @@
 
             document.getElementById('btn-notify-subs').addEventListener('click', function (e) {
                 e.stopPropagation();
-                triggerQuickAlert(
-                    'Urgent',
-                    'Substitucions d\'avui actualitzades',
-                    'S\'han actualitzat els relleus i guàrdies del dia. Revisa el full de Substitucions.',
-                    'Notificació de Substitucions enviada al claustre!',
-                    'subs'
-                );
+                const container = document.getElementById('subs-rows-container');
+                container.innerHTML = '';
+                addSubInputRow('', '');
+                document.getElementById('modal-subs').classList.remove('hidden');
+                const firstInput = container.querySelector('.sub-teacher-input');
+                if (firstInput) firstInput.focus();
             });
 
             document.getElementById('btn-notify-keep').addEventListener('click', function (e) {
@@ -1943,6 +2106,7 @@
                 }
 
                 const tagStyles = {
+                    'Substitució': 'bg-[#009C82] text-white border-[#009C82]',
                     'Urgent': 'bg-rose-50 text-rose-700 border-rose-200',
                     'Recordatori': 'bg-blue-50 text-[#2563eb] border-blue-200',
                     'Acte': 'bg-emerald-50 text-[#059669] border-emerald-200',
@@ -1950,12 +2114,26 @@
                 };
 
                 container.innerHTML = notices.map(function (n) {
+                    const isSub = n.tag === 'Substitució';
                     const badgeCls = tagStyles[n.tag] || tagStyles['Recordatori'];
+                    const cardSurfaceCls = isSub
+                        ? 'bg-[#009C82]/[0.07] border-[#009C82]/35'
+                        : 'bg-white border-slate-200/90';
                     const delBtn = role === 'admin'
                         ? '<button type="button" data-delete-notice="' + n.id + '" title="Esborrar avís" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded-lg">✕</button>'
                         : '';
 
-                    return '<article class="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-xs space-y-1.5">' +
+                    const pairsHtml = (isSub && Array.isArray(n.subPairs) && n.subPairs.length)
+                        ? '<div class="pt-1 flex flex-wrap gap-1.5">' + n.subPairs.map(function (p) {
+                            return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#009C82]/25 text-xs">' +
+                                '<strong class="font-extrabold text-[#223447]">' + esc(p.teacher) + '</strong>' +
+                                '<span class="text-[#009C82] font-extrabold">→</span>' +
+                                '<span class="font-bold text-[#009C82]">' + esc(p.detail) + '</span>' +
+                            '</span>';
+                        }).join('') + '</div>'
+                        : '<p class="text-xs text-slate-600 leading-relaxed">' + esc(n.body) + '</p>';
+
+                    return '<article class="rounded-2xl border p-3.5 shadow-xs space-y-1.5 ' + cardSurfaceCls + '">' +
                         '<div class="flex items-center justify-between gap-2">' +
                             '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider border ' + badgeCls + '">' + esc(n.tag) + '</span>' +
                             '<div class="flex items-center gap-1.5">' +
@@ -1964,7 +2142,7 @@
                             '</div>' +
                         '</div>' +
                         '<h3 class="font-extrabold text-sm text-slate-900 leading-snug">' + esc(n.title) + '</h3>' +
-                        '<p class="text-xs text-slate-600 leading-relaxed">' + esc(n.body) + '</p>' +
+                        pairsHtml +
                     '</article>';
                 }).join('');
 
@@ -2511,7 +2689,7 @@
                 });
             });
 
-            ['modal-cloud-setup', 'modal-notice', 'modal-pati', 'modal-reunions', 'modal-poll'].forEach(function (id) {
+            ['modal-cloud-setup', 'modal-notice', 'modal-pati', 'modal-reunions', 'modal-poll', 'modal-subs'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('click', function (e) {
@@ -2522,6 +2700,8 @@
 
             function renderAll() {
                 setTodayHeader();
+                loadTodaySubstitutions();
+                renderTodaySubstitutions();
                 renderTodayCoordination();
                 renderWeeklyCoordinations();
                 renderNotices();
@@ -2531,6 +2711,17 @@
             }
 
             setTodayHeader();
+
+            // Refresca automàticament les substitucions d'avui i la data en tornar a obrir l'app des de segon pla
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden && !document.getElementById('main-app').classList.contains('hidden')) {
+                    setTodayHeader();
+                    loadTodaySubstitutions();
+                    renderTodaySubstitutions();
+                    renderTodayCoordination();
+                    updateAppBadges();
+                }
+            });
 
             // Si el mestre ja va iniciar sessió fa menys de 30 dies, entra automàticament
             const savedRole = getSavedSessionRole();
