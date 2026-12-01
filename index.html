@@ -1650,17 +1650,17 @@
                     } catch (e) {}
                 }
 
-                // 2) Enviament real a tots els mòbils (Android i iPhone/Safari) via endpoint oficial OneSignal v1 (CORS permès)
+                // 2) Enviament real a tots els mòbils (Android i iPhone/Safari) amb la clau v2 i els segments oficials de OneSignal
                 if (appId && apiKey) {
-                    fetch('https://onesignal.com/api/v1/notifications', {
+                    fetch('https://api.onesignal.com/notifications?c=push', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json; charset=utf-8',
-                            'Authorization': 'Basic ' + apiKey
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Key ' + apiKey
                         },
                         body: JSON.stringify({
                             app_id: appId,
-                            included_segments: ['Subscribed Users', 'All'],
+                            included_segments: ['Subscribed Users', 'Total Subscriptions'],
                             headings: { en: fullTitle, ca: fullTitle, es: fullTitle },
                             contents: { en: body, ca: body, es: body },
                             url: 'https://canaleta.netlify.app'
