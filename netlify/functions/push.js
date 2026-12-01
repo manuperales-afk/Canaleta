@@ -1,4 +1,4 @@
-// Funció serverless de Netlify per enviar notificacions push via OneSignal sense bloquejos CORS en iOS/Safari
+// Funció serverless de Netlify per enviar notificacions push via OneSignal v16 sense bloquejos CORS
 exports.handler = async function (event) {
   if (event.httpMethod === 'OPTIONS') {
     return {
@@ -24,7 +24,7 @@ exports.handler = async function (event) {
     const body = data.body || 'Nou avís del claustre';
     const url = data.url || 'https://canaleta.netlify.app';
 
-    const response = await fetch('https://api.onesignal.com/notifications?c=push', {
+    const response = await fetch('https://api.onesignal.com/notifications', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -32,7 +32,8 @@ exports.handler = async function (event) {
       },
       body: JSON.stringify({
         app_id: appId,
-        included_segments: ['Subscribed Users', 'Total Subscriptions'],
+        target_channel: 'push',
+        included_segments: ['Total Subscriptions'],
         headings: { en: title, ca: title, es: title },
         contents: { en: body, ca: body, es: body },
         url: url
