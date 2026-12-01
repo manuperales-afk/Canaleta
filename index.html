@@ -12,6 +12,7 @@
     <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="favicon-icon" rel="icon" type="image/png" href="">
     <title>Escola La Canaleta — Canal de difusió</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
         window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -42,11 +43,9 @@
                 var ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
-                // Fons blanc polit
                 ctx.fillStyle = '#ffffff';
                 ctx.fillRect(0, 0, size, size);
 
-                // Escala i centrat del molinet oficial (viewBox 200x191)
                 var padding = 54;
                 var drawSize = size - padding * 2;
                 var scale = drawSize / 200;
@@ -108,7 +107,6 @@
         .canaleta-ribbon {
             background: linear-gradient(90deg, #F9C916 0%, #009C82 25%, #0068B7 50%, #9E1F81 75%, #D6143A 100%);
         }
-        /* Evita que etiquetes flotants externes tapin la barra de navegació inferior */
         iframe[src*="netlify"],
         div[id*="netlify-"],
         a[href*="netlify.com"][style*="fixed"] {
@@ -226,7 +224,10 @@
                                     Direcció
                                 </span>
                             </div>
-                            <p class="text-[11px] text-blue-100/95 truncate">Canal de difusió · Claustre · <span id="header-date"></span></p>
+                            <p class="text-[11px] text-blue-100/95 truncate flex items-center gap-1.5">
+                                <span>Canal de difusió · <span id="header-date"></span></span>
+                                <span id="cloud-sync-dot" title="Connectat al núvol en temps real" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                            </p>
                         </div>
                     </div>
 
@@ -728,7 +729,6 @@
                             </div>
                         </div>
 
-                        <!-- Codi de centre i NIF copiables amb un toc -->
                         <div class="grid grid-cols-2 gap-2">
                             <button
                                 type="button"
@@ -757,7 +757,6 @@
                             </button>
                         </div>
 
-                        <!-- Adreça completa escrita directament -->
                         <button
                             type="button"
                             data-copy-text="Escola La Canaleta · Carrer d'Alfons I, 18 · 43480 Vila-seca (Tarragona)"
@@ -777,7 +776,6 @@
                             <span class="text-[10px] font-bold text-[#009C82] shrink-0">Copiar</span>
                         </button>
 
-                        <!-- Telèfon i correu electrònic escrits directament -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <button
                                 type="button"
@@ -816,7 +814,6 @@
                             </button>
                         </div>
 
-                        <!-- Web oficial escrit directament -->
                         <button
                             type="button"
                             data-copy-text="https://agora.xtec.cat/escolalacanaleta/"
@@ -833,7 +830,7 @@
                 </section>
             </main>
 
-            <!-- BARRA DE NAVEGACIÓ INFERIOR (ELEVADA PER EVITAR SOLAPAMENTS DEL NAVEGADOR/NETLIFY) -->
+            <!-- BARRA DE NAVEGACIÓ INFERIOR -->
             <nav id="bottom-nav" class="bg-white border-t border-slate-200 px-2 pt-2.5 pb-10 sm:pb-3 flex items-center justify-around shrink-0 z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
                 <button type="button" data-tab="inici" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-[#2563eb]">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full bg-[#eff6ff] border border-[#bfdbfe] transition-colors">
@@ -853,7 +850,7 @@
 
                 <button type="button" data-tab="enquestes" class="nav-tab-btn flex-1 flex flex-col items-center gap-1 py-1 text-slate-400">
                     <span class="nav-pill relative px-3.5 py-1 rounded-full transition-colors">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 0 012-2h2a2 0 012 2m-6 9l2 2 4-4"/></svg>
                         <span id="badge-nav-enquestes" class="hidden absolute -top-1.5 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow-xs">0</span>
                     </span>
                     <span class="text-[10px] font-extrabold">Enquestes</span>
@@ -1035,11 +1032,10 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- JAVASCRIPT COMPLET                                        -->
+    <!-- JAVASCRIPT COMPLET + SINCRONITZACIÓ AL NÚVOL SUPABASE     -->
     <!-- ========================================================= -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Amaga qualsevol barra flotant externa de Netlify que es pugui injectar al DOM
             function hideExternalOverlays() {
                 document.querySelectorAll('body > iframe, body > div:not(#app-shell)').forEach(function (el) {
                     if (el.id !== 'app-shell') {
@@ -1050,6 +1046,15 @@
             hideExternalOverlays();
             setTimeout(hideExternalOverlays, 1200);
             setTimeout(hideExternalOverlays, 3000);
+
+            // --- CONNEXIÓ SUPABASE (NÚVOL COMPARTIT EN TEMPS REAL) ---
+            const SUPABASE_URL = 'https://ttexsyyfgfriwlhywanl.supabase.co';
+            const SUPABASE_KEY = 'sb_publishable_vJ4eAfIB14i9DvMOTePp1A_TJblIriJ';
+            const sbClient = (window.supabase && window.supabase.createClient)
+                ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+                : null;
+            const CLIENT_INSTANCE_ID = 'dev_' + Math.random().toString(36).slice(2, 10);
+            let cloudRevision = 0;
 
             let role = 'admin';
             let todaySubstitutions = [];
@@ -1134,7 +1139,6 @@
             ];
 
             let weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
-
             let selectedPatiMode = 'normal';
 
             let patiDataNormal = {
@@ -1322,6 +1326,160 @@
                 }
             ];
 
+            // --- FUNCIONS DE SINCRONITZACIÓ AMB SUPABASE ---
+            function getLocalPollVotes() {
+                try {
+                    return JSON.parse(localStorage.getItem('canaleta_my_votes') || '{}');
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            function saveLocalPollVotes() {
+                try {
+                    const map = {};
+                    polls.forEach(function (p) {
+                        if (p.type !== 'short') {
+                            map[p.id] = p.userChoices || [];
+                        }
+                    });
+                    localStorage.setItem('canaleta_my_votes', JSON.stringify(map));
+                } catch (e) {}
+            }
+
+            async function pushCloudState(alertPayload) {
+                if (!sbClient) return;
+                cloudRevision = Date.now();
+                const todayKey = getTodayIsoKey();
+                const sanitizedPolls = polls.map(function (p) {
+                    if (p.type === 'short') return p;
+                    return {
+                        id: p.id,
+                        type: p.type,
+                        question: p.question,
+                        options: p.options
+                    };
+                });
+
+                const payload = {
+                    rev: cloudRevision,
+                    sender: CLIENT_INSTANCE_ID,
+                    subsDate: todayKey,
+                    todaySubstitutions: todaySubstitutions,
+                    notices: notices,
+                    weeklyCoordinations: weeklyCoordinations,
+                    patiDataNormal: patiDataNormal,
+                    patiDataRain: patiDataRain,
+                    polls: sanitizedPolls,
+                    lastAlert: alertPayload || null
+                };
+
+                try {
+                    await sbClient
+                        .from('canaleta_state')
+                        .upsert({ id: 'main', data: payload, updated_at: new Date().toISOString() });
+                } catch (err) {
+                    console.warn('Error desant al núvol:', err);
+                }
+            }
+
+            function applyCloudState(data, isRemoteRealtimeEvent) {
+                if (!data || typeof data !== 'object') return;
+                if (data.rev && data.rev <= cloudRevision) return;
+                if (data.sender === CLIENT_INSTANCE_ID) return;
+
+                cloudRevision = data.rev || Date.now();
+                const todayKey = getTodayIsoKey();
+
+                if (data.subsDate === todayKey && Array.isArray(data.todaySubstitutions)) {
+                    todaySubstitutions = data.todaySubstitutions;
+                } else {
+                    todaySubstitutions = [];
+                }
+
+                if (Array.isArray(data.notices)) {
+                    notices = data.notices;
+                }
+                if (Array.isArray(data.weeklyCoordinations) && data.weeklyCoordinations.length) {
+                    weeklyCoordinations = data.weeklyCoordinations;
+                }
+                if (data.patiDataNormal && data.patiDataNormal.dl) {
+                    patiDataNormal = data.patiDataNormal;
+                }
+                if (data.patiDataRain && data.patiDataRain.dl) {
+                    patiDataRain = data.patiDataRain;
+                }
+                if (Array.isArray(data.polls)) {
+                    const myVotes = getLocalPollVotes();
+                    polls = data.polls.map(function (p) {
+                        if (p.type === 'short') return p;
+                        const saved = Array.isArray(myVotes[p.id]) ? myVotes[p.id] : [];
+                        return Object.assign({}, p, {
+                            userChoices: saved.slice(),
+                            draftChoices: saved.slice()
+                        });
+                    });
+                }
+
+                if (isRemoteRealtimeEvent && data.lastAlert && data.lastAlert.id) {
+                    const lastSeenAlertId = localStorage.getItem('canaleta_last_remote_alert');
+                    if (lastSeenAlertId !== data.lastAlert.id) {
+                        localStorage.setItem('canaleta_last_remote_alert', data.lastAlert.id);
+                        if (data.lastAlert.sectionKey) {
+                            setSectionAlert(data.lastAlert.sectionKey, true);
+                        }
+                        showToast('🔔 ' + data.lastAlert.title);
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            try {
+                                new Notification('Escola La Canaleta · ' + data.lastAlert.tag, {
+                                    body: data.lastAlert.title + (data.lastAlert.body ? ' — ' + data.lastAlert.body : '')
+                                });
+                            } catch (e) {}
+                        }
+                    }
+                }
+
+                renderTodaySubstitutions();
+                renderTodayCoordination();
+                renderWeeklyCoordinations();
+                renderNotices();
+                renderPati();
+                renderPolls();
+                updateAppBadges();
+            }
+
+            async function initCloudSync() {
+                if (!sbClient) return;
+                try {
+                    const res = await sbClient
+                        .from('canaleta_state')
+                        .select('data')
+                        .eq('id', 'main')
+                        .maybeSingle();
+
+                    if (res && res.data && res.data.data) {
+                        applyCloudState(res.data.data, false);
+                    } else {
+                        await pushCloudState(null);
+                    }
+
+                    sbClient
+                        .channel('canaleta-realtime-channel')
+                        .on(
+                            'postgres_changes',
+                            { event: '*', schema: 'public', table: 'canaleta_state', filter: 'id=eq.main' },
+                            function (payload) {
+                                if (payload && payload.new && payload.new.data) {
+                                    applyCloudState(payload.new.data, true);
+                                }
+                            }
+                        )
+                        .subscribe();
+                } catch (err) {
+                    console.warn('Error inicialitzant sincronització:', err);
+                }
+            }
+
             // --- UTILITATS ---
             function esc(str) {
                 return String(str || '')
@@ -1338,7 +1496,7 @@
                 t.textContent = msg;
                 t.classList.remove('hidden');
                 clearTimeout(toastTimer);
-                toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2400);
+                toastTimer = setTimeout(function () { t.classList.add('hidden'); }, 2800);
             }
 
             function copyToClipboard(text, successMsg) {
@@ -1414,9 +1572,10 @@
 
                 checkPushBannerVisibility();
                 renderAll();
+                initCloudSync();
             }
 
-            // --- GESTIÓ DE SUBSTITUCIONS D'AVUI (TARGETA VERDA + MODAL 3 CASELLES) ---
+            // --- GESTIÓ DE SUBSTITUCIONS D'AVUI ---
             function loadTodaySubstitutions() {
                 try {
                     const todayKey = getTodayIsoKey();
@@ -1478,6 +1637,7 @@
                         todaySubstitutions = todaySubstitutions.filter(function (s) { return s.id !== btn.dataset.deleteSub; });
                         saveTodaySubstitutions();
                         renderTodaySubstitutions();
+                        pushCloudState(null);
                         showToast('Relleu eliminat');
                     });
                 });
@@ -1565,9 +1725,16 @@
                     : 'Substitucions d\'avui (' + newItems.length + ' relleus)';
 
                 setSectionAlert('subs', true);
+                pushCloudState({
+                    id: 'alert_' + Date.now(),
+                    tag: 'Substitució',
+                    title: titleText,
+                    body: summaryBody,
+                    sectionKey: 'subs'
+                });
                 dispatchPushNotification('Substitució', titleText, summaryBody);
                 document.getElementById('modal-subs').classList.add('hidden');
-                showToast('Substitució publicada i notificació enviada!');
+                showToast('Substitució publicada a tot el claustre!');
             });
 
             // --- GESTIÓ DE PERMISOS I ENVIAMENT DE NOTIFICACIONS PUSH ---
@@ -1584,7 +1751,6 @@
                 const browserGranted = Notification.permission === 'granted';
                 banner.classList.toggle('hidden', browserGranted);
 
-                // En iOS/Safari, encara que Notification.permission sigui 'granted', verifiquem si OneSignal té subscrit el dispositiu
                 if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
                     window.OneSignalDeferred.push(function (OneSignal) {
                         try {
@@ -1601,7 +1767,6 @@
                     return;
                 }
 
-                // En iOS Safari PWA, cridem directament OneSignal dins del gest de clic per forçar el registre APNs
                 if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
                     window.OneSignalDeferred.push(async function (OneSignal) {
                         try {
@@ -1643,14 +1808,12 @@
                 const apiKey = localStorage.getItem('canaleta_os_api_key') || DEFAULT_ONESIGNAL_API_KEY;
                 const fullTitle = 'Escola La Canaleta · ' + tag + ': ' + title;
 
-                // 1) Notificació local immediata al dispositiu
                 if ('Notification' in window && Notification.permission === 'granted') {
                     try {
                         new Notification(fullTitle, { body: body });
                     } catch (e) {}
                 }
 
-                // 2) Enviament real a tots els mòbils (Android i iPhone/Safari) amb la clau v2 i els segments oficials de OneSignal
                 if (appId && apiKey) {
                     fetch('https://api.onesignal.com/notifications?c=push', {
                         method: 'POST',
@@ -1683,8 +1846,15 @@
                     setSectionAlert(sectionKey, true);
                 }
                 renderNotices();
+                pushCloudState({
+                    id: 'alert_' + Date.now(),
+                    tag: tag,
+                    title: title,
+                    body: body,
+                    sectionKey: sectionKey || null
+                });
                 dispatchPushNotification(tag, title, body);
-                showToast(toastText || 'Avís publicat i notificació enviada!');
+                showToast(toastText || 'Avís publicat i enviat a tot el claustre!');
             }
 
             document.getElementById('btn-notify-subs').addEventListener('click', function (e) {
@@ -1919,6 +2089,7 @@
                 weeklyCoordinations = DEFAULT_COORDINATIONS.map(function (c) { return Object.assign({}, c); });
                 renderTodayCoordination();
                 renderWeeklyCoordinations();
+                pushCloudState(null);
                 document.getElementById('modal-reunions').classList.add('hidden');
                 showToast('Coordinacions setmanals restaurades');
             });
@@ -1933,8 +2104,9 @@
                 });
                 renderTodayCoordination();
                 renderWeeklyCoordinations();
+                pushCloudState(null);
                 document.getElementById('modal-reunions').classList.add('hidden');
-                showToast('Coordinacions setmanals desades');
+                showToast('Coordinacions setmanals desades al núvol');
             });
 
             // --- RENDER: ÚLTIMA HORA (AVISOS) ---
@@ -2048,7 +2220,6 @@
                 const badgeRecursMenu = document.getElementById('badge-recurs-menu');
                 if (badgeRecursMenu) badgeRecursMenu.classList.toggle('hidden', !sectionAlerts.recursos);
 
-                // Actualitza també el globo natiu de la icona de l'app a l'escriptori (iOS / Android)
                 const totalBadge = iniciCount + patiCount + pendingPolls + recursosCount;
                 if ('setAppBadge' in navigator) {
                     if (totalBadge > 0) {
@@ -2112,6 +2283,7 @@
                     btn.addEventListener('click', function () {
                         notices = notices.filter(function (x) { return x.id !== btn.dataset.deleteNotice; });
                         renderNotices();
+                        pushCloudState(null);
                         showToast('Avís eliminat');
                     });
                 });
@@ -2142,15 +2314,28 @@
                 e.preventDefault();
                 const created = publishNoticeFromForm();
                 if (created) {
+                    pushCloudState({
+                        id: 'alert_' + Date.now(),
+                        tag: created.tag,
+                        title: created.title,
+                        body: created.body,
+                        sectionKey: null
+                    });
                     dispatchPushNotification(created.tag, created.title, created.body);
-                    const hasPush = Boolean(localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID);
-                    showToast(hasPush ? 'Avís publicat i notificació enviada!' : 'Avís publicat al canal!');
+                    showToast('Avís publicat i sincronitzat amb el claustre!');
                 }
             });
 
             document.getElementById('btn-share-notice-whatsapp').addEventListener('click', function () {
                 const created = publishNoticeFromForm();
                 if (!created) return;
+                pushCloudState({
+                    id: 'alert_' + Date.now(),
+                    tag: created.tag,
+                    title: created.title,
+                    body: created.body,
+                    sectionKey: null
+                });
                 dispatchPushNotification(created.tag, created.title, created.body);
                 const shareText = '📢 *Escola La Canaleta — ' + created.tag + '*\n*' + created.title + '*\n' + created.body;
                 if (navigator.share) {
@@ -2259,7 +2444,7 @@
                 });
             });
 
-            // --- MODAL EDITAR TORNS DE PATI (SOL O PLUJA) ---
+            // --- MODAL EDITAR TORNS DE PATI ---
             const ZONE_COLORS = ['#0068B7', '#9E1F81', '#009C82', '#F9C916', '#ea580c', '#10b981', '#2563eb', '#D6143A', '#223447'];
 
             function addPatiZoneField(zoneName, staffNames, colorHex) {
@@ -2343,8 +2528,9 @@
                 }
 
                 renderPati();
+                pushCloudState(null);
                 document.getElementById('modal-pati').classList.add('hidden');
-                showToast('Torns de pati actualitzats');
+                showToast('Torns de pati actualitzats al núvol');
             });
 
             // --- RENDER: ENQUESTES ---
@@ -2501,7 +2687,9 @@
                         });
 
                         poll.userChoices = poll.draftChoices.slice();
+                        saveLocalPollVotes();
                         renderPolls();
+                        pushCloudState(null);
                         showToast('Resposta enviada correctament!');
                     });
                 });
@@ -2520,6 +2708,7 @@
                         poll.responses.unshift({ id: 'r_' + Date.now(), text: txt, time: timeStr });
                         input.value = '';
                         renderPolls();
+                        pushCloudState(null);
                         showToast('Resposta curta enviada!');
                     });
                 });
@@ -2528,6 +2717,7 @@
                     btn.addEventListener('click', function () {
                         polls = polls.filter(function (p) { return p.id !== btn.dataset.deletePoll; });
                         renderPolls();
+                        pushCloudState(null);
                         showToast('Enquesta eliminada');
                     });
                 });
@@ -2639,6 +2829,13 @@
 
                 renderPolls();
                 document.getElementById('modal-poll').classList.add('hidden');
+                pushCloudState({
+                    id: 'alert_' + Date.now(),
+                    tag: 'Enquesta',
+                    title: 'Nova enquesta per al claustre',
+                    body: question,
+                    sectionKey: null
+                });
                 dispatchPushNotification('Enquesta', 'Nova enquesta per al claustre', question);
                 showToast('Enquesta enviada i publicada!');
             });
@@ -2674,7 +2871,6 @@
 
             setTodayHeader();
 
-            // Refresca automàticament les substitucions d'avui i la data en tornar a obrir l'app des de segon pla
             document.addEventListener('visibilitychange', function () {
                 if (!document.hidden && !document.getElementById('main-app').classList.contains('hidden')) {
                     setTodayHeader();
@@ -2682,10 +2878,10 @@
                     renderTodaySubstitutions();
                     renderTodayCoordination();
                     updateAppBadges();
+                    initCloudSync();
                 }
             });
 
-            // Si el mestre ja va iniciar sessió fa menys de 30 dies, entra automàticament
             const savedRole = getSavedSessionRole();
             if (savedRole === 'admin' || savedRole === 'teacher') {
                 enterApp(savedRole, false);
