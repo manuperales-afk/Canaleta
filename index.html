@@ -1002,7 +1002,7 @@
             </form>
         </div>
 
-        <!-- MODAL 6: SUBSTITUCIONS D'AVUI (2 CASELLES PER RELLEU) -->
+        <!-- MODAL 6: SUBSTITUCIONS D'AVUI (3 CASELLES PER RELLEU) -->
         <div id="modal-subs" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-3">
             <form id="form-new-subs" class="w-full max-h-[88dvh] flex flex-col bg-white rounded-3xl p-5 shadow-2xl space-y-3.5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3 shrink-0">
@@ -1416,7 +1416,7 @@
                 renderAll();
             }
 
-            // --- GESTIÓ DE SUBSTITUCIONS D'AVUI (TARGETA VERDA + MODAL 2 CASELLES) ---
+            // --- GESTIÓ DE SUBSTITUCIONS D'AVUI (TARGETA VERDA + MODAL 3 CASELLES) ---
             function loadTodaySubstitutions() {
                 try {
                     const todayKey = getTodayIsoKey();
@@ -1581,7 +1581,18 @@
                     banner.classList.add('hidden');
                     return;
                 }
-                banner.classList.toggle('hidden', Notification.permission === 'granted');
+                const browserGranted = Notification.permission === 'granted';
+                banner.classList.toggle('hidden', browserGranted);
+
+                // En iOS/Safari, encara que Notification.permission sigui 'granted', verifiquem si OneSignal té subscrit el dispositiu
+                if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
+                    window.OneSignalDeferred.push(function (OneSignal) {
+                        try {
+                            const optedIn = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+                            banner.classList.toggle('hidden', browserGranted && optedIn);
+                        } catch (e) {}
+                    });
+                }
             }
 
             document.getElementById('btn-enable-push').addEventListener('click', function () {
@@ -1589,26 +1600,42 @@
                     showToast('Afegeix l\'app a la pantalla d\'inici per activar avisos.');
                     return;
                 }
-                Notification.requestPermission().then(function (perm) {
-                    checkPushBannerVisibility();
-                    if (perm === 'granted') {
-                        if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
-                            window.OneSignalDeferred.push(async function(OneSignal) {
+
+                // En iOS Safari PWA, cridem directament OneSignal dins del gest de clic per forçar el registre APNs
+                if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
+                    window.OneSignalDeferred.push(async function (OneSignal) {
+                        try {
+                            await OneSignal.Notifications.requestPermission();
+                            if (OneSignal.User && OneSignal.User.PushSubscription) {
+                                await OneSignal.User.PushSubscription.optIn();
+                            }
+                            checkPushBannerVisibility();
+                            if (Notification.permission === 'granted') {
+                                showToast('Avisos activats i vinculats en aquest mòbil!');
                                 try {
-                                    await OneSignal.Notifications.requestPermission();
+                                    new Notification('Escola La Canaleta', {
+                                        body: 'Ja rebràs les notificacions del claustre en aquest mòbil.'
+                                    });
                                 } catch (e) {}
+                            } else {
+                                showToast('Permís no concedit. Revisa Ajustaments > Notificacions.');
+                            }
+                        } catch (err) {
+                            Notification.requestPermission().then(function () {
+                                checkPushBannerVisibility();
                             });
                         }
-                        showToast('Avisos activats en aquest dispositiu!');
-                        try {
-                            new Notification('Escola La Canaleta', {
-                                body: 'Ja rebràs les notificacions del claustre en aquest mòbil.'
-                            });
-                        } catch (e) {}
-                    } else {
-                        showToast('Permís no concedit. Revisa els ajustaments del navegador.');
-                    }
-                });
+                    });
+                } else {
+                    Notification.requestPermission().then(function (perm) {
+                        checkPushBannerVisibility();
+                        if (perm === 'granted') {
+                            showToast('Avisos activats en aquest dispositiu!');
+                        } else {
+                            showToast('Permís no concedit. Revisa els ajustaments del navegador.');
+                        }
+                    });
+                }
             });
 
             function dispatchPushNotification(tag, title, body) {
@@ -1623,24 +1650,22 @@
                     } catch (e) {}
                 }
 
-                // 2) Enviament real a tots els mòbils del claustre via OneSignal
+                // 2) Enviament real a tots els mòbils (Android i iPhone/Safari) via endpoint oficial OneSignal v1 (CORS permès)
                 if (appId && apiKey) {
-                    fetch('https://api.onesignal.com/notifications?c=push', {
+                    fetch('https://onesignal.com/api/v1/notifications', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': 'Key ' + apiKey
+                            'Content-Type': 'application/json; charset=utf-8',
+                            'Authorization': 'Basic ' + apiKey
                         },
                         body: JSON.stringify({
                             app_id: appId,
-                            included_segments: ['All'],
+                            included_segments: ['Subscribed Users', 'All'],
                             headings: { en: fullTitle, ca: fullTitle, es: fullTitle },
                             contents: { en: body, ca: body, es: body },
                             url: 'https://canaleta.netlify.app'
                         })
-                    }).catch(function (err) {
-                        console.warn('OneSignal push error:', err);
-                    });
+                    }).catch(function () {});
                 }
             }
 
@@ -1703,37 +1728,6 @@
                     item.day + ' · ' + item.desc,
                     'Avís de coordinació enviat al claustre!',
                     'pati'
-                );
-            });
-
-            document.getElementById('btn-notify-keep').addEventListener('click', function (e) {
-                e.stopPropagation();
-                triggerQuickAlert(
-                    'Recordatori',
-                    'Nou apunt a Keep in Mind',
-                    'Hi ha una nova nota important al document compartit Keep in Mind del claustre.',
-                    'Notificació de Keep in Mind enviada al claustre!'
-                );
-            });
-
-            document.getElementById('btn-notify-rain').addEventListener('click', function (e) {
-                e.stopPropagation();
-                triggerQuickAlert(
-                    'Urgent',
-                    'Activat Pati de Pluja',
-                    'Avui fem pati interior. Consulta la distribució d\'aules, suports i EE/SIEI a la pestanya Pati.',
-                    'Avís de Pati de Pluja enviat a tot el claustre!'
-                );
-            });
-
-            document.getElementById('btn-notify-reunions').addEventListener('click', function () {
-                const todayKey = dayMap[new Date().getDay()] || 'dl';
-                const item = weeklyCoordinations.find(function (c) { return c.key === todayKey; }) || weeklyCoordinations[0];
-                triggerQuickAlert(
-                    'Recordatori',
-                    'Coordinació d\'avui: ' + item.title,
-                    item.day + ' · ' + item.desc,
-                    'Avís de coordinació enviat al claustre!'
                 );
             });
 
