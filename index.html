@@ -2383,46 +2383,45 @@
             });
         });
 
-        const SESSION_PRESETS = ['9-10h', '10-11h', '11:30-12:30h', '15-16h', '16-17h', 'Tot el matí', 'Tot el dia'];
+        const SESSION_PRESETS = ['1a sessió', '2a sessió', '3a sessió', '4a sessió'];
 
-        function buildSubRowHTML(absent = '', substitut = '', detall = '') {
-            const selectedSessions = detall
-                ? detall.split(',').map(s => s.trim()).filter(Boolean)
-                : [];
-            const pillsHTML = SESSION_PRESETS.map(session => {
-                const isSelected = selectedSessions.includes(session);
-                return `
-                    <button
-                        type="button"
-                        data-session-val="${escapeHTML(session)}"
-                        class="btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${isSelected ? 'bg-[#009C82] text-white border-[#009C82]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#009C82]'}"
-                    >
-                        ${escapeHTML(session)}
-                    </button>
-                `;
-            }).join('');
+function buildSubRowHTML(absent = '', substitut = '', detall = '') {
+    const selectedSessions = detall
+        ? detall.split(',').map(s => s.trim()).filter(Boolean)
+        : [];
+    const pillsHTML = SESSION_PRESETS.map(session => {
+        const isSelected = selectedSessions.includes(session);
+        return `
+            <button
+                type="button"
+                data-session-val="${escapeHTML(session)}"
+                class="btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${isSelected ? 'bg-[#009C82] text-white border-[#009C82]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#009C82]'}"
+            >
+                ${escapeHTML(session)}
+            </button>
+        `;
+    }).join('');
 
-            return `
-                <div class="sub-edit-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu / Substitució</span>
-                        <button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" class="sub-absent px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui falta (Ex: Marta 3r A)" value="${escapeHTML(absent)}">
-                        <input type="text" class="sub-substitut px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui cobreix (Ex: Joan S.)" value="${escapeHTML(substitut)}">
-                    </div>
-                    <div class="space-y-1.5">
-                        <span class="block text-[10px] font-bold text-slate-500">Toca les sessions o escriu una observació:</span>
-                        <div class="flex flex-wrap gap-1">
-                            ${pillsHTML}
-                        </div>
-                        <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium" placeholder="Sessions seleccionades o detall..." value="${escapeHTML(detall)}">
-                    </div>
+    return `
+        <div class="sub-edit-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu / Substitució</span>
+                <button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <input type="text" class="sub-absent px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui falta (Ex: Marta 3r A)" value="${escapeHTML(absent)}">
+                <input type="text" class="sub-substitut px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui cobreix (Ex: Joan S.)" value="${escapeHTML(substitut)}">
+            </div>
+            <div class="space-y-1.5">
+                <span class="block text-[10px] font-bold text-slate-500">Toca les sessions o escriu una observació:</span>
+                <div class="flex flex-wrap gap-1">
+                    ${pillsHTML}
                 </div>
-            `;
-        }
-
+                <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium" placeholder="Sessions seleccionades o detall..." value="${escapeHTML(detall)}">
+            </div>
+        </div>
+    `;
+}
         function bindSubRowDeleteButtons() {
             document.querySelectorAll('.btn-remove-sub-row').forEach(btn => {
                 btn.onclick = () => {
