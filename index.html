@@ -1063,12 +1063,13 @@
         const DEFAULT_SUPABASE_URL = 'https://ttexsvfgfrjplhwanl.supabase.co';
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_vJ4eAfIB14i9DvMOTePp1A_TJblIriJ';
         const ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
+        const BUILD_STAMP = 'v10_canaleta_2026_12_02';
 
         const ADMIN_PASSWORDS = ['Escola2009'];
         const TEACHER_PASSWORDS = ['Claustre2009'];
-        const STORAGE_KEY = 'canaleta_difusio_state_v9';
+        const STORAGE_KEY = 'canaleta_difusio_state_v10';
         const SEEN_KEY = 'canaleta_seen_versions_v1';
-        const SESSION_ROLE_KEY = 'canaleta_session_role_v9';
+        const SESSION_ROLE_KEY = 'canaleta_session_role_v10';
         const CLOUD_CREDS_KEY = 'canaleta_supabase_creds_v1';
 
         function getSupabaseCreds() {
@@ -1416,6 +1417,7 @@
 
         async function saveState(options = { syncCloud: true }) {
             appState.updatedAt = Date.now();
+            appState.buildStamp = BUILD_STAMP;
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {}
@@ -1468,7 +1470,11 @@
                 setCloudDotState(true);
                 if (data && data.data) {
                     const remoteState = normalizeState(data.data);
-                    if (remoteState.updatedAt && remoteState.updatedAt <= appState.updatedAt) return;
+                    const isSameBuildAndTime =
+                        remoteState.buildStamp === appState.buildStamp &&
+                        remoteState.updatedAt &&
+                        remoteState.updatedAt <= (appState.updatedAt || 0);
+                    if (isSameBuildAndTime) return;
 
                     const myVotes = {};
                     appState.polls.forEach(p => {
@@ -1499,11 +1505,11 @@
             if (!supabaseClient) return;
             await fetchLatestFromCloud(true);
 
-            // Comprovació automàtica cada 6 segons perquè funcioni fins i tot en xarxes escolars amb tallafocs WebSocket
+            // Comprovació automàtica cada 3 segons perquè els canvis de Direcció arribin gairebé a l'instant als mòbils
             if (pollingInterval) clearInterval(pollingInterval);
             pollingInterval = setInterval(() => {
                 fetchLatestFromCloud(false);
-            }, 6000);
+            }, 3000);
 
             try {
                 const isSandboxedPreview = window.location.protocol === 'about:' ||
