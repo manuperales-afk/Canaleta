@@ -996,4 +996,1796 @@
                         <input type="text" class="poll-option-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" placeholder="Opció 4 (opcional)">
                     </div>
 
-                    <div id="poll-short-info" class="hidden p-3 rounded-xl bg-amber-
+                    <div id="poll-short-info" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900">
+                        Els mestres podran escriure directament una resposta breu (ex: nom, plat que porten, proposta...).
+                    </div>
+
+                    <div class="pt-1 flex gap-2">
+                        <button type="button" data-close-modal="modal-poll" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel·lar</button>
+                        <button type="submit" class="flex-1 py-3 rounded-xl bg-[#d97706] hover:bg-[#b45309] text-white font-bold text-sm shadow-sm">Crear i avisar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TOAST CONFIRMACIÓ -->
+        <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">Acció completada</span>
+        </div>
+
+        <!-- MODAL 6: CONFIGURACIÓ NÚVOL SUPABASE (NOMÉS DIRECCIÓ) -->
+        <div id="modal-cloud" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Connexió en temps real (Supabase)</h3>
+                        <p class="text-[11px] text-slate-500">Perquè el que publica Direcció aparegui a l'instant als mòbils dels mestres</p>
+                    </div>
+                    <button type="button" data-close-modal="modal-cloud" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center">✕</button>
+                </div>
+                <form id="form-cloud" class="space-y-3">
+                    <div>
+                        <label for="cloud-url-input" class="block text-xs font-bold text-slate-600 mb-1">Project URL de Supabase</label>
+                        <input type="url" id="cloud-url-input" required placeholder="https://xxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
+                    </div>
+                    <div>
+                        <label for="cloud-key-input" class="block text-xs font-bold text-slate-600 mb-1">Clau pública (anon public key)</label>
+                        <input type="text" id="cloud-key-input" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
+                    </div>
+                    <div id="cloud-status-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                        Estat actual: <strong id="cloud-status-text">Comprovant...</strong>
+                    </div>
+                    <div class="pt-1 flex gap-2">
+                        <button type="button" data-close-modal="modal-cloud" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Tancar</button>
+                        <button type="submit" class="flex-1 py-3 rounded-xl bg-[#0068B7] hover:bg-[#005596] text-white font-bold text-sm shadow-sm">Connectar i sincronitzar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. CONFIGURACIÓ DEL NÚVOL (SUPABASE) I NOTIFICACIONS PUSH
+        // =========================================================
+        const DEFAULT_SUPABASE_URL = 'https://ttexsvfgfrjplhwanl.supabase.co';
+        const DEFAULT_SUPABASE_KEY = 'sb_publishable_vJ4eAfIB14i9DvMOTePp1A_TJblIriJ';
+        const SUPABASE_ROW_ID = 'main';
+        const ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
+        const BUILD_STAMP = 'v11_canaleta_main_sync';
+
+        const ADMIN_PASSWORDS = ['Escola2009'];
+        const TEACHER_PASSWORDS = ['Claustre2009'];
+        const STORAGE_KEY = 'canaleta_difusio_state_v11';
+        const SEEN_KEY = 'canaleta_seen_versions_v11';
+        const SESSION_ROLE_KEY = 'canaleta_session_role_v11';
+        const CLOUD_CREDS_KEY = 'canaleta_supabase_creds_v1';
+
+        function getSupabaseCreds() {
+            try {
+                const saved = localStorage.getItem(CLOUD_CREDS_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.url && parsed.key) {
+                        return { url: parsed.url.trim(), key: parsed.key.trim() };
+                    }
+                }
+            } catch (e) {}
+            return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+        }
+
+        let supabaseClient = null;
+        let cloudConnected = false;
+        let pollingInterval = null;
+        let realtimeChannel = null;
+
+        function initSupabaseClient() {
+            const creds = getSupabaseCreds();
+            try {
+                if (window.supabase && creds.url.startsWith('https://') && creds.key) {
+                    supabaseClient = window.supabase.createClient(creds.url, creds.key);
+                }
+            } catch (err) {
+                console.warn('Error inicialitzant Supabase:', err);
+            }
+        }
+        initSupabaseClient();
+
+        const DEFAULT_PATI_NORMAL = {
+            dl: [
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Maria C. · Teresa S. · Laura F.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Mercè P. · Núria G. · Berta M.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Manu · Sara G. · Laura B.' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Mariví · Ester V. · Equip de suport' }
+            ],
+            dt: [
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Joan S. · Teresa S. · Jordi L.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Mercè P. · Miriam · Sílvia R.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Manu · Judit · Marta' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Equip Directiu · Equip de suport' }
+            ],
+            dc: [
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Maria C. · Sílvia G. · Ester N.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Susana M. · Berta M. · Gemma T.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Sara G. · Mariví · Laura B.' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Gemma F. · Ester V. · Equip de suport' }
+            ],
+            dj: [
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Jordi L. · Sílvia R. · Miriam' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Núria G. · Mercè P. · Teresa S.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Joan S. · Judit · Marta' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Manu · Laura F. · Equip de suport' }
+            ],
+            dv: [
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Gemma F. · Sílvia G. · Sara G.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Joan S. · Teresa S. · Laura F.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Equip Directiu · Mariví · Judit' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Susana M. · Jordi L. · Torn rotatori' }
+            ]
+        };
+
+        const DEFAULT_PATI_RAIN = {
+            dl: [
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Maria C. (1r A) · Teresa S. (1r B) · Laura F. (2n A) · Jordi L. (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Mercè P. (3r A) · Núria G. (3r B) · Berta M. (4t A) · Gemma T. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Manu (5è A) · Sara G. (5è B) · Laura B. (6è A) · Equip Directiu (6è B)' },
+                { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Ester V. · Primera Planta: Susana M.' },
+                { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Mariví · EE: Laura B. · Suport Max: Equip de suport' }
+            ],
+            dt: [
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Joan S. (1r A) · Teresa S. (1r B) · Laura F. (2n A) · Jordi L. (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Mercè P. (3r A) · Núria G. (3r B) · Miriam (4t A) · Sílvia R. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Manu (5è A) · Judit (5è B) · Marta (6è A) · Equip Directiu (6è B)' },
+                { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Manu · Primera Planta: Sílvia R.' },
+                { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Judit · EE: Marta · Suport Max: Equip de suport' }
+            ],
+            dc: [
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Maria C. (1r A) · Sílvia G. (1r B) · Ester N. (2n A) · Gemma F. (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Susana M. (3r A) · Berta M. (3r B) · Gemma T. (4t A) · Ester V. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Sara G. (5è A) · Mariví (5è B) · Laura B. (6è A) · Equip Directiu (6è B)' },
+                { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Sara G. · Primera Planta: Ester V.' },
+                { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Mariví · EE: Laura B. · Suport Max: Equip de suport' }
+            ],
+            dj: [
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Jordi L. (1r A) · Sílvia R. (1r B) · Miriam (2n A) · Manu (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Núria G. (3r A) · Mercè P. (3r B) · Teresa S. (4t A) · Laura F. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Joan S. (5è A) · Judit (5è B) · Marta (6è A) · Equip Directiu (6è B)' },
+                { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Joan S. · Primera Planta: Manu' },
+                { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Judit · EE: Marta · Suport Max: Equip de suport' }
+            ],
+            dv: [
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Gemma F. (1r A) · Sílvia G. (1r B) · Sara G. (2n A) · Jordi L. (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Joan S. (3r A) · Teresa S. (3r B) · Laura F. (4t A) · Susana M. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Equip Directiu (5è A) · Mariví (5è B) · Judit (6è A) · Suports (6è B)' },
+                { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Equip Directiu · Primera Planta: Susana M.' },
+                { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Mariví · EE: Judit · Suport Max: Torn rotatori' }
+            ]
+        };
+
+        const DEFAULT_STATE = {
+            version: 1,
+            updatedAt: 0,
+            buildStamp: BUILD_STAMP,
+            versions: {
+                subs: 0,
+                keep: 0,
+                coord: 0,
+                notices: 0,
+                pati: 0,
+                reunions: 0,
+                polls: 0,
+                menu: 0
+            },
+            substitucionsAvui: [],
+            notices: [
+                {
+                    id: 'n1',
+                    type: 'urgent',
+                    title: 'Actualització de substitucions i guàrdies',
+                    body: 'Recordeu revisar el full de substitucions abans de les 8:45 h i el Keep in Mind de coordinació setmanal.',
+                    time: 'Avui · 08:15 h',
+                    link: 'https://docs.google.com/spreadsheets/d/1P2mamzvp6etYudUWKqmVcEZkynrcT_y9qrXTl1I2FXQ/edit'
+                },
+                {
+                    id: 'n2',
+                    type: 'info',
+                    title: 'Menús del menjador i sortides del trimestre',
+                    body: 'Ja teniu disponibles els menús actualitzats i els documents del centre a la pestanya Recursos.',
+                    time: 'Ahir · 14:20 h',
+                    link: 'https://agora.xtec.cat/escolalacanaleta/categoria/menjador-escolar/'
+                }
+            ],
+            patiMode: 'normal',
+            patiNormal: JSON.parse(JSON.stringify(DEFAULT_PATI_NORMAL)),
+            patiRain: JSON.parse(JSON.stringify(DEFAULT_PATI_RAIN)),
+            reunionsSetmana: [
+                { dayKey: 'dl', dayName: 'Dilluns', tipus: 'Comissions', detall: 'Reunió de comissions de centre' },
+                { dayKey: 'dt', dayName: 'Dimarts', tipus: 'Claustre / Formació', detall: 'Sessió de claustre o formació interna' },
+                { dayKey: 'dc', dayName: 'Dimecres', tipus: 'Equips Docents', detall: 'Coordinació d’equips docents de nivell' },
+                { dayKey: 'dj', dayName: 'Dijous', tipus: 'Cicle', detall: 'Reunió de coordinació de cicle' },
+                { dayKey: 'dv', dayName: 'Divendres', tipus: 'No hi ha reunió', detall: 'Treball personal i preparació d’aula' }
+            ],
+            polls: [
+                {
+                    id: 'p1',
+                    question: 'Quin dia preferiu fer la reunió de preparació de final de trimestre?',
+                    type: 'single',
+                    active: true,
+                    options: [
+                        { id: 'o1', text: 'Dimarts a les 17:00 h', votes: 11 },
+                        { id: 'o2', text: 'Dijous a les 17:00 h', votes: 8 },
+                        { id: 'o3', text: 'Dimecres al migdia (13:30 h)', votes: 4 }
+                    ],
+                    shortResponses: [],
+                    votedByMe: null
+                },
+                {
+                    id: 'p2',
+                    question: 'Escriu el teu nom i què portaràs per esmorzar divendres:',
+                    type: 'short',
+                    active: true,
+                    options: [],
+                    shortResponses: [
+                        { id: 'sr1', text: 'Gemma F. — Truita de patates' },
+                        { id: 'sr2', text: 'Joan S. — Coca de recapte' }
+                    ],
+                    votedByMe: false
+                }
+            ]
+        };
+
+        const DAY_NAMES = {
+            dl: 'Dilluns',
+            dt: 'Dimarts',
+            dc: 'Dimecres',
+            dj: 'Dijous',
+            dv: 'Divendres'
+        };
+
+        const DAY_SHORT = {
+            dl: 'Dl',
+            dt: 'Dt',
+            dc: 'Dc',
+            dj: 'Dj',
+            dv: 'Dv'
+        };
+
+        function getTodayDayKey() {
+            const d = new Date().getDay();
+            const map = { 1: 'dl', 2: 'dt', 3: 'dc', 4: 'dj', 5: 'dv' };
+            return map[d] || 'dl';
+        }
+
+        function normalizeState(raw) {
+            const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
+            const merged = Object.assign(base, raw);
+            if (!merged.versions || typeof merged.versions !== 'object') {
+                merged.versions = Object.assign({}, DEFAULT_STATE.versions);
+            } else {
+                merged.versions = Object.assign({}, DEFAULT_STATE.versions, merged.versions);
+            }
+            if (!Array.isArray(merged.substitucionsAvui)) merged.substitucionsAvui = [];
+            if (!Array.isArray(merged.notices)) merged.notices = base.notices;
+            if (merged.patiMode !== 'rain') merged.patiMode = 'normal';
+            if (!merged.patiNormal && merged.pati) merged.patiNormal = merged.pati;
+            if (!merged.patiNormal) merged.patiNormal = JSON.parse(JSON.stringify(DEFAULT_PATI_NORMAL));
+            if (!merged.patiRain) merged.patiRain = JSON.parse(JSON.stringify(DEFAULT_PATI_RAIN));
+            if (!Array.isArray(merged.reunionsSetmana) || merged.reunionsSetmana.length !== 5) {
+                merged.reunionsSetmana = base.reunionsSetmana;
+            }
+            if (!Array.isArray(merged.polls)) merged.polls = base.polls;
+            merged.polls.forEach(p => {
+                if (!p.type) p.type = 'single';
+                if (!Array.isArray(p.options)) p.options = [];
+                if (!Array.isArray(p.shortResponses)) p.shortResponses = [];
+            });
+            return merged;
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return normalizeState(null);
+                return normalizeState(JSON.parse(raw));
+            } catch (e) {
+                return normalizeState(null);
+            }
+        }
+
+        function loadSeenVersions() {
+            try {
+                const raw = localStorage.getItem(SEEN_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveSeenVersions() {
+            try {
+                localStorage.setItem(SEEN_KEY, JSON.stringify(seenVersions));
+            } catch (e) {}
+        }
+
+        let appState = loadLocalState();
+        let seenVersions = loadSeenVersions();
+        let userRole = null;
+        let currentTab = 'inici';
+        let patiSubTab = 'pati';
+        let selectedPatiDay = getTodayDayKey();
+        let toastTimer = null;
+        let isApplyingRemote = false;
+
+        function markSectionSeen(sectionKey) {
+            if (!appState.versions) return;
+            if (userRole === 'admin') {
+                updateRedBadges();
+                return;
+            }
+            const currentVal = Number(appState.versions[sectionKey] || 0);
+            if (Number(seenVersions[sectionKey] || 0) < currentVal) {
+                seenVersions[sectionKey] = currentVal;
+                saveSeenVersions();
+                updateRedBadges();
+            }
+        }
+
+        function bumpSectionVersion(sectionKey) {
+            if (!appState.versions) appState.versions = Object.assign({}, DEFAULT_STATE.versions);
+            const nextVal = Number(appState.versions[sectionKey] || 0) + 1;
+            appState.versions[sectionKey] = nextVal;
+            if (userRole === 'admin') {
+                // Direcció no marca com a vist el que acaba de publicar perquè pugui veure l'avís actiu
+                saveSeenVersions();
+            } else {
+                seenVersions[sectionKey] = nextVal;
+                saveSeenVersions();
+            }
+        }
+
+        function hasUnseen(sectionKey) {
+            if (!appState.versions) return false;
+            const currentVal = Number(appState.versions[sectionKey] || 0);
+            if (currentVal <= 0) return false;
+            if (userRole === 'admin') {
+                if (sectionKey === 'subs') return (appState.substitucionsAvui || []).length > 0;
+                return currentVal > Number(seenVersions[sectionKey] || 0);
+            }
+            const seenVal = Number(seenVersions[sectionKey] || 0);
+            return currentVal > seenVal;
+        }
+
+        function updateRedBadges() {
+            const unseenSubs = hasUnseen('subs');
+            const unseenKeep = hasUnseen('keep');
+            const unseenCoord = hasUnseen('coord');
+            const unseenNotices = hasUnseen('notices');
+            const unseenPati = hasUnseen('pati');
+            const unseenReunions = hasUnseen('reunions');
+            const unseenPolls = hasUnseen('polls');
+            const unseenMenu = hasUnseen('menu');
+
+            const setVisible = (id, show) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', !show);
+            };
+
+            setVisible('badge-card-subs', unseenSubs);
+            setVisible('badge-card-keep', unseenKeep);
+            setVisible('badge-card-coord', unseenCoord);
+            setVisible('badge-recurs-menu', unseenMenu);
+
+            setVisible('nav-badge-inici', unseenSubs || unseenKeep || unseenCoord || unseenNotices);
+            setVisible('nav-badge-pati', unseenPati || unseenReunions);
+            setVisible('nav-badge-enquestes', unseenPolls);
+            setVisible('nav-badge-recursos', unseenMenu);
+
+            try {
+                const totalUnseen = [unseenSubs, unseenKeep, unseenCoord, unseenNotices, unseenPati, unseenReunions, unseenPolls, unseenMenu].filter(Boolean).length;
+                if ('setAppBadge' in navigator) {
+                    if (totalUnseen > 0) {
+                        navigator.setAppBadge(totalUnseen).catch(() => {});
+                    } else if ('clearAppBadge' in navigator) {
+                        navigator.clearAppBadge().catch(() => {});
+                    }
+                }
+            } catch (e) {}
+        }
+
+        // =========================================================
+        // 2. SINCRONITZACIÓ EN TEMPS REAL AMB SUPABASE (FILA 'main')
+        // =========================================================
+        function setCloudDotState(ok, errMsg = '') {
+            cloudConnected = ok;
+            const dot = document.getElementById('cloud-sync-dot');
+            const statusText = document.getElementById('cloud-status-text');
+            if (dot) {
+                dot.className = ok
+                    ? 'inline-block w-2 h-2 rounded-full bg-emerald-400'
+                    : 'inline-block w-2 h-2 rounded-full bg-rose-400';
+                dot.title = ok ? 'Connectat al núvol en temps real (fila main)' : ('Error de sincronització: ' + errMsg);
+            }
+            if (statusText) {
+                statusText.textContent = ok
+                    ? 'Connectat correctament a la fila main ✅'
+                    : ('Desconnectat (' + (errMsg || 'revisa les claus o la taula canaleta_state') + ')');
+            }
+        }
+
+        function applyRemotePayload(rawData, notifyToast = false) {
+            const remoteState = normalizeState(rawData);
+            const remoteUpdated = Number(remoteState.updatedAt || 0);
+            const localUpdated = Number(appState.updatedAt || 0);
+
+            // Aplica sempre que vingui contingut nou o diferent de l'estat buit inicial
+            const hasMeaningfulRemoteContent =
+                remoteUpdated > 0 ||
+                (remoteState.substitucionsAvui && remoteState.substitucionsAvui.length > 0) ||
+                Object.values(remoteState.versions || {}).some(v => Number(v) > 0);
+
+            if (!hasMeaningfulRemoteContent && localUpdated > 0) return false;
+            if (remoteUpdated > 0 && localUpdated > 0 && remoteUpdated < localUpdated) return false;
+
+            const prevVersions = Object.assign({}, appState.versions || {});
+            const prevUpdated = localUpdated;
+
+            const myVotes = {};
+            (appState.polls || []).forEach(p => {
+                if (p.votedByMe !== undefined && p.votedByMe !== null) {
+                    myVotes[p.id] = p.votedByMe;
+                }
+            });
+            (remoteState.polls || []).forEach(p => {
+                if (myVotes[p.id] !== undefined) p.votedByMe = myVotes[p.id];
+            });
+
+            isApplyingRemote = true;
+            appState = remoteState;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+            isApplyingRemote = false;
+
+            const changed =
+                remoteUpdated !== prevUpdated ||
+                JSON.stringify(prevVersions) !== JSON.stringify(appState.versions || {});
+
+            if (changed && userRole) {
+                renderAll();
+                if (notifyToast) {
+                    showToast('Dades i avisos actualitzats');
+                }
+            } else if (userRole) {
+                updateRedBadges();
+            }
+            return changed;
+        }
+
+        async function saveState(options = { syncCloud: true }) {
+            appState.updatedAt = Date.now();
+            appState.buildStamp = BUILD_STAMP;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+
+            updateRedBadges();
+
+            if (!options.syncCloud || !supabaseClient || isApplyingRemote) return;
+
+            try {
+                const { error } = await supabaseClient
+                    .from('canaleta_state')
+                    .upsert({
+                        id: SUPABASE_ROW_ID,
+                        data: appState,
+                        updated_at: new Date().toISOString()
+                    });
+
+                if (error) {
+                    console.warn('Supabase upsert error:', error);
+                    setCloudDotState(false, error.message);
+                    if (userRole === 'admin') {
+                        showToast('Atenció: no s\'ha pogut pujar al núvol (' + error.message + ')');
+                    }
+                } else {
+                    setCloudDotState(true);
+                }
+            } catch (err) {
+                console.warn('Error desant al núvol:', err);
+                setCloudDotState(false, err.message);
+            }
+        }
+
+        async function fetchLatestFromCloud(silent = false) {
+            if (!supabaseClient) return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('canaleta_state')
+                    .select('data, updated_at')
+                    .eq('id', SUPABASE_ROW_ID)
+                    .single();
+
+                if (error) {
+                    if (error.code === 'PGRST116') {
+                        await saveState({ syncCloud: true });
+                    } else {
+                        setCloudDotState(false, error.message);
+                    }
+                    return;
+                }
+
+                setCloudDotState(true);
+                if (data && data.data && typeof data.data === 'object' && Object.keys(data.data).length > 0) {
+                    applyRemotePayload(data.data, !silent);
+                }
+            } catch (err) {
+                setCloudDotState(false, err.message);
+            }
+        }
+
+        async function loadCloudStateAndSubscribe() {
+            if (!supabaseClient) return;
+            await fetchLatestFromCloud(true);
+
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(() => {
+                fetchLatestFromCloud(false);
+            }, 4000);
+
+            try {
+                if (realtimeChannel && typeof supabaseClient.removeChannel === 'function') {
+                    supabaseClient.removeChannel(realtimeChannel);
+                    realtimeChannel = null;
+                }
+
+                const isSandboxedPreview = window.location.protocol === 'about:' ||
+                    window.location.protocol === 'blob:' ||
+                    window.location.hostname.includes('googleusercontent') ||
+                    window.location.hostname.includes('webcontainer');
+
+                if (!isSandboxedPreview) {
+                    realtimeChannel = supabaseClient
+                        .channel('canaleta-realtime-' + SUPABASE_ROW_ID)
+                        .on(
+                            'postgres_changes',
+                            { event: '*', schema: 'public', table: 'canaleta_state', filter: `id=eq.${SUPABASE_ROW_ID}` },
+                            (payload) => {
+                                if (!payload.new || !payload.new.data) return;
+                                setCloudDotState(true);
+                                applyRemotePayload(payload.new.data, true);
+                            }
+                        )
+                        .subscribe((status) => {
+                            if (status === 'SUBSCRIBED') {
+                                setCloudDotState(true);
+                            }
+                        });
+                }
+            } catch (err) {
+                console.warn('Error connectant al temps real:', err);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && userRole) {
+                fetchLatestFromCloud(false);
+                updateRedBadges();
+            }
+        });
+
+        // =========================================================
+        // 3. NOTIFICACIONS PUSH REALS (ONESIGNAL V16 + FUNCIÓ VERCEL/NETLIFY)
+        // =========================================================
+        function updatePushBannerVisibility() {
+            const banner = document.getElementById('push-permission-banner');
+            const headerBtn = document.getElementById('btn-header-push-check');
+            if (!banner) return;
+
+            if (!('Notification' in window)) {
+                banner.classList.add('hidden');
+                if (headerBtn) headerBtn.title = 'Notificacions no compatibles';
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                banner.classList.add('hidden');
+                if (headerBtn) {
+                    headerBtn.innerHTML = '<span>🔔</span><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>';
+                    headerBtn.title = 'Notificacions activades';
+                }
+            } else {
+                banner.classList.remove('hidden');
+                if (headerBtn) {
+                    headerBtn.innerHTML = '<span>🔕</span>';
+                    headerBtn.title = 'Activar notificacions al mòbil';
+                }
+            }
+        }
+
+        function requestPushPermission() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            if (isIOS && !isStandalone) {
+                alert('A iPhone/iPad: toca la icona Compartir (quadrat amb fletxa amunt) a Safari i tria "Afegeix a la pantalla d\'inici". Obre l\'app des d\'allà i activa els avisos.');
+                return;
+            }
+
+            if (!('Notification' in window)) {
+                showToast('Aquest navegador no admet notificacions');
+                return;
+            }
+
+            if (Notification.permission === 'denied') {
+                alert('Tens les notificacions bloquejades per a aquest web. Prem el cadenat al costat de l\'adreça web i activa "Notificacions -> Permet".');
+                return;
+            }
+
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function(OneSignal) {
+                try {
+                    await OneSignal.Notifications.requestPermission();
+                    if (OneSignal.User && OneSignal.User.PushSubscription) {
+                        await OneSignal.User.PushSubscription.optIn();
+                    }
+                    updatePushBannerVisibility();
+                    if (Notification.permission === 'granted') {
+                        showToast('Avisos activats! Ja rebràs notificacions');
+                    }
+                } catch (e) {
+                    console.warn('Error OneSignal requestPermission:', e);
+                }
+            });
+        }
+
+        async function sendPushNotificationToClaustre(title, message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body: message });
+                } catch (e) {}
+            }
+
+            if (!ONESIGNAL_APP_ID) return;
+
+            const pushEndpoint = window.location.hostname.endsWith('.vercel.app')
+                ? '/api/push'
+                : '/.netlify/functions/push';
+
+            try {
+                const res = await fetch(pushEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        appId: ONESIGNAL_APP_ID,
+                        title: title,
+                        body: message,
+                        url: window.location.origin
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || data.errors) {
+                    console.warn('OneSignal resposta:', data);
+                    showToast('Publicat i sincronitzat al núvol');
+                } else {
+                    const recipients = data.recipients || 0;
+                    if (recipients > 0) {
+                        showToast(`Publicat i Push enviat (${recipients} disp.)`);
+                    } else {
+                        showToast('Publicat i sincronitzat al núvol');
+                    }
+                }
+            } catch (err) {
+                console.warn('Error enviant push via servidor:', err);
+                showToast('Publicat i sincronitzat al núvol');
+            }
+        }
+
+        // =========================================================
+        // 4. UTILITATS DE SEGURETAT I UI
+        // =========================================================
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const label = document.getElementById('toast-message');
+            label.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        async function copyTextToClipboard(text, successMsg) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                showToast(successMsg || 'Copiat al porta-retalls');
+            } catch (e) {
+                showToast('No s’ha pogut copiar automàticament');
+            }
+        }
+
+        function formatHeaderDate() {
+            const now = new Date();
+            const days = ['Dg.', 'Dl.', 'Dt.', 'Dc.', 'Dj.', 'Dv.', 'Ds.'];
+            const months = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+            return `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+        }
+
+        // =========================================================
+        // 5. GESTIÓ DE SESSIÓ I PERMISOS
+        // =========================================================
+        const loginScreen = document.getElementById('login-screen');
+        const mainApp = document.getElementById('main-app');
+        const loginForm = document.getElementById('login-form');
+        const passwordInput = document.getElementById('password-input');
+        const loginError = document.getElementById('login-error');
+
+        function applyRolePermissions() {
+            const isAdmin = userRole === 'admin';
+            const badge = document.getElementById('role-badge');
+            if (isAdmin) {
+                badge.textContent = 'Direcció';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#F9C916]/25 text-[#F9C916] border border-[#F9C916]/40 shrink-0';
+            } else {
+                badge.textContent = 'Docent';
+                badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/15 text-blue-100 border border-white/25 shrink-0';
+            }
+
+            document.getElementById('btn-header-cloud-config').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btn-open-notice-modal').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btn-edit-pati').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btn-edit-reunions').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btn-open-poll-modal').classList.toggle('hidden', !isAdmin);
+
+            document.querySelectorAll('.admin-quick-notify').forEach(btn => {
+                btn.classList.toggle('hidden', !isAdmin);
+            });
+        }
+
+        async function enterApp(role) {
+            userRole = role;
+            localStorage.setItem(SESSION_ROLE_KEY, role);
+            loginError.classList.add('hidden');
+            passwordInput.value = '';
+            loginScreen.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            document.getElementById('header-date').textContent = formatHeaderDate();
+            applyRolePermissions();
+            updatePushBannerVisibility();
+            switchTab('inici');
+            renderAll();
+            await loadCloudStateAndSubscribe();
+        }
+
+        function logoutApp() {
+            userRole = null;
+            localStorage.removeItem(SESSION_ROLE_KEY);
+            mainApp.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            passwordInput.focus();
+        }
+
+        document.getElementById('toggle-password-btn').addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            document.getElementById('icon-eye-open').classList.toggle('hidden', isHidden);
+            document.getElementById('icon-eye-closed').classList.toggle('hidden', !isHidden);
+        });
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = passwordInput.value.trim();
+            if (ADMIN_PASSWORDS.includes(val)) {
+                enterApp('admin');
+            } else if (TEACHER_PASSWORDS.includes(val)) {
+                enterApp('teacher');
+            } else {
+                loginError.classList.remove('hidden');
+                passwordInput.focus();
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', logoutApp);
+
+        // =========================================================
+        // 6. NAVEGACIÓ PER PESTANYES
+        // =========================================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            const views = ['inici', 'pati', 'enquestes', 'recursos'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
+            });
+
+            if (tabName === 'pati') {
+                if (patiSubTab === 'pati') markSectionSeen('pati');
+                else markSectionSeen('reunions');
+            } else if (tabName === 'enquestes') {
+                markSectionSeen('polls');
+            } else if (tabName === 'recursos') {
+                markSectionSeen('menu');
+            }
+
+            const tabColors = {
+                inici: 'text-[#0068B7] bg-blue-50/90',
+                pati: 'text-[#059669] bg-emerald-50/90',
+                enquestes: 'text-[#d97706] bg-amber-50/90',
+                recursos: 'text-[#ea580c] bg-orange-50/90'
+            };
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const t = btn.dataset.tab;
+                btn.className = 'nav-tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-2xl text-[11px] font-bold transition-all ' +
+                    (t === tabName ? tabColors[t] : 'text-slate-400 hover:text-slate-600');
+            });
+
+            updateRedBadges();
+            document.getElementById('main-scroll').scrollTop = 0;
+        }
+
+        function switchPatiSubTab(subName) {
+            patiSubTab = subName;
+            const isPati = subName === 'pati';
+            document.getElementById('subview-pati').classList.toggle('hidden', !isPati);
+            document.getElementById('subview-reunions').classList.toggle('hidden', isPati);
+
+            if (isPati) {
+                markSectionSeen('pati');
+            } else {
+                markSectionSeen('reunions');
+            }
+
+            const btnPati = document.getElementById('subtab-pati-btn');
+            const btnReunions = document.getElementById('subtab-reunions-btn');
+
+            if (isPati) {
+                btnPati.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#059669] shadow-xs transition-all flex items-center justify-center gap-1.5';
+                btnReunions.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+            } else {
+                btnPati.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold text-emerald-900/70 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                btnReunions.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-white text-[#9E1F81] shadow-xs transition-all flex items-center justify-center gap-1.5';
+            }
+        }
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('subtab-pati-btn').addEventListener('click', () => switchPatiSubTab('pati'));
+        document.getElementById('subtab-reunions-btn').addEventListener('click', () => switchPatiSubTab('reunions'));
+
+        document.getElementById('today-coord-card').addEventListener('click', () => {
+            markSectionSeen('coord');
+            switchTab('pati');
+            switchPatiSubTab('reunions');
+        });
+
+        document.getElementById('link-subs').addEventListener('click', () => markSectionSeen('subs'));
+        document.getElementById('link-keep').addEventListener('click', () => markSectionSeen('keep'));
+        document.getElementById('link-recurs-menu').addEventListener('click', () => markSectionSeen('menu'));
+
+        // =========================================================
+        // 7. RENDERITZACIÓ DE LES SECCIONS
+        // =========================================================
+        function renderSubstitucionsAvui() {
+            const container = document.getElementById('subs-today-list');
+            const list = appState.substitucionsAvui || [];
+            if (list.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = list.map(s => `
+                <div class="bg-white/15 backdrop-blur-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <span class="font-extrabold text-white">${escapeHTML(s.absent)}</span>
+                        ${s.detall ? `<span class="text-white/85"> · ${escapeHTML(s.detall)}</span>` : ''}
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-white text-[#009C82] font-extrabold shrink-0">
+                        → ${escapeHTML(s.substitut)}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function renderTodayCoordCard() {
+            const todayKey = getTodayDayKey();
+            const list = appState.reunionsSetmana || [];
+            const todayItem = list.find(r => r.dayKey === todayKey) || list[0];
+            if (!todayItem) return;
+
+            const isNoMeeting = todayItem.tipus.toLowerCase().includes('no hi ha');
+            document.getElementById('today-coord-context').textContent = `Coordinació d'avui · ${todayItem.dayName}`;
+            document.getElementById('today-coord-title').textContent = todayItem.tipus;
+            document.getElementById('today-coord-desc').textContent = todayItem.detall;
+
+            const badge = document.getElementById('today-coord-badge');
+            const iconBox = document.getElementById('today-coord-icon');
+            if (isNoMeeting) {
+                badge.textContent = 'Lliure';
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-200/80 text-slate-600 shrink-0';
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-slate-500 text-white flex items-center justify-center shrink-0 shadow-xs';
+            } else {
+                badge.textContent = 'Avui';
+                badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0';
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-[#9E1F81] text-white flex items-center justify-center shrink-0 shadow-xs';
+            }
+
+            const pillsContainer = document.getElementById('today-coord-pills');
+            pillsContainer.innerHTML = list.map(r => {
+                const isToday = r.dayKey === todayKey;
+                const shortLabel = r.tipus.length > 11 ? r.tipus.slice(0, 10) + '…' : r.tipus;
+                return `
+                    <div class="rounded-xl px-1.5 py-1.5 text-center border ${isToday ? 'bg-[#9E1F81] text-white border-[#9E1F81] shadow-xs' : 'bg-white/80 text-slate-600 border-[#9E1F81]/15'}">
+                        <span class="block text-[9px] font-extrabold uppercase ${isToday ? 'text-pink-100' : 'text-[#9E1F81]'}">${DAY_SHORT[r.dayKey]}</span>
+                        <span class="block text-[10px] font-bold truncate mt-0.5">${escapeHTML(shortLabel)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderNotices() {
+            const container = document.getElementById('notices-container');
+            const isAdmin = userRole === 'admin';
+
+            if (!appState.notices || appState.notices.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400 font-medium">
+                        No hi ha cap avís actiu en aquest moment.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.notices.map((n, idx) => {
+                const isUrgent = n.type === 'urgent';
+                const cardClass = isUrgent ? 'bg-[#fff1f2] border-rose-200' : 'bg-[#eff6ff] border-blue-200/90';
+                const badgeClass = isUrgent ? 'bg-[#e11d48] text-white' : 'bg-[#2563eb] text-white';
+                const badgeText = isUrgent ? 'Urgent' : 'Informatiu';
+                const showNouChip = idx === 0 && hasUnseen('notices');
+                const linkBtnClass = isUrgent
+                    ? 'bg-white text-[#e11d48] border-rose-200 hover:bg-rose-50'
+                    : 'bg-white text-[#2563eb] border-blue-200 hover:bg-blue-50';
+
+                return `
+                    <article class="${cardClass} border rounded-2xl p-4 shadow-xs space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${badgeClass}">
+                                    ${badgeText}
+                                </span>
+                                ${showNouChip ? `
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#D6143A] text-white">
+                                        Nou
+                                    </span>
+                                ` : ''}
+                                <span class="text-[11px] font-semibold text-slate-500">${escapeHTML(n.time)}</span>
+                            </div>
+                            ${isAdmin ? `
+                                <button type="button" data-delete-notice="${escapeHTML(n.id)}" aria-label="Eliminar avís" class="text-slate-400 hover:text-[#e11d48] text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-white/70 transition-colors">
+                                    Eliminar
+                                </button>
+                            ` : ''}
+                        </div>
+                        <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${escapeHTML(n.title)}</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${escapeHTML(n.body)}</p>
+                        ${n.link ? `
+                            <div class="pt-1">
+                                <a href="${escapeHTML(n.link)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border ${linkBtnClass} text-xs font-bold shadow-2xs transition-colors">
+                                    <span>Obrir document enllaçat</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+                                </a>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            if (isAdmin) {
+                container.querySelectorAll('[data-delete-notice]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.deleteNotice;
+                        appState.notices = appState.notices.filter(item => item.id !== id);
+                        saveState();
+                        renderNotices();
+                        showToast('Avís eliminat');
+                    });
+                });
+            }
+        }
+
+        function renderPati() {
+            const isRain = appState.patiMode === 'rain';
+            const btnNormal = document.getElementById('btn-pati-mode-normal');
+            const btnRain = document.getElementById('btn-pati-mode-rain');
+            const rainBanner = document.getElementById('pati-rain-banner');
+            const accentBar = document.getElementById('pati-accent-bar');
+            const subtitle = document.getElementById('pati-subtitle');
+            const btnEdit = document.getElementById('btn-edit-pati');
+
+            if (isRain) {
+                btnRain.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#0068B7] text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                btnNormal.className = 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-emerald-50 hover:text-[#059669] transition-all flex items-center justify-center gap-1.5';
+                rainBanner.classList.remove('hidden');
+                accentBar.className = 'w-1.5 h-8 rounded-full bg-[#0068B7] shrink-0';
+                subtitle.textContent = 'Pati de pluja · Vigilància dins les aules (11:00 - 11:30 h)';
+                btnEdit.className = 'px-3.5 py-2 rounded-xl bg-[#0068B7] hover:bg-[#005596] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
+            } else {
+                btnNormal.className = 'py-2 px-3 rounded-xl text-xs font-extrabold bg-[#059669] text-white shadow-xs transition-all flex items-center justify-center gap-1.5';
+                btnRain.className = 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-sky-50 hover:text-[#0068B7] transition-all flex items-center justify-center gap-1.5';
+                rainBanner.classList.add('hidden');
+                accentBar.className = 'w-1.5 h-8 rounded-full bg-[#059669] shrink-0';
+                subtitle.textContent = 'Vigilància per zones i suports · 11:00 - 11:30 h';
+                btnEdit.className = 'px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] active:scale-95 text-white text-xs font-bold shadow-sm transition-all shrink-0';
+            }
+
+            document.querySelectorAll('.pati-day-btn').forEach(btn => {
+                const d = btn.dataset.day;
+                const isSelected = d === selectedPatiDay;
+                if (isRain) {
+                    btn.className = 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold transition-all ' +
+                        (isSelected ? 'bg-[#0068B7] text-white shadow-xs' : 'text-slate-600 hover:bg-sky-50 hover:text-[#0068B7]');
+                } else {
+                    btn.className = 'pati-day-btn py-2.5 rounded-xl text-xs font-extrabold transition-all ' +
+                        (isSelected ? 'bg-[#059669] text-white shadow-xs' : 'text-slate-600 hover:bg-[#ecfdf5] hover:text-[#059669]');
+                }
+            });
+
+            const container = document.getElementById('pati-zones-list');
+            const sourceMap = isRain ? appState.patiRain : appState.patiNormal;
+            const zones = (sourceMap && sourceMap[selectedPatiDay]) || [];
+
+            container.innerHTML = zones.map((z, idx) => {
+                const isSupport = idx === zones.length - 1;
+                const cardStyle = isRain
+                    ? (isSupport ? 'bg-sky-50/90 border-sky-200' : 'bg-white border-slate-200')
+                    : (isSupport ? 'bg-[#ecfdf5] border-emerald-200' : 'bg-white border-slate-200');
+                const pillStyle = isRain
+                    ? (isSupport ? 'bg-[#0068B7] text-white' : 'bg-sky-100 text-[#0068B7]')
+                    : (isSupport ? 'bg-[#059669] text-white' : 'bg-emerald-100/80 text-[#059669]');
+
+                return `
+                    <div class="${cardStyle} border rounded-2xl p-3.5 shadow-xs flex items-start justify-between gap-3">
+                        <div class="space-y-1 min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${pillStyle}">
+                                ${escapeHTML(z.zona)}
+                            </span>
+                            <p class="font-bold text-sm text-slate-900 leading-snug pt-0.5">${escapeHTML(z.mestres)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderReunionsSetmana() {
+            const container = document.getElementById('reunions-week-list');
+            const todayKey = getTodayDayKey();
+            const list = appState.reunionsSetmana || [];
+
+            container.innerHTML = list.map(r => {
+                const isToday = r.dayKey === todayKey;
+                const isNoMeeting = r.tipus.toLowerCase().includes('no hi ha');
+                return `
+                    <div class="${isToday ? 'bg-[#9E1F81]/[0.07] border-[#9E1F81]/35 ring-1 ring-[#9E1F81]/20' : 'bg-white border-slate-200'} border rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${isToday ? 'bg-[#9E1F81] text-white' : 'bg-slate-100 text-slate-700'} font-extrabold text-xs flex items-center justify-center shrink-0">
+                                ${DAY_SHORT[r.dayKey]}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-extrabold text-slate-500">${escapeHTML(r.dayName)}</span>
+                                    ${isToday ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-[#9E1F81] text-white">Avui</span>' : ''}
+                                </div>
+                                <h3 class="font-extrabold text-sm ${isNoMeeting ? 'text-slate-500' : 'text-slate-900'} truncate">${escapeHTML(r.tipus)}</h3>
+                                <p class="text-xs text-slate-500 truncate">${escapeHTML(r.detall)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPolls() {
+            const container = document.getElementById('polls-container');
+            const isAdmin = userRole === 'admin';
+
+            if (!appState.polls || appState.polls.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400 font-medium">
+                        No hi ha cap enquesta activa ara mateix.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.polls.map(poll => {
+                const pType = poll.type || 'single';
+
+                if (pType === 'short') {
+                    const responses = poll.shortResponses || [];
+                    return `
+                        <article class="bg-white border border-amber-200/90 rounded-2xl p-4 shadow-xs space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#fffbeb] text-[#d97706] border border-amber-200">
+                                            Resposta curta
+                                        </span>
+                                        <span class="text-[11px] font-bold text-slate-400">${responses.length} ${responses.length === 1 ? 'resposta' : 'respostes'}</span>
+                                    </div>
+                                    <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${escapeHTML(poll.question)}</h3>
+                                </div>
+                                ${isAdmin ? `
+                                    <button type="button" data-delete-poll="${escapeHTML(poll.id)}" class="text-slate-400 hover:text-[#e11d48] text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition-colors shrink-0">
+                                        Eliminar
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <form data-short-poll-form="${escapeHTML(poll.id)}" class="flex gap-2">
+                                <input
+                                    type="text"
+                                    required
+                                    maxlength="140"
+                                    placeholder="Escriu la teva resposta breu..."
+                                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#d97706]"
+                                >
+                                <button
+                                    type="submit"
+                                    class="px-3.5 py-2 rounded-xl bg-[#d97706] hover:bg-[#b45309] active:scale-95 text-white text-xs font-extrabold shrink-0 transition-all"
+                                >
+                                    Enviar
+                                </button>
+                            </form>
+
+                            ${responses.length > 0 ? `
+                                <div class="space-y-1.5 pt-1 max-h-44 overflow-y-auto no-scrollbar">
+                                    ${responses.map(r => `
+                                        <div class="px-3 py-2 rounded-xl bg-[#fffbeb]/70 border border-amber-200/70 text-xs font-semibold text-slate-800 flex items-center justify-between gap-2">
+                                            <span>${escapeHTML(r.text)}</span>
+                                            ${isAdmin ? `
+                                                <button type="button" data-delete-short-resp="${escapeHTML(poll.id)}:${escapeHTML(r.id)}" class="text-slate-400 hover:text-[#e11d48] text-[11px] font-bold shrink-0">✕</button>
+                                            ` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <p class="text-[11px] text-slate-400 font-medium">Encara no hi ha cap resposta escrita.</p>
+                            `}
+                        </article>
+                    `;
+                }
+
+                const isMultiple = pType === 'multiple';
+                const totalVotes = poll.options.reduce((acc, o) => acc + o.votes, 0);
+                const selectedIds = Array.isArray(poll.votedByMe)
+                    ? poll.votedByMe
+                    : (poll.votedByMe ? [poll.votedByMe] : []);
+                const hasVoted = selectedIds.length > 0;
+
+                return `
+                    <article class="bg-white border border-amber-200/90 rounded-2xl p-4 shadow-xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1">
+                                <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-[#fffbeb] text-[#d97706] border border-amber-200">
+                                    ${isMultiple ? 'Selecció múltiple' : 'Selecció única'}
+                                </span>
+                                <h3 class="font-extrabold text-sm text-slate-900 leading-snug">${escapeHTML(poll.question)}</h3>
+                            </div>
+                            ${isAdmin ? `
+                                <button type="button" data-delete-poll="${escapeHTML(poll.id)}" class="text-slate-400 hover:text-[#e11d48] text-xs font-bold px-1.5 py-0.5 rounded-lg hover:bg-rose-50 transition-colors shrink-0">
+                                    Eliminar
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        <div class="space-y-2">
+                            ${poll.options.map(opt => {
+                                const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
+                                const isMyChoice = selectedIds.includes(opt.id);
+                                return `
+                                    <button
+                                        type="button"
+                                        data-vote-poll="${escapeHTML(poll.id)}"
+                                        data-vote-option="${escapeHTML(opt.id)}"
+                                        class="w-full text-left relative overflow-hidden rounded-xl border ${isMyChoice ? 'border-[#d97706] bg-[#fffbeb]/70' : 'border-slate-200 bg-slate-50/70 hover:bg-slate-100/70'} p-3 transition-all"
+                                    >
+                                        <div class="absolute inset-y-0 left-0 bg-amber-300/30 transition-all duration-300" style="width: ${hasVoted ? pct : 0}%"></div>
+                                        <div class="relative flex items-center justify-between gap-2 text-xs">
+                                            <span class="font-bold ${isMyChoice ? 'text-[#b45309]' : 'text-slate-800'} flex items-center gap-1.5">
+                                                ${isMyChoice ? '<span class="inline-block w-2 h-2 rounded-full bg-[#d97706]"></span>' : ''}
+                                                <span>${escapeHTML(opt.text)}</span>
+                                            </span>
+                                            ${hasVoted ? `<span class="font-extrabold text-slate-700 shrink-0">${pct}% (${opt.votes})</span>` : ''}
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold pt-1">
+                            <span>${totalVotes} ${totalVotes === 1 ? 'vot registrat' : 'vots registrats'}</span>
+                            <span>${isMultiple ? 'Pots marcar diverses opcions' : (hasVoted ? 'Pots canviar el teu vot tocant una opció' : 'Toca una opció per votar')}</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-vote-poll]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pollId = btn.dataset.votePoll;
+                    const optId = btn.dataset.voteOption;
+                    const poll = appState.polls.find(p => p.id === pollId);
+                    if (!poll) return;
+
+                    if (poll.type === 'multiple') {
+                        if (!Array.isArray(poll.votedByMe)) {
+                            poll.votedByMe = poll.votedByMe ? [poll.votedByMe] : [];
+                        }
+                        const idx = poll.votedByMe.indexOf(optId);
+                        const opt = poll.options.find(o => o.id === optId);
+                        if (!opt) return;
+                        if (idx >= 0) {
+                            poll.votedByMe.splice(idx, 1);
+                            opt.votes = Math.max(0, opt.votes - 1);
+                        } else {
+                            poll.votedByMe.push(optId);
+                            opt.votes += 1;
+                        }
+                    } else {
+                        if (poll.votedByMe === optId) return;
+                        if (poll.votedByMe) {
+                            const prev = poll.options.find(o => o.id === poll.votedByMe);
+                            if (prev && prev.votes > 0) prev.votes -= 1;
+                        }
+                        const chosen = poll.options.find(o => o.id === optId);
+                        if (chosen) {
+                            chosen.votes += 1;
+                            poll.votedByMe = optId;
+                        }
+                    }
+
+                    saveState();
+                    renderPolls();
+                    showToast('Resposta registrada');
+                });
+            });
+
+            container.querySelectorAll('[data-short-poll-form]').forEach(form => {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const pollId = form.dataset.shortPollForm;
+                    const poll = appState.polls.find(p => p.id === pollId);
+                    if (!poll) return;
+                    const input = form.querySelector('input');
+                    const text = input.value.trim();
+                    if (!text) return;
+
+                    if (!Array.isArray(poll.shortResponses)) poll.shortResponses = [];
+                    poll.shortResponses.unshift({
+                        id: 'sr_' + Date.now(),
+                        text
+                    });
+                    input.value = '';
+                    saveState();
+                    renderPolls();
+                    showToast('Resposta enviada al claustre');
+                });
+            });
+
+            if (isAdmin) {
+                container.querySelectorAll('[data-delete-short-resp]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const [pollId, respId] = btn.dataset.deleteShortResp.split(':');
+                        const poll = appState.polls.find(p => p.id === pollId);
+                        if (!poll || !Array.isArray(poll.shortResponses)) return;
+                        poll.shortResponses = poll.shortResponses.filter(r => r.id !== respId);
+                        saveState();
+                        renderPolls();
+                    });
+                });
+
+                container.querySelectorAll('[data-delete-poll]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.deletePoll;
+                        appState.polls = appState.polls.filter(p => p.id !== id);
+                        saveState();
+                        renderPolls();
+                        showToast('Enquesta eliminada');
+                    });
+                });
+            }
+        }
+
+        function renderAll() {
+            renderSubstitucionsAvui();
+            renderTodayCoordCard();
+            renderNotices();
+            renderPati();
+            renderReunionsSetmana();
+            renderPolls();
+            updateRedBadges();
+        }
+
+        // =========================================================
+        // 8. ESDEVENIMENTS D'INTERACCIÓ I MODALS D'ADMINISTRACIÓ
+        // =========================================================
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        document.getElementById('btn-enable-push').addEventListener('click', requestPushPermission);
+        document.getElementById('btn-header-push-check').addEventListener('click', () => {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                showToast('Les notificacions al mòbil estan actives');
+            } else {
+                requestPushPermission();
+            }
+        });
+
+        document.getElementById('btn-header-cloud-config').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            const creds = getSupabaseCreds();
+            document.getElementById('cloud-url-input').value = creds.url;
+            document.getElementById('cloud-key-input').value = creds.key;
+            openModal('modal-cloud');
+        });
+
+        document.getElementById('form-cloud').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const url = document.getElementById('cloud-url-input').value.trim();
+            const key = document.getElementById('cloud-key-input').value.trim();
+            if (!url || !key) return;
+            localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify({ url, key }));
+            initSupabaseClient();
+            await saveState({ syncCloud: true });
+            await loadCloudStateAndSubscribe();
+            if (cloudConnected) {
+                closeModal('modal-cloud');
+                showToast('Núvol connectat i sincronitzat!');
+            }
+        });
+
+        document.querySelectorAll('[data-copy-text]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                copyTextToClipboard(btn.dataset.copyText, btn.dataset.copyLabel);
+            });
+        });
+
+        const SESSION_PRESETS = ['9-10h', '10-11h', '11:30-12:30h', '15-16h', '16-17h', 'Tot el matí', 'Tot el dia'];
+
+        function buildSubRowHTML(absent = '', substitut = '', detall = '') {
+            const selectedSessions = detall
+                ? detall.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+            const pillsHTML = SESSION_PRESETS.map(session => {
+                const isSelected = selectedSessions.includes(session);
+                return `
+                    <button
+                        type="button"
+                        data-session-val="${escapeHTML(session)}"
+                        class="btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${isSelected ? 'bg-[#009C82] text-white border-[#009C82]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#009C82]'}"
+                    >
+                        ${escapeHTML(session)}
+                    </button>
+                `;
+            }).join('');
+
+            return `
+                <div class="sub-edit-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu / Substitució</span>
+                        <button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" class="sub-absent px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui falta (Ex: Marta 3r A)" value="${escapeHTML(absent)}">
+                        <input type="text" class="sub-substitut px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui cobreix (Ex: Joan S.)" value="${escapeHTML(substitut)}">
+                    </div>
+                    <div class="space-y-1.5">
+                        <span class="block text-[10px] font-bold text-slate-500">Toca les sessions o escriu una observació:</span>
+                        <div class="flex flex-wrap gap-1">
+                            ${pillsHTML}
+                        </div>
+                        <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium" placeholder="Sessions seleccionades o detall..." value="${escapeHTML(detall)}">
+                    </div>
+                </div>
+            `;
+        }
+
+        function bindSubRowDeleteButtons() {
+            document.querySelectorAll('.btn-remove-sub-row').forEach(btn => {
+                btn.onclick = () => {
+                    const container = document.getElementById('subs-rows-container');
+                    if (container.children.length > 1) {
+                        btn.closest('.sub-edit-row').remove();
+                    } else {
+                        const row = btn.closest('.sub-edit-row');
+                        row.querySelector('.sub-absent').value = '';
+                        row.querySelector('.sub-substitut').value = '';
+                        row.querySelector('.sub-detall').value = '';
+                        row.querySelectorAll('.btn-session-pill').forEach(p => {
+                            p.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
+                        });
+                    }
+                };
+            });
+
+            document.querySelectorAll('.btn-session-pill').forEach(pill => {
+                pill.onclick = () => {
+                    const row = pill.closest('.sub-edit-row');
+                    const input = row.querySelector('.sub-detall');
+                    const val = pill.dataset.sessionVal;
+                    let parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+
+                    if (parts.includes(val)) {
+                        parts = parts.filter(p => p !== val);
+                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
+                    } else {
+                        parts.push(val);
+                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-[#009C82] text-white border-[#009C82]';
+                    }
+                    input.value = parts.join(', ');
+                };
+            });
+        }
+
+        document.getElementById('btn-notify-subs').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (userRole !== 'admin') return;
+            const container = document.getElementById('subs-rows-container');
+            const existing = appState.substitucionsAvui || [];
+            if (existing.length > 0) {
+                container.innerHTML = existing.map(s => buildSubRowHTML(s.absent, s.substitut, s.detall)).join('');
+            } else {
+                container.innerHTML = buildSubRowHTML();
+            }
+            bindSubRowDeleteButtons();
+            openModal('modal-subs');
+        });
+
+        document.getElementById('btn-add-sub-row').addEventListener('click', () => {
+            const container = document.getElementById('subs-rows-container');
+            container.insertAdjacentHTML('beforeend', buildSubRowHTML());
+            bindSubRowDeleteButtons();
+        });
+
+        document.getElementById('btn-clear-subs').addEventListener('click', async () => {
+            appState.substitucionsAvui = [];
+            if (appState.versions) appState.versions.subs = 0;
+            await saveState();
+            renderSubstitucionsAvui();
+            closeModal('modal-subs');
+            showToast('Substitucions d\'avui esborrades');
+        });
+
+        document.getElementById('form-subs').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const rows = document.querySelectorAll('.sub-edit-row');
+            const parsed = [];
+            rows.forEach(r => {
+                const absent = r.querySelector('.sub-absent').value.trim();
+                const substitut = r.querySelector('.sub-substitut').value.trim();
+                const detall = r.querySelector('.sub-detall').value.trim();
+                if (absent || substitut) {
+                    parsed.push({
+                        absent: absent || 'Docent',
+                        substitut: substitut || 'Pendent',
+                        detall
+                    });
+                }
+            });
+
+            appState.substitucionsAvui = parsed;
+            if (parsed.length > 0) {
+                bumpSectionVersion('subs');
+            }
+            await saveState();
+            renderSubstitucionsAvui();
+            closeModal('modal-subs');
+
+            if (parsed.length > 0) {
+                const summary = parsed.map(p => `${p.absent} → ${p.substitut}${p.detall ? ' (' + p.detall + ')' : ''}`).join(' | ');
+                await sendPushNotificationToClaustre(
+                    'Substitucions d\'avui · La Canaleta',
+                    summary
+                );
+            } else {
+                showToast('Llista de substitucions buida');
+            }
+        });
+
+        document.getElementById('btn-notify-keep').addEventListener('click', async (e) => {
+            e.stopPropagation();
+            if (userRole !== 'admin') return;
+            bumpSectionVersion('keep');
+            await saveState();
+            await sendPushNotificationToClaustre(
+                'Keep in Mind · Escola La Canaleta',
+                'Hi ha una nova nota o recordatori important al Keep in Mind del claustre.'
+            );
+        });
+
+        document.getElementById('btn-notify-rain').addEventListener('click', async () => {
+            if (userRole !== 'admin') return;
+            appState.patiMode = 'rain';
+            bumpSectionVersion('pati');
+            await saveState();
+            renderPati();
+            await sendPushNotificationToClaustre(
+                'Pati de pluja activat · La Canaleta',
+                'Avui fem pati de pluja a les aules. Consulta la teva assignació a l\'app.'
+            );
+        });
+
+        document.getElementById('btn-notify-reunions').addEventListener('click', async () => {
+            if (userRole !== 'admin') return;
+            const todayKey = getTodayDayKey();
+            const todayItem = (appState.reunionsSetmana || []).find(r => r.dayKey === todayKey);
+            const text = todayItem
+                ? `Coordinació d'avui (${todayItem.dayName}): ${todayItem.tipus} — ${todayItem.detall}`
+                : 'Consulta les coordinacions setmanals actualitzades a l\'app.';
+            bumpSectionVersion('reunions');
+            bumpSectionVersion('coord');
+            await saveState();
+            await sendPushNotificationToClaustre('Coordinacions · Escola La Canaleta', text);
+        });
+
+        document.getElementById('btn-open-notice-modal').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            document.getElementById('form-notice').reset();
+            openModal('modal-notice');
+        });
+
+        document.getElementById('form-notice').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const type = document.querySelector('input[name="notice-type"]:checked').value;
+            const title = document.getElementById('notice-title').value.trim();
+            const body = document.getElementById('notice-body').value.trim();
+            const link = document.getElementById('notice-link').value.trim();
+            if (!title || !body) return;
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+
+            appState.notices.unshift({
+                id: 'n_' + Date.now(),
+                type,
+                title,
+                body,
+                time: `Avui · ${hh}:${mm} h`,
+                link: link || ''
+            });
+
+            bumpSectionVersion('notices');
+            await saveState();
+            renderNotices();
+            closeModal('modal-notice');
+
+            const prefix = type === 'urgent' ? 'URGENT · ' : '';
+            await sendPushNotificationToClaustre(prefix + title, body);
+        });
+
+        document.getElementById('btn-pati-mode-normal').addEventListener('click', () => {
+            appState.patiMode = 'normal';
+            saveState();
+            renderPati();
+        });
+
+        document.getElementById('btn-pati-mode-rain').addEventListener('click', () => {
+            appState.patiMode = 'rain';
+            saveState();
+            renderPati();
+        });
+
+        document.querySelectorAll('.pati-day-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedPatiDay = btn.dataset.day;
+                renderPati();
+            });
+        });
+
+        document.getElementById('btn-edit-pati').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            const isRain = appState.patiMode === 'rain';
+            const sourceMap = isRain ? appState.patiRain : appState.patiNormal;
+            const zones = sourceMap[selectedPatiDay] || [];
+
+            document.getElementById('modal-pati-title').textContent = isRain
+                ? `Editar Pati de Pluja (${DAY_NAMES[selectedPatiDay]})`
+                : `Editar Pati Normal (${DAY_NAMES[selectedPatiDay]})`;
+            document.getElementById('modal-pati-subtitle').textContent = isRain
+                ? 'Assignació d’aules i suports per pluja'
+                : 'Modifica els mestres assignats per zona';
+
+            const btnSave = document.getElementById('btn-save-pati');
+            btnSave.className = isRain
+                ? 'flex-1 py-3 rounded-xl bg-[#0068B7] hover:bg-[#005596] text-white font-bold text-sm shadow-sm'
+                : 'flex-1 py-3 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-sm shadow-sm';
+
+            const fieldsContainer = document.getElementById('pati-edit-fields');
+            fieldsContainer.innerHTML = zones.map((z, i) => `
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(z.zona)}</label>
+                    <input type="text" data-zone-idx="${i}" value="${escapeHTML(z.mestres)}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 ${isRain ? 'focus:ring-[#0068B7]' : 'focus:ring-[#059669]'}">
+                </div>
+            `).join('');
+            openModal('modal-pati');
+        });
+
+        document.getElementById('form-pati').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const isRain = appState.patiMode === 'rain';
+            const sourceMap = isRain ? appState.patiRain : appState.patiNormal;
+            const inputs = document.querySelectorAll('#pati-edit-fields input[data-zone-idx]');
+            inputs.forEach(inp => {
+                const idx = Number(inp.dataset.zoneIdx);
+                if (sourceMap[selectedPatiDay][idx]) {
+                    sourceMap[selectedPatiDay][idx].mestres = inp.value.trim();
+                }
+            });
+            bumpSectionVersion('pati');
+            await saveState();
+            renderPati();
+            closeModal('modal-pati');
+            await sendPushNotificationToClaustre(
+                `Torns de pati actualitzats (${DAY_NAMES[selectedPatiDay]})`,
+                isRain ? 'S\'ha actualitzat la distribució del pati de pluja.' : 'S\'han actualitzat els torns de vigilància de pati.'
+            );
+        });
+
+        document.getElementById('btn-edit-reunions').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            const fieldsContainer = document.getElementById('reunions-edit-fields');
+            const list = appState.reunionsSetmana || [];
+            fieldsContainer.innerHTML = list.map((r, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                    <span class="block text-xs font-extrabold text-[#9E1F81] uppercase tracking-wider">${escapeHTML(r.dayName)}</span>
+                    <input type="text" data-reunion-tipus="${idx}" value="${escapeHTML(r.tipus)}" required placeholder="Ex: Comissions / Cicle / No hi ha reunió" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">
+                    <input type="text" data-reunion-detall="${idx}" value="${escapeHTML(r.detall)}" placeholder="Detall o observacions..." class="w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#9E1F81]">
+                </div>
+            `).join('');
+            openModal('modal-reunions');
+        });
+
+        document.getElementById('form-reunions').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const tipusInputs = document.querySelectorAll('[data-reunion-tipus]');
+            const detallInputs = document.querySelectorAll('[data-reunion-detall]');
+            tipusInputs.forEach(inp => {
+                const idx = Number(inp.dataset.reunionTipus);
+                if (appState.reunionsSetmana[idx]) {
+                    appState.reunionsSetmana[idx].tipus = inp.value.trim();
+                }
+            });
+            detallInputs.forEach(inp => {
+                const idx = Number(inp.dataset.reunionDetall);
+                if (appState.reunionsSetmana[idx]) {
+                    appState.reunionsSetmana[idx].detall = inp.value.trim();
+                }
+            });
+            bumpSectionVersion('reunions');
+            bumpSectionVersion('coord');
+            await saveState();
+            renderTodayCoordCard();
+            renderReunionsSetmana();
+            closeModal('modal-reunions');
+            await sendPushNotificationToClaustre(
+                'Coordinacions setmanals actualitzades',
+                'Consulta el calendari de coordinacions de la setmana a l\'app.'
+            );
+        });
+
+        document.querySelectorAll('input[name="poll-type"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const isShort = radio.value === 'short';
+                document.getElementById('poll-options-wrapper').classList.toggle('hidden', isShort);
+                document.getElementById('poll-short-info').classList.toggle('hidden', !isShort);
+                document.querySelectorAll('.poll-option-input').forEach((inp, idx) => {
+                    inp.required = !isShort && idx < 2;
+                });
+            });
+        });
+
+        document.getElementById('btn-open-poll-modal').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            document.getElementById('form-poll').reset();
+            document.getElementById('poll-options-wrapper').classList.remove('hidden');
+            document.getElementById('poll-short-info').classList.add('hidden');
+            openModal('modal-poll');
+        });
+
+        document.getElementById('form-poll').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const question = document.getElementById('poll-question').value.trim();
+            const pollType = document.querySelector('input[name="poll-type"]:checked').value;
+            if (!question) return;
+
+            if (pollType === 'short') {
+                appState.polls.unshift({
+                    id: 'p_' + Date.now(),
+                    question,
+                    type: 'short',
+                    active: true,
+                    options: [],
+                    shortResponses: [],
+                    votedByMe: false
+                });
+            } else {
+                const rawOptions = Array.from(document.querySelectorAll('.poll-option-input'))
+                    .map(inp => inp.value.trim())
+                    .filter(Boolean);
+                if (rawOptions.length < 2) return;
+
+                appState.polls.unshift({
+                    id: 'p_' + Date.now(),
+                    question,
+                    type: pollType,
+                    active: true,
+                    options: rawOptions.map((txt, idx) => ({
+                        id: `opt_${Date.now()}_${idx}`,
+                        text: txt,
+                        votes: 0
+                    })),
+                    shortResponses: [],
+                    votedByMe: pollType === 'multiple' ? [] : null
+                });
+            }
+
+            bumpSectionVersion('polls');
+            await saveState();
+            renderPolls();
+            closeModal('modal-poll');
+            await sendPushNotificationToClaustre('Nova enquesta del claustre', question);
+        });
+
+        // =========================================================
+        // 9. INICIALITZACIÓ AUTOMÀTICA SI JA HI HA SESSIÓ OBERTA
+        // =========================================================
+        (function init() {
+            const savedRole = localStorage.getItem(SESSION_ROLE_KEY);
+            if (savedRole === 'admin' || savedRole === 'teacher') {
+                enterApp(savedRole);
+            } else {
+                loadCloudStateAndSubscribe();
+            }
+        })();
+    </script>
+</body>
+</html>
