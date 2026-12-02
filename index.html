@@ -1205,8 +1205,6 @@
             dv: 'Dv'
         };
 
-        const ORDERED_DAYS = ['dl', 'dt', 'dc', 'dj', 'dv'];
-
         function getTodayDayKey() {
             const d = new Date().getDay();
             const map = { 1: 'dl', 2: 'dt', 3: 'dc', 4: 'dj', 5: 'dv' };
@@ -1276,6 +1274,11 @@
 
         function markSectionSeen(sectionKey) {
             if (!appState.versions) return;
+            // Direcció conserva els globus vermells visibles per saber què té avís actiu
+            if (userRole === 'admin') {
+                updateRedBadges();
+                return;
+            }
             const currentVal = appState.versions[sectionKey] || 0;
             if ((seenVersions[sectionKey] || 0) < currentVal) {
                 seenVersions[sectionKey] = currentVal;
@@ -1288,20 +1291,26 @@
             if (!appState.versions) appState.versions = Object.assign({}, DEFAULT_STATE.versions);
             const nextVal = (appState.versions[sectionKey] || 0) + 1;
             appState.versions[sectionKey] = nextVal;
-            seenVersions[sectionKey] = nextVal;
-            saveSeenVersions();
+            if (userRole !== 'admin') {
+                seenVersions[sectionKey] = nextVal;
+                saveSeenVersions();
+            }
         }
 
         function hasUnseen(sectionKey) {
             if (!appState.versions) return false;
             const currentVal = appState.versions[sectionKey] || 0;
             if (currentVal <= 0) return false;
+            if (userRole === 'admin') {
+                if (sectionKey === 'subs') return (appState.substitucionsAvui || []).length > 0;
+                return currentVal > 0;
+            }
             const seenVal = seenVersions[sectionKey] || 0;
             return currentVal > seenVal;
         }
 
         function updateRedBadges() {
-            const unseenSubs = hasUnseen('subs');
+            const unseenSubs = hasUnseen('subs') || (appState.substitucionsAvui && appState.substitucionsAvui.length > 0 && hasUnseen('subs'));
             const unseenKeep = hasUnseen('keep');
             const unseenCoord = hasUnseen('coord');
             const unseenNotices = hasUnseen('notices');
@@ -1632,7 +1641,7 @@
             });
         }
 
-        function enterApp(role) {
+        async function enterApp(role) {
             userRole = role;
             localStorage.setItem(SESSION_ROLE_KEY, role);
             loginError.classList.add('hidden');
@@ -1645,7 +1654,7 @@
             markSectionSeen('notices');
             switchTab('inici');
             renderAll();
-            loadCloudStateAndSubscribe();
+            await loadCloudStateAndSubscribe();
         }
 
         function logoutApp() {
@@ -2280,6 +2289,7 @@
 
         document.getElementById('btn-clear-subs').addEventListener('click', async () => {
             appState.substitucionsAvui = [];
+            if (appState.versions) appState.versions.subs = 0;
             await saveState();
             renderSubstitucionsAvui();
             closeModal('modal-subs');
@@ -2584,6 +2594,8 @@
             const savedRole = localStorage.getItem(SESSION_ROLE_KEY);
             if (savedRole === 'admin' || savedRole === 'teacher') {
                 enterApp(savedRole);
+            } else {
+                loadCloudStateAndSubscribe();
             }
         })();
     </script>
