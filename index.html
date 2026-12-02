@@ -242,6 +242,15 @@
 
                     <button
                         type="button"
+                        id="btn-header-cloud-config"
+                        title="Configurar connexió al núvol (Supabase)"
+                        class="hidden px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-xs font-bold text-white flex items-center gap-1 transition-all shrink-0"
+                    >
+                        <span>☁️</span>
+                    </button>
+
+                    <button
+                        type="button"
                         id="logout-btn"
                         class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-xs font-bold text-white flex items-center gap-1.5 transition-all shrink-0"
                     >
@@ -1015,14 +1024,44 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="toast-message">Acció completada</span>
         </div>
+
+        <!-- MODAL 6: CONFIGURACIÓ NÚVOL SUPABASE (NOMÉS DIRECCIÓ) -->
+        <div id="modal-cloud" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto no-scrollbar">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900">Connexió en temps real (Supabase)</h3>
+                        <p class="text-[11px] text-slate-500">Perquè el que publica Direcció aparegui a l'instant als mòbils dels mestres</p>
+                    </div>
+                    <button type="button" data-close-modal="modal-cloud" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center">✕</button>
+                </div>
+                <form id="form-cloud" class="space-y-3">
+                    <div>
+                        <label for="cloud-url-input" class="block text-xs font-bold text-slate-600 mb-1">Project URL de Supabase</label>
+                        <input type="url" id="cloud-url-input" required placeholder="https://xxxxx.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
+                    </div>
+                    <div>
+                        <label for="cloud-key-input" class="block text-xs font-bold text-slate-600 mb-1">Clau pública (anon public key)</label>
+                        <input type="text" id="cloud-key-input" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#0068B7]">
+                    </div>
+                    <div id="cloud-status-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                        Estat actual: <strong id="cloud-status-text">Comprovant...</strong>
+                    </div>
+                    <div class="pt-1 flex gap-2">
+                        <button type="button" data-close-modal="modal-cloud" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Tancar</button>
+                        <button type="submit" class="flex-1 py-3 rounded-xl bg-[#0068B7] hover:bg-[#005596] text-white font-bold text-sm shadow-sm">Connectar i sincronitzar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script>
         // =========================================================
         // 1. CONFIGURACIÓ DEL NÚVOL (SUPABASE) I NOTIFICACIONS PUSH
         // =========================================================
-        const SUPABASE_URL = 'https://zswsvvunehvsvkpgntkn.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpzd3N2dnVuZWh2c3ZrcGdudGtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxNDEwMTYsImV4cCI6MjA5MDcxNzAxNn0.J_YTh77yZ9xL0-qT4h68t2466h_Z-b2sL8qR0l9eX3I';
+        const DEFAULT_SUPABASE_URL = 'https://zswsvvunehvsvkpgntkn.supabase.co';
+        const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpzd3N2dnVuZWh2c3ZrcGdudGtuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxNDEwMTYsImV4cCI6MjA5MDcxNzAxNn0.J_YTh77yZ9xL0-qT4h68t2466h_Z-b2sL8qR0l9eX3I';
         const ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
 
         const ADMIN_PASSWORDS = ['Escola2009'];
@@ -1030,61 +1069,70 @@
         const STORAGE_KEY = 'canaleta_difusio_state_v9';
         const SEEN_KEY = 'canaleta_seen_versions_v1';
         const SESSION_ROLE_KEY = 'canaleta_session_role_v9';
+        const CLOUD_CREDS_KEY = 'canaleta_supabase_creds_v1';
 
-        let supabaseClient = null;
-        try {
-            if (window.supabase && SUPABASE_URL.startsWith('https://')) {
-                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-            }
-        } catch (err) {
-            console.warn('Error inicialitzant Supabase:', err);
+        function getSupabaseCreds() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(CLOUD_CREDS_KEY) || 'null');
+                if (saved && saved.url && saved.key) return saved;
+            } catch (e) {}
+            return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
         }
 
-        // Torns de Pati · Curs 26-27 (Pati normal 11:00 - 11:30 h)
+        let supabaseClient = null;
+        let cloudConnected = false;
+        let pollingInterval = null;
+
+        function initSupabaseClient() {
+            const creds = getSupabaseCreds();
+            try {
+                if (window.supabase && creds.url.startsWith('https://')) {
+                    supabaseClient = window.supabase.createClient(creds.url, creds.key);
+                }
+            } catch (err) {
+                console.warn('Error inicialitzant Supabase:', err);
+            }
+        }
+        initSupabaseClient();
+
         const DEFAULT_PATI_NORMAL = {
             dl: [
-                { zona: 'Zona 1: Pista Esportiva i Rampa', mestres: 'Gemma F. + Berta M.' },
-                { zona: 'Zona 2: Arenal, Parc Infantil i Caseta', mestres: 'Gemma T. + Sílvia G.' },
-                { zona: 'Zona 3: Pati d’Infantil i Sorral', mestres: 'Sara G. + Ester N.' },
-                { zona: 'Zona 4: Porxo, Banys i Passadís', mestres: 'Joan S. + Susana M.' },
-                { zona: 'Suport i Pati Inclusiu', mestres: 'Suport: Ester V. · EE/SIEI: Mariví i Laura B.' }
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Maria C. · Teresa S. · Laura F.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Mercè P. · Núria G. · Berta M.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Manu · Sara G. · Laura B.' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Mariví · Ester V. · Equip de suport' }
             ],
             dt: [
-                { zona: 'Zona 1: Pista Esportiva i Rampa', mestres: 'Joan S. + Mercè P.' },
-                { zona: 'Zona 2: Arenal, Parc Infantil i Caseta', mestres: 'Teresa S. + Núria G.' },
-                { zona: 'Zona 3: Pati d’Infantil i Sorral', mestres: 'Laura F. + Miriam' },
-                { zona: 'Zona 4: Porxo, Banys i Passadís', mestres: 'Jordi L. + Sílvia R.' },
-                { zona: 'Suport i Pati Inclusiu', mestres: 'Suport: Manu · EE/SIEI: Judit i Marta' }
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Joan S. · Teresa S. · Jordi L.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Mercè P. · Miriam · Sílvia R.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Manu · Judit · Marta' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Equip Directiu · Equip de suport' }
             ],
             dc: [
-                { zona: 'Zona 1: Pista Esportiva i Rampa', mestres: 'Maria C. + Susana M.' },
-                { zona: 'Zona 2: Arenal, Parc Infantil i Caseta', mestres: 'Sílvia G. + Berta M.' },
-                { zona: 'Zona 3: Pati d’Infantil i Sorral', mestres: 'Ester N. + Gemma T.' },
-                { zona: 'Zona 4: Porxo, Banys i Passadís', mestres: 'Gemma F. + Ester V.' },
-                { zona: 'Suport i Pati Inclusiu', mestres: 'Suport: Sara G. · EE/SIEI: Mariví i Laura B.' }
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Maria C. · Sílvia G. · Ester N.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Susana M. · Berta M. · Gemma T.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Sara G. · Mariví · Laura B.' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Gemma F. · Ester V. · Equip de suport' }
             ],
             dj: [
-                { zona: 'Zona 1: Pista Esportiva i Rampa', mestres: 'Jordi L. + Núria G.' },
-                { zona: 'Zona 2: Arenal, Parc Infantil i Caseta', mestres: 'Sílvia R. + Mercè P.' },
-                { zona: 'Zona 3: Pati d’Infantil i Sorral', mestres: 'Miriam + Teresa S.' },
-                { zona: 'Zona 4: Porxo, Banys i Passadís', mestres: 'Manu + Laura F.' },
-                { zona: 'Suport i Pati Inclusiu', mestres: 'Suport: Joan S. · EE/SIEI: Judit i Marta' }
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Jordi L. · Sílvia R. · Miriam' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Núria G. · Mercè P. · Teresa S.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Joan S. · Judit · Marta' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Manu · Laura F. · Equip de suport' }
             ],
             dv: [
-                { zona: 'Zona 1: Pista Esportiva i Rampa', mestres: 'Torn Rotatori (Grup A: Gemma F., Joan S.)' },
-                { zona: 'Zona 2: Arenal, Parc Infantil i Caseta', mestres: 'Torn Rotatori (Grup B: Sílvia G., Teresa S.)' },
-                { zona: 'Zona 3: Pati d’Infantil i Sorral', mestres: 'Torn Rotatori (Grup C: Sara G., Laura F.)' },
-                { zona: 'Zona 4: Porxo, Banys i Passadís', mestres: 'Torn Rotatori (Grup D: Jordi L., Susana M.)' },
-                { zona: 'Suport i Pati Inclusiu', mestres: 'Suport: Equip Directiu · EE/SIEI: Torn rotatori' }
+                { zona: '1r i 2n (Pati Petit / Porxo)', mestres: 'Gemma F. · Sílvia G. · Sara G.' },
+                { zona: '3r i 4t (Pati Central)', mestres: 'Joan S. · Teresa S. · Laura F.' },
+                { zona: '5è i 6è (Pista Poliesportiva)', mestres: 'Equip Directiu · Mariví · Judit' },
+                { zona: 'Suports / EE / SIEI / Max', mestres: 'Susana M. · Jordi L. · Torn rotatori' }
             ]
         };
 
-        // Torns de Pati de Pluja · Curs 26-27
         const DEFAULT_PATI_RAIN = {
             dl: [
-                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Gemma F. (1r A) · Gemma T. (1r B) · Sara G. (2n A) · Joan S. (2n B)' },
-                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Berta M. (3r A) · Sílvia G. (3r B) · Ester N. (4t A) · Susana M. (4t B)' },
-                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Ester V. (5è A) · Mariví (5è B) · Laura B. (6è A) · Equip Directiu (6è B)' },
+                { zona: '1r i 2n (Aules 1r A/B i 2n A/B)', mestres: 'Maria C. (1r A) · Teresa S. (1r B) · Laura F. (2n A) · Jordi L. (2n B)' },
+                { zona: '3r i 4t (Aules 3r A/B i 4t A/B)', mestres: 'Mercè P. (3r A) · Núria G. (3r B) · Berta M. (4t A) · Gemma T. (4t B)' },
+                { zona: '5è i 6è (Aules 5è A/B i 6è A/B)', mestres: 'Manu (5è A) · Sara G. (5è B) · Laura B. (6è A) · Equip Directiu (6è B)' },
                 { zona: 'Suports Passadissos i Lavabos', mestres: 'Planta Baixa: Ester V. · Primera Planta: Susana M.' },
                 { zona: 'EE / SIEI / Suport amb Max', mestres: 'SIEI: Mariví · EE: Laura B. · Suport Max: Equip de suport' }
             ],
@@ -1350,6 +1398,23 @@
         // =========================================================
         // 2. SINCRONITZACIÓ EN TEMPS REAL AMB SUPABASE
         // =========================================================
+        function setCloudDotState(ok, errMsg = '') {
+            cloudConnected = ok;
+            const dot = document.getElementById('cloud-sync-dot');
+            const statusText = document.getElementById('cloud-status-text');
+            if (dot) {
+                dot.className = ok
+                    ? 'inline-block w-2 h-2 rounded-full bg-emerald-400'
+                    : 'inline-block w-2 h-2 rounded-full bg-rose-400 animate-ping';
+                dot.title = ok ? 'Connectat al núvol en temps real' : ('Error de sincronització: ' + errMsg);
+            }
+            if (statusText) {
+                statusText.textContent = ok
+                    ? 'Connectat correctament al núvol ✅'
+                    : ('Desconnectat (' + (errMsg || 'revisa les claus o la taula canaleta_state') + ')');
+            }
+        }
+
         async function saveState(options = { syncCloud: true }) {
             appState.updatedAt = Date.now();
             try {
@@ -1368,15 +1433,22 @@
                     .from('canaleta_state')
                     .upsert({ id: 'global', data: appState, updated_at: new Date().toISOString() });
 
-                if (!error && dot) {
-                    dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+                if (error) {
+                    console.warn('Supabase upsert error:', error);
+                    setCloudDotState(false, error.message);
+                    if (userRole === 'admin') {
+                        showToast('Atenció: no s\'ha pogut pujar al núvol (' + error.message + ')');
+                    }
+                } else {
+                    setCloudDotState(true);
                 }
             } catch (err) {
                 console.warn('Error desant al núvol:', err);
+                setCloudDotState(false, err.message);
             }
         }
 
-        async function loadCloudStateAndSubscribe() {
+        async function fetchLatestFromCloud(silent = false) {
             if (!supabaseClient) return;
             try {
                 const { data, error } = await supabaseClient
@@ -1385,8 +1457,20 @@
                     .eq('id', 'global')
                     .single();
 
-                if (!error && data && data.data) {
+                if (error) {
+                    if (error.code === 'PGRST116') {
+                        await saveState({ syncCloud: true });
+                    } else {
+                        setCloudDotState(false, error.message);
+                    }
+                    return;
+                }
+
+                setCloudDotState(true);
+                if (data && data.data) {
                     const remoteState = normalizeState(data.data);
+                    if (remoteState.updatedAt && remoteState.updatedAt <= appState.updatedAt) return;
+
                     const myVotes = {};
                     appState.polls.forEach(p => {
                         if (p.votedByMe !== undefined && p.votedByMe !== null) {
@@ -1403,23 +1487,26 @@
                     isApplyingRemote = false;
 
                     if (userRole) {
-                        if (currentTab === 'inici') {
-                            markSectionSeen('notices');
-                        } else if (currentTab === 'pati') {
-                            if (patiSubTab === 'pati') markSectionSeen('pati');
-                            else markSectionSeen('reunions');
-                        } else if (currentTab === 'enquestes') {
-                            markSectionSeen('polls');
-                        } else if (currentTab === 'recursos') {
-                            markSectionSeen('menu');
-                        }
                         renderAll();
+                        if (!silent) showToast('Novetats carregades del núvol');
                     }
-                } else if (error && error.code === 'PGRST116') {
-                    await saveState({ syncCloud: true });
                 }
+            } catch (err) {
+                setCloudDotState(false, err.message);
+            }
+        }
 
-                // Només subscrivim via WebSocket quan l'app s'executa fora de la previsualització de Canvas
+        async function loadCloudStateAndSubscribe() {
+            if (!supabaseClient) return;
+            await fetchLatestFromCloud(true);
+
+            // Comprovació automàtica cada 6 segons perquè funcioni fins i tot en xarxes escolars amb tallafocs WebSocket
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(() => {
+                fetchLatestFromCloud(false);
+            }, 6000);
+
+            try {
                 const isSandboxedPreview = window.location.protocol === 'about:' ||
                     window.location.protocol === 'blob:' ||
                     window.location.hostname.includes('googleusercontent') ||
@@ -1452,16 +1539,6 @@
                                 isApplyingRemote = false;
 
                                 if (userRole) {
-                                    if (currentTab === 'inici') {
-                                        markSectionSeen('notices');
-                                    } else if (currentTab === 'pati') {
-                                        if (patiSubTab === 'pati') markSectionSeen('pati');
-                                        else markSectionSeen('reunions');
-                                    } else if (currentTab === 'enquestes') {
-                                        markSectionSeen('polls');
-                                    } else if (currentTab === 'recursos') {
-                                        markSectionSeen('menu');
-                                    }
                                     renderAll();
                                     showToast('Dades actualitzades en directe');
                                 }
@@ -1651,6 +1728,7 @@
                 badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-white/15 text-blue-100 border border-white/25 shrink-0';
             }
 
+            document.getElementById('btn-header-cloud-config').classList.toggle('hidden', !isAdmin);
             document.getElementById('btn-open-notice-modal').classList.toggle('hidden', !isAdmin);
             document.getElementById('btn-edit-pati').classList.toggle('hidden', !isAdmin);
             document.getElementById('btn-edit-reunions').classList.toggle('hidden', !isAdmin);
@@ -1671,7 +1749,6 @@
             document.getElementById('header-date').textContent = formatHeaderDate();
             applyRolePermissions();
             updatePushBannerVisibility();
-            markSectionSeen('notices');
             switchTab('inici');
             renderAll();
             await loadCloudStateAndSubscribe();
@@ -1717,9 +1794,8 @@
                 document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tabName);
             });
 
-            if (tabName === 'inici') {
-                markSectionSeen('notices');
-            } else if (tabName === 'pati') {
+            // Només marquem com a vistes les pestanyes secundàries quan s'obren; els globus de targetes d'Inici es mantenen fins que es toquen
+            if (tabName === 'pati') {
                 if (patiSubTab === 'pati') markSectionSeen('pati');
                 else markSectionSeen('reunions');
             } else if (tabName === 'enquestes') {
@@ -2245,6 +2321,30 @@
                 showToast('Les notificacions al mòbil estan actives');
             } else {
                 requestPushPermission();
+            }
+        });
+
+        document.getElementById('btn-header-cloud-config').addEventListener('click', () => {
+            if (userRole !== 'admin') return;
+            const creds = getSupabaseCreds();
+            document.getElementById('cloud-url-input').value = creds.url;
+            document.getElementById('cloud-key-input').value = creds.key;
+            openModal('modal-cloud');
+        });
+
+        document.getElementById('form-cloud').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (userRole !== 'admin') return;
+            const url = document.getElementById('cloud-url-input').value.trim();
+            const key = document.getElementById('cloud-key-input').value.trim();
+            if (!url || !key) return;
+            localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify({ url, key }));
+            initSupabaseClient();
+            await saveState({ syncCloud: true });
+            await loadCloudStateAndSubscribe();
+            if (cloudConnected) {
+                closeModal('modal-cloud');
+                showToast('Núvol connectat i sincronitzat!');
             }
         });
 
