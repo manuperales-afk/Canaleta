@@ -1073,8 +1073,7 @@
 
         function getSupabaseCreds() {
             try {
-                const saved = JSON.parse(localStorage.getItem(CLOUD_CREDS_KEY) || 'null');
-                if (saved && saved.url && saved.key) return saved;
+                localStorage.removeItem(CLOUD_CREDS_KEY);
             } catch (e) {}
             return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
         }
