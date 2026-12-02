@@ -1407,48 +1407,56 @@
                     await saveState({ syncCloud: true });
                 }
 
-                supabaseClient
-                    .channel('canaleta-realtime')
-                    .on(
-                        'postgres_changes',
-                        { event: '*', schema: 'public', table: 'canaleta_state', filter: 'id=eq.global' },
-                        (payload) => {
-                            if (!payload.new || !payload.new.data) return;
-                            const incoming = normalizeState(payload.new.data);
-                            if (incoming.updatedAt && incoming.updatedAt <= appState.updatedAt) return;
+                // Només subscrivim via WebSocket quan l'app s'executa fora de la previsualització de Canvas
+                const isSandboxedPreview = window.location.protocol === 'about:' ||
+                    window.location.protocol === 'blob:' ||
+                    window.location.hostname.includes('googleusercontent') ||
+                    window.location.hostname.includes('webcontainer');
 
-                            const myVotes = {};
-                            appState.polls.forEach(p => {
-                                if (p.votedByMe !== undefined && p.votedByMe !== null) {
-                                    myVotes[p.id] = p.votedByMe;
+                if (!isSandboxedPreview) {
+                    supabaseClient
+                        .channel('canaleta-realtime')
+                        .on(
+                            'postgres_changes',
+                            { event: '*', schema: 'public', table: 'canaleta_state', filter: 'id=eq.global' },
+                            (payload) => {
+                                if (!payload.new || !payload.new.data) return;
+                                const incoming = normalizeState(payload.new.data);
+                                if (incoming.updatedAt && incoming.updatedAt <= appState.updatedAt) return;
+
+                                const myVotes = {};
+                                appState.polls.forEach(p => {
+                                    if (p.votedByMe !== undefined && p.votedByMe !== null) {
+                                        myVotes[p.id] = p.votedByMe;
+                                    }
+                                });
+                                incoming.polls.forEach(p => {
+                                    if (myVotes[p.id] !== undefined) p.votedByMe = myVotes[p.id];
+                                });
+
+                                isApplyingRemote = true;
+                                appState = incoming;
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                                isApplyingRemote = false;
+
+                                if (userRole) {
+                                    if (currentTab === 'inici') {
+                                        markSectionSeen('notices');
+                                    } else if (currentTab === 'pati') {
+                                        if (patiSubTab === 'pati') markSectionSeen('pati');
+                                        else markSectionSeen('reunions');
+                                    } else if (currentTab === 'enquestes') {
+                                        markSectionSeen('polls');
+                                    } else if (currentTab === 'recursos') {
+                                        markSectionSeen('menu');
+                                    }
+                                    renderAll();
+                                    showToast('Dades actualitzades en directe');
                                 }
-                            });
-                            incoming.polls.forEach(p => {
-                                if (myVotes[p.id] !== undefined) p.votedByMe = myVotes[p.id];
-                            });
-
-                            isApplyingRemote = true;
-                            appState = incoming;
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                            isApplyingRemote = false;
-
-                            if (userRole) {
-                                if (currentTab === 'inici') {
-                                    markSectionSeen('notices');
-                                } else if (currentTab === 'pati') {
-                                    if (patiSubTab === 'pati') markSectionSeen('pati');
-                                    else markSectionSeen('reunions');
-                                } else if (currentTab === 'enquestes') {
-                                    markSectionSeen('polls');
-                                } else if (currentTab === 'recursos') {
-                                    markSectionSeen('menu');
-                                }
-                                renderAll();
-                                showToast('Dades actualitzades en directe');
                             }
-                        }
-                    )
-                    .subscribe();
+                        )
+                        .subscribe();
+                }
             } catch (err) {
                 console.warn('Error connectant al temps real:', err);
             }
