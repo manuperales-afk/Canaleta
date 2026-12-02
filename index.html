@@ -18,7 +18,7 @@
         window.OneSignalDeferred = window.OneSignalDeferred || [];
         OneSignalDeferred.push(async function(OneSignal) {
             try {
-                if (window.location.hostname === 'canaleta.netlify.app') {
+                if (window.location.hostname.endsWith('.vercel.app') || window.location.hostname === 'canaleta.netlify.app') {
                     await OneSignal.init({
                         appId: "ee35c028-2c81-46f0-8596-43bf65376441"
                     });
@@ -1794,7 +1794,7 @@
 
                 banner.classList.remove('hidden');
 
-                if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
+                if (window.OneSignalDeferred && (window.location.hostname.endsWith('.vercel.app') || window.location.hostname === 'canaleta.netlify.app')) {
                     window.OneSignalDeferred.push(function (OneSignal) {
                         try {
                             const optedIn = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
@@ -1827,7 +1827,7 @@
                     return;
                 }
 
-                if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
+                if (window.OneSignalDeferred && (window.location.hostname.endsWith('.vercel.app') || window.location.hostname === 'canaleta.netlify.app')) {
                     window.OneSignalDeferred.push(async function (OneSignal) {
                         try {
                             await OneSignal.Notifications.requestPermission();
@@ -1868,6 +1868,7 @@
             function dispatchPushNotification(tag, title, body) {
                 const appId = localStorage.getItem('canaleta_os_app_id') || DEFAULT_ONESIGNAL_APP_ID;
                 const fullTitle = 'Escola La Canaleta · ' + tag + ': ' + title;
+                const pushEndpoint = window.location.hostname.endsWith('.vercel.app') ? '/api/push' : '/.netlify/functions/push';
 
                 if ('Notification' in window && Notification.permission === 'granted') {
                     try {
@@ -1875,14 +1876,14 @@
                     } catch (e) {}
                 }
 
-                fetch('/.netlify/functions/push', {
+                fetch(pushEndpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         appId: appId,
                         title: fullTitle,
                         body: body,
-                        url: 'https://canaleta.netlify.app'
+                        url: window.location.origin
                     })
                 }).catch(function () {});
             }
