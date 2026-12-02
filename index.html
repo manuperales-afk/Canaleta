@@ -1469,9 +1469,14 @@
                         .maybeSingle();
 
                     if (res && res.data && res.data.data) {
-                        // Sempre apliquem l'estat més recent del núvol en obrir l'app (incloent l'últim avís/globus per a docents)
                         const cloudData = Object.assign({}, res.data.data, { sender: 'cloud_fetch' });
-                        applyCloudState(cloudData, false);
+                        applyCloudState(cloudData, true);
+                        if (Array.isArray(cloudData.todaySubstitutions) && cloudData.todaySubstitutions.length > 0 && cloudData.subsDate === getTodayIsoKey()) {
+                            const dismissedKey = 'canaleta_subs_seen_' + getTodayIsoKey() + '_' + cloudData.todaySubstitutions.map(function (s) { return s.id; }).join(',');
+                            if (!localStorage.getItem(dismissedKey)) {
+                                setSectionAlert('subs', true);
+                            }
+                        }
                     } else {
                         await pushCloudState(null);
                     }
@@ -1738,7 +1743,6 @@
                     ? 'Substitució: ' + newItems[0].teacher + ' → ' + newItems[0].className + ' (' + newItems[0].session + ')'
                     : 'Substitucions d\'avui (' + newItems.length + ' relleus)';
 
-                // També ho publiquem a Última hora perquè quedi visible a tots els docents
                 const now = new Date();
                 const timeStr = 'Avui · ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ' h';
                 notices.unshift({
@@ -1768,7 +1772,6 @@
 
             // --- GESTIÓ DE PERMISOS I ENVIAMENT DE NOTIFICACIONS PUSH ---
             const DEFAULT_ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
-            const DEFAULT_ONESIGNAL_API_KEY = 'os_v2_app_5y24akbmqfdpbbmwio7wkn3eieypio7zdxqusu4lv5s6lbmqpkt7756corhvsghmu46j3h5y6yozrpzitgnznmacaxvnc7wfwpx47oy';
 
             function checkPushBannerVisibility() {
                 const banner = document.getElementById('push-permission-banner');
@@ -1778,7 +1781,6 @@
                 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
                 if (!('Notification' in window)) {
-                    // En iPhone dins de Safari (abans d'afegir a pantalla d'inici), mostrem avís clar
                     if (isIOS && !isStandalone) {
                         banner.classList.remove('hidden');
                         banner.querySelector('p.text-xs').textContent = '1r: Afegeix l\'app a la pantalla d\'inici';
@@ -1790,7 +1792,6 @@
                     return;
                 }
 
-                // Per defecte mostrem el banner fins que OneSignal confirmi que el mòbil està realment subscrit
                 banner.classList.remove('hidden');
 
                 if (window.OneSignalDeferred && window.location.hostname === 'canaleta.netlify.app') {
@@ -1874,7 +1875,6 @@
                     } catch (e) {}
                 }
 
-                // Envia la notificació push real a través del servidor gratuït de Netlify (sense bloqueig CORS en iOS/Android)
                 fetch('/.netlify/functions/push', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -2014,7 +2014,6 @@
                 });
 
                 if (tabName === 'inici') {
-                    // Actualitzem els globus sense esborrar-los abans que el docent els vegi
                     updateAppBadges();
                 } else if (tabName === 'pati') {
                     setSectionAlert('pati', false);
@@ -2203,7 +2202,20 @@
 
             document.getElementById('link-subs').addEventListener('click', function () {
                 setSectionAlert('subs', false);
+                if (todaySubstitutions.length) {
+                    const dismissedKey = 'canaleta_subs_seen_' + getTodayIsoKey() + '_' + todaySubstitutions.map(function (s) { return s.id; }).join(',');
+                    localStorage.setItem(dismissedKey, '1');
+                }
                 markAllNoticesAsSeen();
+            });
+            document.getElementById('card-subs').addEventListener('click', function (e) {
+                if (e.target.closest('button')) return;
+                setSectionAlert('subs', false);
+                if (todaySubstitutions.length) {
+                    const dismissedKey = 'canaleta_subs_seen_' + getTodayIsoKey() + '_' + todaySubstitutions.map(function (s) { return s.id; }).join(',');
+                    localStorage.setItem(dismissedKey, '1');
+                }
+                updateAppBadges();
             });
             document.getElementById('link-keep').addEventListener('click', function () {
                 setSectionAlert('keep', false);
@@ -2215,12 +2227,6 @@
             document.getElementById('notices-container').addEventListener('click', function () {
                 markAllNoticesAsSeen();
                 renderNotices();
-            });
-            document.getElementById('link-keep').addEventListener('click', function () {
-                setSectionAlert('keep', false);
-            });
-            document.getElementById('link-recurs-menu').addEventListener('click', function () {
-                setSectionAlert('recursos', false);
             });
 
             function getSeenNoticeIds() {
