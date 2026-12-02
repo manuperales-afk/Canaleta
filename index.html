@@ -1333,6 +1333,18 @@
             setVisible('nav-badge-pati', unseenPati || unseenReunions);
             setVisible('nav-badge-enquestes', unseenPolls);
             setVisible('nav-badge-recursos', unseenMenu);
+
+            // Actualitza també el globus vermell (badge) de la icona de l'app a l'escriptori del mòbil
+            try {
+                const totalUnseen = [unseenSubs, unseenKeep, unseenCoord, unseenNotices, unseenPati, unseenReunions, unseenPolls, unseenMenu].filter(Boolean).length;
+                if ('setAppBadge' in navigator) {
+                    if (totalUnseen > 0) {
+                        navigator.setAppBadge(totalUnseen).catch(() => {});
+                    } else if ('clearAppBadge' in navigator) {
+                        navigator.clearAppBadge().catch(() => {});
+                    }
+                }
+            } catch (e) {}
         }
 
         // =========================================================
@@ -2243,7 +2255,25 @@
         });
 
         // --- Modal Substitucions d'avui ---
+        const SESSION_PRESETS = ['9-10h', '10-11h', '11:30-12:30h', '15-16h', '16-17h', 'Tot el matí', 'Tot el dia'];
+
         function buildSubRowHTML(absent = '', substitut = '', detall = '') {
+            const selectedSessions = detall
+                ? detall.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+            const pillsHTML = SESSION_PRESETS.map(session => {
+                const isSelected = selectedSessions.includes(session);
+                return `
+                    <button
+                        type="button"
+                        data-session-val="${escapeHTML(session)}"
+                        class="btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${isSelected ? 'bg-[#009C82] text-white border-[#009C82]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#009C82]'}"
+                    >
+                        ${escapeHTML(session)}
+                    </button>
+                `;
+            }).join('');
+
             return `
                 <div class="sub-edit-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
                     <div class="flex items-center justify-between">
@@ -2254,7 +2284,13 @@
                         <input type="text" class="sub-absent px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui falta (Ex: Marta 3r A)" value="${escapeHTML(absent)}">
                         <input type="text" class="sub-substitut px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui cobreix (Ex: Joan S.)" value="${escapeHTML(substitut)}">
                     </div>
-                    <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs" placeholder="Franja / detall (opcional, ex: Tot el matí o 9-11h)" value="${escapeHTML(detall)}">
+                    <div class="space-y-1.5">
+                        <span class="block text-[10px] font-bold text-slate-500">Toca les sessions o escriu una observació:</span>
+                        <div class="flex flex-wrap gap-1">
+                            ${pillsHTML}
+                        </div>
+                        <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium" placeholder="Sessions seleccionades o detall..." value="${escapeHTML(detall)}">
+                    </div>
                 </div>
             `;
         }
@@ -2270,7 +2306,28 @@
                         row.querySelector('.sub-absent').value = '';
                         row.querySelector('.sub-substitut').value = '';
                         row.querySelector('.sub-detall').value = '';
+                        row.querySelectorAll('.btn-session-pill').forEach(p => {
+                            p.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
+                        });
                     }
+                };
+            });
+
+            document.querySelectorAll('.btn-session-pill').forEach(pill => {
+                pill.onclick = () => {
+                    const row = pill.closest('.sub-edit-row');
+                    const input = row.querySelector('.sub-detall');
+                    const val = pill.dataset.sessionVal;
+                    let parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
+
+                    if (parts.includes(val)) {
+                        parts = parts.filter(p => p !== val);
+                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
+                    } else {
+                        parts.push(val);
+                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-[#009C82] text-white border-[#009C82]';
+                    }
+                    input.value = parts.join(', ');
                 };
             });
         }
