@@ -1898,12 +1898,12 @@
             }
             container.classList.remove('hidden');
             container.innerHTML = list.map(s => `
-                <div class="bg-white/15 backdrop-blur-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="bg-emerald-50/90 border border-emerald-400/80 backdrop-blur-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                        <span class="font-extrabold text-white">${escapeHTML(s.absent)}</span>
-                        ${s.detall ? `<span class="text-white/85"> · ${escapeHTML(s.detall)}</span>` : ''}
+                        <span class="font-extrabold text-emerald-950">${escapeHTML(s.absent)}</span>
+                        ${s.detall ? `<span class="text-emerald-900/85"> · ${escapeHTML(s.detall)}</span>` : ''}
                     </div>
-                    <span class="px-2 py-0.5 rounded-lg bg-white text-[#009C82] font-extrabold shrink-0">
+                    <span class="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[#009C82] font-extrabold shrink-0">
                         → ${escapeHTML(s.substitut)}
                     </span>
                 </div>
