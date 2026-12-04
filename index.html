@@ -1305,6 +1305,7 @@
                 if (!Array.isArray(p.options)) p.options = [];
                 if (!Array.isArray(p.shortResponses)) p.shortResponses = [];
             });
+            if (typeof merged.keepText !== 'string') merged.keepText = '';
             return merged;
         }
 
