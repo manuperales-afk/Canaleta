@@ -1832,7 +1832,37 @@
         });
 
         document.getElementById('logout-btn').addEventListener('click', logoutApp);
+const modalKeep = document.getElementById('modal-keep');
+        const formKeep = document.getElementById('form-keep');
+        const keepTextInput = document.getElementById('keep-text-input');
+        const btnClearKeep = document.getElementById('btn-clear-keep');
 
+        function openKeepModal() {
+            if (!modalKeep || !keepTextInput) return;
+            keepTextInput.value = appState.keepText || '';
+            modalKeep.classList.remove('hidden');
+            keepTextInput.focus();
+        }
+
+        if (formKeep) {
+            formKeep.addEventListener('submit', (e) => {
+                e.preventDefault();
+                appState.keepText = keepTextInput ? keepTextInput.value : '';
+                saveState();
+                renderKeepText();
+                if (modalKeep) modalKeep.classList.add('hidden');
+            });
+        }
+
+        if (btnClearKeep) {
+            btnClearKeep.addEventListener('click', () => {
+                if (keepTextInput) keepTextInput.value = '';
+                appState.keepText = '';
+                saveState();
+                renderKeepText();
+                if (modalKeep) modalKeep.classList.add('hidden');
+            });
+        }
         // =========================================================
         // 6. NAVEGACIÓ PER PESTANYES
         // =========================================================
