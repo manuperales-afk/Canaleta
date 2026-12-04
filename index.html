@@ -1910,7 +1910,22 @@
                 </div>
             `).join('');
         }
-
+function renderKeepText() {
+            const container = document.getElementById('keep-note-display');
+            if (!container) return;
+            const text = (appState.keepText || '').trim();
+            if (!text) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            container.classList.remove('hidden');
+            container.innerHTML = `
+                <div class="mt-2.5 pt-2.5 border-t border-[#223447]/15 text-xs font-semibold text-[#223447] whitespace-pre-line leading-relaxed">
+                    ${escapeHTML(text)}
+                </div>
+            `;
+        }
         function renderTodayCoordCard() {
             const todayKey = getTodayDayKey();
             const list = appState.reunionsSetmana || [];
