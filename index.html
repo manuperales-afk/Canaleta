@@ -1290,10 +1290,21 @@
             const map = { 1: 'dl', 2: 'dt', 3: 'dc', 4: 'dj', 5: 'dv' };
             return map[d] || 'dl';
         }
+        function getTodayISO() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
         function normalizeState(raw) {
             const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
             if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
+            const todayISO = getTodayISO();
+merged.substitucionsAvui = merged.substitucionsAvui.filter(
+  s => s && typeof s === 'object' && s.data === todayISO
+);
             const merged = Object.assign(base, raw);
             if (!merged.versions || typeof merged.versions !== 'object') {
                 merged.versions = Object.assign({}, DEFAULT_STATE.versions);
@@ -2583,7 +2594,8 @@ function buildSubRowHTML(absent = '', substitut = '', detall = '') {
                     parsed.push({
                         absent: absent || 'Docent',
                         substitut: substitut || 'Pendent',
-                        detall
+                        detall,
+                        data: getTodayISO()
                     });
                 }
             });
