@@ -1307,12 +1307,6 @@
 merged.substitucionsAvui = merged.substitucionsAvui.filter(
   s => s && typeof s === 'object' && s.data === todayISO
 );
-            merged = Object.assign(base, raw);
-            if (!merged.versions || typeof merged.versions !== 'object') {
-                merged.versions = Object.assign({}, DEFAULT_STATE.versions);
-            } else {
-                merged.versions = Object.assign({}, DEFAULT_STATE.versions, merged.versions);
-            }
             if (!Array.isArray(merged.substitucionsAvui)) merged.substitucionsAvui = [];
             if (!Array.isArray(merged.notices)) merged.notices = base.notices;
             if (merged.patiMode !== 'rain') merged.patiMode = 'normal';
