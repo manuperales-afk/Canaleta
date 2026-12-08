@@ -1307,7 +1307,7 @@
 merged.substitucionsAvui = merged.substitucionsAvui.filter(
   s => s && typeof s === 'object' && s.data === todayISO
 );
-            const merged = Object.assign(base, raw);
+            merged = Object.assign(base, raw);
             if (!merged.versions || typeof merged.versions !== 'object') {
                 merged.versions = Object.assign({}, DEFAULT_STATE.versions);
             } else {
