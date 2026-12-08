@@ -1569,7 +1569,7 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
                     applyRemotePayload(data.data, !silent);
                 }
             } catch (err) {
-                setCloudDotState(false, err.message);
+                console.error('Error fetchLatestFromCloud:', err);setCloudDotState(false, err.message);
             }
         }
 
