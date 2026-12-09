@@ -1420,7 +1420,6 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
             const currentVal = Number(appState.versions[sectionKey] || 0);
             if (currentVal <= 0) return false;
             if (userRole === 'admin') {
-                if (sectionKey === 'subs') return (appState.substitucionsAvui || []).length > 0;
                 return currentVal > Number(seenVersions[sectionKey] || 0);
             }
             const seenVal = Number(seenVersions[sectionKey] || 0);
