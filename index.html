@@ -1394,10 +1394,6 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
 
         function markSectionSeen(sectionKey) {
             if (!appState.versions) return;
-            if (userRole === 'admin') {
-                updateRedBadges();
-                return;
-            }
             const currentVal = Number(appState.versions[sectionKey] || 0);
             if (Number(seenVersions[sectionKey] || 0) < currentVal) {
                 seenVersions[sectionKey] = currentVal;
