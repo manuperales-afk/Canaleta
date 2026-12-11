@@ -2608,7 +2608,9 @@ function buildSubRowHTML(absent = '', substitut = '', detall = '') {
                 }
             });
 
-            appState.substitucionsAvui = parsed;
+            const avui = getTodayISO();
+const anteriorsAvui = (appState.substitucionsAvui || []).filter(s => s.data === avui);
+appState.substitucionsAvui = [...anteriorsAvui, ...parsed];
             if (parsed.length > 0) {
                 bumpSectionVersion('subs');
             }
