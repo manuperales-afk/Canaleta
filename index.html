@@ -1378,6 +1378,10 @@
         function normalizeState(raw) {
             const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
             if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
+            if (raw && typeof raw === 'object' && raw.buildStamp !== DEFAULT_STATE.buildStamp) {
+    delete raw.patiNormal;
+    delete raw.patiRain;
+}
             const merged = Object.assign(base, raw);
   if (!Array.isArray(merged.substitucionsAvui)) merged.substitucionsAvui = [];
             const todayISO = getTodayISO();
