@@ -2085,7 +2085,37 @@
                 return;
             }
 
-            container.innerHTML = liveSubstitucions.map(s => `
+            const grupsSubstitucions = new Map();
+liveSubstitucions.forEach(item => {
+  const substitut = String(item.substitut || '').trim();
+  const absent = String(item.absent || 'Docent').trim();
+  const classe = String(item.classe || '').trim();
+  const sessio = String(item.sessio || '').trim();
+  const clau = `${substitut.toLowerCase()}|${classe.toLowerCase()}|${absent.toLowerCase()}`;
+
+  if (!grupsSubstitucions.has(clau)) {
+    grupsSubstitucions.set(clau, {
+      absent,
+      substitut,
+      classe,
+      sessions: []
+    });
+  }
+
+  const grup = grupsSubstitucions.get(clau);
+  if (sessio && !grup.sessions.includes(sessio)) {
+    grup.sessions.push(sessio);
+  }
+});
+
+const targetesAgrupades = Array.from(grupsSubstitucions.values()).map(g => ({
+  absent: g.absent,
+  substitut: g.substitut,
+  classe: g.classe,
+  sessio: g.sessions.join(' · ')
+}));
+
+container.innerHTML = targetesAgrupades.map(s => `
           <div onclick="markSectionSeen('subs'); updateRedBadges();" class="bg-white text-slate-900 rounded-xl px-3 py-2 shadow-xs border border-emerald-200/80 space-y-1 cursor-pointer">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
