@@ -1521,14 +1521,7 @@
             renderSubstitucionsAvui();
             renderitzarAvisosExtra({ avisos: window.liveAvisosExtra || [] });
         }
-```[cite: 9]
 
-### Qué hacer justo después
-1. **Haz clic en *Commit changes...*** (arriba a la derecha, en verde) para guardar los cambios en `main`[cite: 9].
-2. **Espera a que se despliegue la web** (en Vercel/Netlify suele tardar unos segundos) y haz una **recarga forzada** (`Ctrl + Shift + R` o `Cmd + Shift + R`) en la página.
-3. **Comprueba la pantalla:** si hay alguna pestaña visible en el Google Sheet que empiece por `+`, debería aparecer el bloque nuevo con su contenido.
-
-Si no aparece o sale algún mensaje en la consola (`F12`), dime qué ves y lo ajustamos.
         }
 
         // =========================================================
@@ -2153,7 +2146,7 @@ container.innerHTML = targetesAgrupades.map(s => `
             </div>
           </div>
         `).join('');
-        renderitzarAvisosExtra(typeof data !== 'undefined' ? data : (typeof appState !== 'undefined' ? appState : null));
+       
         }
 function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
   let contenidor = document.getElementById(idContenidor);
