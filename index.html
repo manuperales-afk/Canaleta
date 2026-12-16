@@ -283,108 +283,68 @@
                 <!-- ================================================= -->
                 <section id="view-inici" class="space-y-4 animate-view bg-slate-300/80 p-4 rounded-2xl">
 
-                    <div class="space-y-2.5">
-                        <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-0.5">
-                            Accessos principals
-                        </h2>
+                    <!-- 1) TARGETA PRINCIPAL DE SUBSTITUCIONS (PROTAGONISTA) -->
+                    <div id="card-subs" class="relative w-full bg-[#009C82] rounded-2xl p-4 shadow-md shadow-[#009C82]/25 space-y-3.5 text-white">
+                        <span id="badge-card-subs" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
 
-                        <div class="space-y-2.5">
-                            <!-- Accés 1: Substitucions d'avui -->
-                            <div id="card-subs" class="relative w-full bg-[#009C82] rounded-2xl p-3.5 shadow-sm shadow-[#009C82]/25 space-y-3 text-white">
-                                <span id="badge-card-subs" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
-                                <div class="flex items-center justify-between gap-2">
-                                    <a
-                                        id="link-subs"
-                                        class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
-                                    >
-                                        <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Substitucions d'avui</h3>
-                                            <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Consulta els relleus i guàrdies del dia</p>
-                                        </div>
-                                    </a>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <button
-                                            type="button"
-                                            id="btn-notify-subs"
-                                            title="Publicar i avisar relleus d'avui"
-                                            class="admin-quick-notify px-2.5 py-2 rounded-xl bg-white text-[#009C82] hover:bg-emerald-50 active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
-                                        >
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                            <span>Avisar</span>
-                                        </button>
-                                    </div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 </div>
-
-                                <div id="subs-today-list" class="hidden pt-2.5 border-t border-white/20 space-y-1.5"></div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2">
+                                        <h2 class="font-extrabold text-base text-white leading-tight truncate">Substitucions d'avui</h2>
+                                        <span id="subs-day-pill" class="px-2 py-0.5 rounded-md bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider shrink-0">Avui</span>
+                                    </div>
+                                    <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Relleus llegits del full del centre</p>
+                                </div>
                             </div>
 
-                            <!-- Accés 2: Keep in Mind -->
-                            <div id="card-keep" class="relative w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex flex-col gap-2 text-[#223447]">
-                                <span id="badge-card-keep" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
-                                <div class="flex items-center justify-between gap-2 w-full">
-                                <a
-                                    id="link-keep"
-                                    class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all"
-                                >
-                                    <div class="w-12 h-12 rounded-2xl bg-[#223447]/10 text-[#223447] flex items-center justify-center shrink-0">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <h3 class="font-extrabold text-[15px] text-[#223447] leading-tight truncate">Keep in Mind</h3>
-                                        <p class="text-xs text-[#223447]/80 font-semibold mt-0.5 truncate">Notes compartides i recordatoris ràpids</p>
-                                    </div>
-                                </a>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <button
-                                        type="button"
-                                        id="btn-notify-keep"
-                                        title="Avisar al claustre d'un Keep in Mind"
-                                        class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#223447] text-[#F9C916] hover:bg-[#192736] active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
-                                    >
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                                        <span>Avisar</span>
-                                    </button>
-                                    <button
-                    type="button"
-                    id="btn-edit-keep"
-                    title="Editar nota Keep in Mind"
-                    class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#223447]/15 text-[#223447] hover:bg-[#223447]/25 text-xs font-extrabold transition-colors"
-                >
-                    Editar
-                </button>
-                                </div>
-                                    </div>
-                                <div id="keep-note-display" class="hidden w-full"></div>
-                            </div>
+                            <button
+                                type="button"
+                                id="btn-refresh-subs"
+                                title="Actualitzar substitucions ara"
+                                class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white flex items-center justify-center shrink-0 transition-all"
+                            >
+                                <svg id="icon-refresh-subs" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </button>
+                        </div>
 
-                            <!-- Accés 3: Calendari de l'escola -->
+                        <!-- LLISTA CLARA DE SUBSTITUCIONS (ABSENT -> SUBSTITUT + SESSIÓ + CLASSE) -->
+                        <div id="subs-today-list" class="space-y-2 pt-1">
+                            <div class="bg-white/15 rounded-xl p-3 text-center text-xs text-white/90 font-medium">
+                                Carregant substitucions del full...
+                            </div>
+                        </div>
+
+                        <!-- BOTONS D'ACCÉS DIRECTE AL FULL I AVÍS AL CLAUSTRE -->
+                        <div class="pt-2 border-t border-white/20 flex items-center gap-2">
                             <a
-                                href="https://calendar.google.com"
+                                id="link-subs-sheet"
+                                href="https://docs.google.com/spreadsheets/d/1MYXKCv-m2UOczO6mONLuH0L2UlGSAugx53GBrD3_NSo/edit?gid=823193623#gid=823193623"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="group w-full bg-[#0068B7] hover:brightness-95 active:scale-[0.99] rounded-2xl p-3.5 shadow-sm shadow-[#0068B7]/25 flex items-center justify-between gap-3.5 transition-all text-white"
+                                class="flex-1 py-2.5 px-3 rounded-xl bg-white text-[#007a66] hover:bg-emerald-50 active:scale-[0.99] text-xs font-extrabold shadow-xs flex items-center justify-center gap-1.5 transition-all"
                             >
-                                <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="w-12 h-12 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                                    </div>
-                                    <div class="min-w-0">
-                                        <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Calendari de l'escola</h3>
-                                        <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Obre el Google Calendar del centre</p>
-                                    </div>
-                                </div>
-                                <div class="w-8 h-8 rounded-xl bg-white/20 group-hover:bg-white/30 text-white flex items-center justify-center shrink-0 transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </div>
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                <span>Obrir full de substitucions</span>
                             </a>
+
+                            <button
+                                type="button"
+                                id="btn-notify-subs"
+                                title="Enviar notificació Push amb les substitucions d'avui"
+                                class="admin-quick-notify py-2.5 px-3 rounded-xl bg-[#223447] text-white hover:bg-[#192736] active:scale-95 text-xs font-extrabold shadow-xs flex items-center gap-1.5 transition-all shrink-0"
+                            >
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                <span>Avisar</span>
+                            </button>
                         </div>
                     </div>
 
                     <!-- 2) COORDINACIÓ D'AVUI -->
-                   <div id="today-coord-card" onclick="markSectionSeen('coord'); updateRedBadges();" class="relative bg-[#9E1F81]/[0.06] border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
+                    <div id="today-coord-card" onclick="markSectionSeen('coord'); updateRedBadges();" class="relative bg-white border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
                         <span id="badge-card-coord" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Avui</span>
                         <div class="flex items-center justify-between gap-2.5">
                             <div class="flex items-center gap-3 min-w-0">
@@ -409,7 +369,67 @@
                         <div id="today-coord-pills" class="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#9E1F81]/15"></div>
                     </div>
 
-                    <!-- 3) ÚLTIMA HORA · AVISOS DEL CLAUSTRE -->
+                    <!-- 3) KEEP IN MIND (DESPLAÇAT MÉS AVALL) -->
+                    <div id="card-keep" class="relative w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex flex-col gap-2 text-[#223447]">
+                        <span id="badge-card-keep" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <a
+                                id="link-keep"
+                                class="group flex-1 flex items-center gap-3.5 min-w-0 hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+                            >
+                                <div class="w-11 h-11 rounded-2xl bg-[#223447]/10 text-[#223447] flex items-center justify-center shrink-0">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-extrabold text-[15px] text-[#223447] leading-tight truncate">Keep in Mind</h3>
+                                    <p class="text-xs text-[#223447]/80 font-semibold mt-0.5 truncate">Notes compartides i recordatoris ràpids</p>
+                                </div>
+                            </a>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button
+                                    type="button"
+                                    id="btn-notify-keep"
+                                    title="Avisar al claustre d'un Keep in Mind"
+                                    class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#223447] text-[#F9C916] hover:bg-[#192736] active:scale-95 text-[11px] font-extrabold shadow-xs flex items-center gap-1 transition-all"
+                                >
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                                    <span>Avisar</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    id="btn-edit-keep"
+                                    title="Editar nota Keep in Mind"
+                                    class="admin-quick-notify px-2.5 py-2 rounded-xl bg-[#223447]/15 text-[#223447] hover:bg-[#223447]/25 text-xs font-extrabold transition-colors"
+                                >
+                                    Editar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="keep-note-display" class="hidden w-full"></div>
+                    </div>
+
+                    <!-- 4) CALENDARI DE L'ESCOLA -->
+                    <a
+                        href="https://calendar.google.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group w-full bg-[#0068B7] hover:brightness-95 active:scale-[0.99] rounded-2xl p-3.5 shadow-sm shadow-[#0068B7]/25 flex items-center justify-between gap-3.5 transition-all text-white"
+                    >
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-[15px] text-white leading-tight truncate">Calendari de l'escola</h3>
+                                <p class="text-xs text-white/90 font-medium mt-0.5 truncate">Obre el Google Calendar del centre</p>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-white/20 group-hover:bg-white/30 text-white flex items-center justify-center shrink-0 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </div>
+                    </a>
+
+                    <!-- 5) ÚLTIMA HORA · AVISOS DEL CLAUSTRE -->
                     <div onclick="markSectionSeen('notices'); markSectionSeen('avisos'); updateRedBadges();" class="space-y-3 pt-0.5 cursor-pointer">
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
@@ -430,7 +450,7 @@
                             </div>
                         </div>
 
-                       <div id="notices-container" onclick="markSectionSeen('notices'); markSectionSeen('avisos'); updateRedBadges();" class="space-y-2.5 cursor-pointer"></div>
+                        <div id="notices-container" onclick="markSectionSeen('notices'); markSectionSeen('avisos'); updateRedBadges();" class="space-y-2.5 cursor-pointer"></div>
                     </div>
                 </section>
 
@@ -596,7 +616,7 @@
                             target="_blank"
                             rel="noopener noreferrer"
                             id="link-recurs-menu"
-                            class="relative block bg-[#9E1F81]/10 hover:bg-[#9E1F81]/10 hover:bg-[#9E1F81]/15 border-[#9E1F81]/30 rounded-2xl p-4 shadow-xs transition-all"
+                            class="relative block bg-[#9E1F81]/10 hover:bg-[#9E1F81]/15 border border-[#9E1F81]/30 rounded-2xl p-4 shadow-xs transition-all"
                         >
                             <span id="badge-recurs-menu" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
                             <div class="flex items-center justify-between gap-3">
@@ -624,7 +644,7 @@
                         >
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200/80/25 flex items-center justify-center shrink-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                     </div>
                                     <div class="min-w-0">
@@ -644,7 +664,7 @@
                         >
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3.5 min-w-0">
-                                    <div class="w-11 h-11 rounded-2xlbg-yellow-100 text-yellow-800 border-yellow-300/80 flex items-center justify-center shrink-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-yellow-100 text-yellow-800 border-yellow-300/80 flex items-center justify-center shrink-0">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                                     </div>
                                     <div class="min-w-0">
@@ -802,47 +822,6 @@
         <!-- ========================================================= -->
         <!-- MODALS D'ADMINISTRACIÓ                                    -->
         <!-- ========================================================= -->
-
-        <!-- MODAL 1: PUBLICAR SUBSTITUCIONS D'AVUI -->
-        <div id="modal-subs" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88dvh] overflow-y-auto no-scrollbar">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <h3 class="font-extrabold text-base text-slate-900">Substitucions d'avui</h3>
-                        <p class="text-[11px] text-slate-500">Es mostraran desplegades a la targeta verda d'Inici i s'enviarà avís Push</p>
-                    </div>
-                    <button type="button" data-close-modal="modal-subs" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center">✕</button>
-                </div>
-
-                <form id="form-subs" class="space-y-3">
-                    <div id="subs-rows-container" class="space-y-2.5"></div>
-
-                    <button
-                        type="button"
-                        id="btn-add-sub-row"
-                        class="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#009C82]/50 bg-emerald-50/60 hover:bg-emerald-50 text-[#009C82] text-xs font-extrabold transition-colors"
-                    >
-                        + Afegir un altre relleu
-                    </button>
-
-                    <div class="pt-2 flex gap-2">
-                        <button
-                            type="button"
-                            id="btn-clear-subs"
-                            class="px-3 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition-colors"
-                        >
-                            Esborrar tot
-                        </button>
-                        <button
-                            type="submit"
-                            class="flex-1 py-3 px-4 rounded-xl bg-[#009C82] hover:bg-[#00856f] text-white font-bold text-sm shadow-sm flex items-center justify-center gap-1.5"
-                        >
-                            <span>Publicar i avisar</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
 
         <!-- MODAL 2: NOU AVÍS DEL CLAUSTRE -->
         <div id="modal-notice" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1021,6 +1000,7 @@
                 </form>
             </div>
         </div>
+
         <!-- MODAL KEEP IN MIND (NOTA DE DIRECCIÓ) -->
         <div id="modal-keep" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-white w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85dvh] overflow-y-auto no-scrollbar">
@@ -1047,13 +1027,15 @@
 
     <script>
         // =========================================================
-        // 1. CONFIGURACIÓ DEL NÚVOL (SUPABASE) I NOTIFICACIONS PUSH
+        // 1. CONFIGURACIÓ DEL NÚVOL (SUPABASE), APPS SCRIPT I PUSH
         // =========================================================
         const DEFAULT_SUPABASE_URL = "https://ttexsyyfgfriwlhywanl.supabase.co";
         const DEFAULT_SUPABASE_KEY = 'sb_publishable_vJ4eAfIB14i9DvMOTePp1A_TJblIriJ';
         const SUPABASE_ROW_ID = 'main';
         const ONESIGNAL_APP_ID = 'ee35c028-2c81-46f0-8596-43bf65376441';
-        const BUILD_STAMP = 'v14_canaleta_main_sync';
+        const SUBS_APPS_SCRIPT_URL = 'https://script.google.com/a/macros/lacanaleta.cat/s/AKfycbxJVevbL-8ruX1dLMdwVVMjz9JyJGnCiBp8_-HXyFk0lvfDBVD09y90j4w2SjSQjJu97Q/exec';
+        const SUBS_SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/1MYXKCv-m2UOczO6mONLuH0L2UlGSAugx53GBrD3_NSo/edit?gid=823193623#gid=823193623';
+        const BUILD_STAMP = 'v15_canaleta_subs_auto';
 
         const ADMIN_PASSWORDS = ['Escola2009'];
         const TEACHER_PASSWORDS = ['Claustre2009'];
@@ -1061,6 +1043,11 @@
         const SEEN_KEY = 'canaleta_seen_versions_v14';
         const SESSION_ROLE_KEY = 'canaleta_session_role_v11';
         const CLOUD_CREDS_KEY = 'canaleta_supabase_creds_v1';
+
+        let liveSubstitucions = [];
+        let liveSubsDia = '';
+        let isLoadingSubs = false;
+        let subsLoadError = '';
 
         function getSupabaseCreds() {
             try {
@@ -1114,7 +1101,7 @@
                 { zona: 'Petits Lavabo', mestres: 'Noelia LI' },
                 { zona: 'Petits Caixes i Gronxadors', mestres: 'Cristina' },
                 { zona: 'Petits Theo', mestres: 'Mamen' },
-                { zona: 'Petits Nora', mestres: 'Mar A.' },
+                { zona: 'Petits Nora', mestres: 'Mar A.' }
             ],
             dt: [
                 { zona: 'Lavabo', mestres: 'Manu' },
@@ -1137,8 +1124,8 @@
                 { zona: 'Petits Lavabo', mestres: 'Noeli E.' },
                 { zona: 'Petits Caixes i Gronxadors', mestres: 'Criatina' },
                 { zona: 'Petits Theo', mestres: 'Carol' },
-                { zona: 'Petits Nora', mestres: 'Rebeca' },
-                ],
+                { zona: 'Petits Nora', mestres: 'Rebeca' }
+            ],
             dc: [
                 { zona: 'Lavabo', mestres: 'Cris' },
                 { zona: 'Àgora', mestres: 'Marina' },
@@ -1160,7 +1147,7 @@
                 { zona: 'Petits Lavabo', mestres: 'Mar A.' },
                 { zona: 'Petits Caixes i Gronxadors', mestres: 'Eva' },
                 { zona: 'Petits Theo', mestres: 'Rebeca' },
-                { zona: 'Petits Nora', mestres: 'Mar C.' },
+                { zona: 'Petits Nora', mestres: 'Mar C.' }
             ],
             dj: [
                 { zona: 'Lavabo', mestres: 'Pili' },
@@ -1183,8 +1170,8 @@
                 { zona: 'Petits Lavabo', mestres: 'Noelia LL.' },
                 { zona: 'Petits Caixes i Gronxadors', mestres: 'Cristina' },
                 { zona: 'Petits Theo', mestres: 'M. José' },
-                { zona: 'Petits Nora', mestres: 'Dani' },
-                ],
+                { zona: 'Petits Nora', mestres: 'Dani' }
+            ],
             dv: [
                 { zona: 'Lavabo', mestres: 'Mar C.' },
                 { zona: 'Àgora', mestres: 'Manu' },
@@ -1206,8 +1193,8 @@
                 { zona: 'Petits Lavabo', mestres: 'Noelia LL' },
                 { zona: 'Petits Caixes i Gronxadors', mestres: 'Eva' },
                 { zona: 'Petits Theo', mestres: 'Rocío' },
-                { zona: 'Petits Nora', mestres: 'Mar A.' },
-                ],
+                { zona: 'Petits Nora', mestres: 'Mar A.' }
+            ]
         };
 
         const DEFAULT_PATI_RAIN = {
@@ -1311,12 +1298,12 @@
             patiNormal: JSON.parse(JSON.stringify(DEFAULT_PATI_NORMAL)),
             patiRain: JSON.parse(JSON.stringify(DEFAULT_PATI_RAIN)),
             reunionsSetmana: [
-    { dayKey: 'dl', dayName: 'Dilluns', tipus: 'Comissions o FIC', detall: 'Reunió de comissions de centre o formació de centre' },
-    { dayKey: 'dt', dayName: 'Dimarts', tipus: 'Comunitats', detall: 'Reunió de comunitats' },
-    { dayKey: 'dc', dayName: 'Dimecres', tipus: 'Treball de Nivell', detall: 'Coordinació d’equips docents de nivell' },
-    { dayKey: 'dj', dayName: 'Dijous', tipus: 'Nivell d\'espais', detall: 'Coordinació d’equips d\'espais' },
-    { dayKey: 'dv', dayName: 'Divendres', tipus: 'Lliure', detall: 'Treball personal o descans' }
-],
+                { dayKey: 'dl', dayName: 'Dilluns', tipus: 'Comissions o FIC', detall: 'Reunió de comissions de centre o formació de centre' },
+                { dayKey: 'dt', dayName: 'Dimarts', tipus: 'Comunitats', detall: 'Reunió de comunitats' },
+                { dayKey: 'dc', dayName: 'Dimecres', tipus: 'Treball de Nivell', detall: 'Coordinació d’equips docents de nivell' },
+                { dayKey: 'dj', dayName: 'Dijous', tipus: 'Nivell d\'espais', detall: 'Coordinació d’equips d\'espais' },
+                { dayKey: 'dv', dayName: 'Divendres', tipus: 'Lliure', detall: 'Treball personal o descans' }
+            ],
             polls: [
                 {
                     id: 'p1',
@@ -1367,28 +1354,15 @@
             const map = { 1: 'dl', 2: 'dt', 3: 'dc', 4: 'dj', 5: 'dv' };
             return map[d] || 'dl';
         }
-        function getTodayISO() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
         function normalizeState(raw) {
             const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
             if (!raw || typeof raw !== 'object' || Object.keys(raw).length === 0) return base;
             if (raw && typeof raw === 'object' && raw.buildStamp !== DEFAULT_STATE.buildStamp) {
-    delete raw.patiNormal;
-    delete raw.patiRain;
-}
+                delete raw.patiNormal;
+                delete raw.patiRain;
+            }
             const merged = Object.assign(base, raw);
-  if (!Array.isArray(merged.substitucionsAvui)) merged.substitucionsAvui = [];
-            const todayISO = getTodayISO();
-merged.substitucionsAvui = merged.substitucionsAvui.filter(
-  s => s && typeof s === 'object' && s.data === todayISO
-);
-            if (!Array.isArray(merged.substitucionsAvui)) merged.substitucionsAvui = [];
             if (!Array.isArray(merged.notices)) merged.notices = base.notices;
             if (merged.patiMode !== 'rain') merged.patiMode = 'normal';
             if (!merged.patiNormal && merged.pati) merged.patiNormal = merged.pati;
@@ -1456,7 +1430,6 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
             const nextVal = Number(appState.versions[sectionKey] || 0) + 1;
             appState.versions[sectionKey] = nextVal;
             if (userRole === 'admin') {
-                // Direcció no marca com a vist el que acaba de publicar perquè pugui veure l'avís actiu
                 saveSeenVersions();
             } else {
                 seenVersions[sectionKey] = nextVal;
@@ -1468,9 +1441,6 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
             if (!appState.versions) return false;
             const currentVal = Number(appState.versions[sectionKey] || 0);
             if (currentVal <= 0) return false;
-            if (userRole === 'admin') {
-                return currentVal > Number(seenVersions[sectionKey] || 0);
-            }
             const seenVal = Number(seenVersions[sectionKey] || 0);
             return currentVal > seenVal;
         }
@@ -1513,7 +1483,44 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
         }
 
         // =========================================================
-        // 2. SINCRONITZACIÓ EN TEMPS REAL AMB SUPABASE (FILA 'main')
+        // 2. LECTURA AUTOMÀTICA DE SUBSTITUCIONS DES D'APPS SCRIPT
+        // =========================================================
+        async function fetchSubstitucionsFromSheet(manual = false) {
+            if (isLoadingSubs) return;
+            isLoadingSubs = true;
+            subsLoadError = '';
+
+            const icon = document.getElementById('icon-refresh-subs');
+            if (icon) icon.classList.add('animate-spin');
+
+            try {
+                const res = await fetch(SUBS_APPS_SCRIPT_URL, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const payload = await res.json();
+
+                if (payload && Array.isArray(payload.substitucions)) {
+                    liveSubstitucions = payload.substitucions;
+                    liveSubsDia = payload.dia || '';
+                } else {
+                    liveSubstitucions = [];
+                }
+                if (manual) showToast('Substitucions actualitzades des del full');
+            } catch (err) {
+                console.warn('Error llegint substitucions del full:', err);
+                subsLoadError = 'No s\'ha pogut connectar amb el full. Revisa que l\'Apps Script estigui implementat per a "Qualsevol persona".';
+                if (manual) showToast('Error connectant amb el full de càlcul');
+            } finally {
+                isLoadingSubs = false;
+                if (icon) icon.classList.remove('animate-spin');
+                renderSubstitucionsAvui();
+            }
+        }
+
+        // =========================================================
+        // 3. SINCRONITZACIÓ EN TEMPS REAL AMB SUPABASE (FILA 'main')
         // =========================================================
         function setCloudDotState(ok, errMsg = '') {
             cloudConnected = ok;
@@ -1537,10 +1544,8 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
             const remoteUpdated = Number(remoteState.updatedAt || 0);
             const localUpdated = Number(appState.updatedAt || 0);
 
-            // Aplica sempre que vingui contingut nou o diferent de l'estat buit inicial
             const hasMeaningfulRemoteContent =
                 remoteUpdated > 0 ||
-                (remoteState.substitucionsAvui && remoteState.substitucionsAvui.length > 0) ||
                 Object.values(remoteState.versions || {}).some(v => Number(v) > 0);
 
             if (!hasMeaningfulRemoteContent && localUpdated > 0) return false;
@@ -1639,7 +1644,8 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
                     applyRemotePayload(data.data, !silent);
                 }
             } catch (err) {
-                console.error('Error fetchLatestFromCloud:', err);setCloudDotState(false, err.message);
+                console.error('Error fetchLatestFromCloud:', err);
+                setCloudDotState(false, err.message);
             }
         }
 
@@ -1689,12 +1695,13 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible' && userRole) {
                 fetchLatestFromCloud(false);
+                fetchSubstitucionsFromSheet(false);
                 updateRedBadges();
             }
         });
 
         // =========================================================
-        // 3. NOTIFICACIONS PUSH REALS (ONESIGNAL V16 + FUNCIÓ VERCEL/NETLIFY)
+        // 4. NOTIFICACIONS PUSH REALS (ONESIGNAL V16)
         // =========================================================
         function updatePushBannerVisibility() {
             const banner = document.getElementById('push-permission-banner');
@@ -1801,7 +1808,7 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
         }
 
         // =========================================================
-        // 4. UTILITATS DE SEGURETAT I UI
+        // 5. UTILITATS DE SEGURETAT I UI
         // =========================================================
         function escapeHTML(str) {
             return String(str)
@@ -1851,7 +1858,7 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
         }
 
         // =========================================================
-        // 5. GESTIÓ DE SESSIÓ I PERMISOS
+        // 6. GESTIÓ DE SESSIÓ I PERMISOS
         // =========================================================
         const loginScreen = document.getElementById('login-screen');
         const mainApp = document.getElementById('main-app');
@@ -1893,7 +1900,10 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
             updatePushBannerVisibility();
             switchTab('inici');
             renderAll();
-            await loadCloudStateAndSubscribe();
+            await Promise.all([
+                loadCloudStateAndSubscribe(),
+                fetchSubstitucionsFromSheet(false)
+            ]);
         }
 
         function logoutApp() {
@@ -1925,7 +1935,8 @@ merged.substitucionsAvui = merged.substitucionsAvui.filter(
         });
 
         document.getElementById('logout-btn').addEventListener('click', logoutApp);
-const modalKeep = document.getElementById('modal-keep');
+
+        const modalKeep = document.getElementById('modal-keep');
         const formKeep = document.getElementById('form-keep');
         const keepTextInput = document.getElementById('keep-text-input');
         const btnClearKeep = document.getElementById('btn-clear-keep');
@@ -1957,8 +1968,9 @@ const modalKeep = document.getElementById('modal-keep');
             });
             document.getElementById('btn-edit-keep')?.addEventListener('click', openKeepModal);
         }
+
         // =========================================================
-        // 6. NAVEGACIÓ PER PESTANYES
+        // 7. NAVEGACIÓ PER PESTANYES
         // =========================================================
         function switchTab(tabName) {
             currentTab = tabName;
@@ -2030,35 +2042,78 @@ const modalKeep = document.getElementById('modal-keep');
             switchPatiSubTab('reunions');
         });
 
-        document.getElementById('link-subs').addEventListener('click', () => markSectionSeen('subs'));
+        document.getElementById('link-subs-sheet').addEventListener('click', () => markSectionSeen('subs'));
         document.getElementById('link-keep').addEventListener('click', () => markSectionSeen('keep'));
         document.getElementById('link-recurs-menu').addEventListener('click', () => markSectionSeen('menu'));
 
         // =========================================================
-        // 7. RENDERITZACIÓ DE LES SECCIONS
+        // 8. RENDERITZACIÓ DE LES SECCIONS
         // =========================================================
         function renderSubstitucionsAvui() {
             const container = document.getElementById('subs-today-list');
-            const list = appState.substitucionsAvui || [];
-            if (list.length === 0) {
-                container.classList.add('hidden');
-                container.innerHTML = '';
+            const dayPill = document.getElementById('subs-day-pill');
+            if (!container) return;
+
+            if (dayPill && liveSubsDia) {
+                dayPill.textContent = liveSubsDia;
+            }
+
+            if (isLoadingSubs && liveSubstitucions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white/15 rounded-xl p-3 text-center text-xs text-white font-medium">
+                        Carregant substitucions del full...
+                    </div>
+                `;
                 return;
             }
-            container.classList.remove('hidden');
-            container.innerHTML = list.map(s => `
-                <div class="bg-emerald-50/90 border border-emerald-400/80 backdrop-blur-xs rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-                    <div class="min-w-0">
-                        <span class="font-extrabold text-emerald-950">${escapeHTML(s.absent)}</span>
-                        ${s.detall ? `<span class="text-emerald-900/85"> · ${escapeHTML(s.detall)}</span>` : ''}
+
+            if (subsLoadError) {
+                container.innerHTML = `
+                    <div class="bg-rose-950/35 border border-rose-200/40 rounded-xl p-3 text-xs text-white font-medium">
+                        ${escapeHTML(subsLoadError)}
                     </div>
-                    <span class="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-[#009C82] font-extrabold shrink-0">
-                        → ${escapeHTML(s.substitut)}
-                    </span>
+                `;
+                return;
+            }
+
+            if (!liveSubstitucions || liveSubstitucions.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white/15 rounded-xl p-3.5 text-center text-xs text-white font-semibold">
+                        No hi ha cap substitució registrada al full per avui.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = liveSubstitucions.map(s => `
+                <div onclick="markSectionSeen('subs'); updateRedBadges();" class="bg-white text-slate-900 rounded-2xl p-3 shadow-xs border border-emerald-200/80 space-y-2 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Absent</span>
+                            <span class="font-extrabold text-sm text-slate-900 truncate block">${escapeHTML(s.absent || 'Docent')}</span>
+                        </div>
+                        <div class="px-2.5 py-1 rounded-xl bg-[#009C82]/12 text-[#007a66] font-extrabold text-xs shrink-0 flex items-center gap-1">
+                            <span>→</span>
+                            <span>${escapeHTML(s.substitut || 'Pendent')}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-slate-100">
+                        ${s.sessio ? `
+                            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                                🕒 ${escapeHTML(s.sessio)}
+                            </span>
+                        ` : ''}
+                        ${s.classe ? `
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-[#007a66] border border-emerald-200/70 text-[11px] font-extrabold">
+                                🏫 ${escapeHTML(s.classe)}
+                            </span>
+                        ` : ''}
+                    </div>
                 </div>
             `).join('');
         }
-function renderKeepText() {
+
+        function renderKeepText() {
             const container = document.getElementById('keep-note-display');
             if (!container) return;
             const text = (appState.keepText || '').trim();
@@ -2069,11 +2124,12 @@ function renderKeepText() {
             }
             container.classList.remove('hidden');
             container.innerHTML = `
-                <div class="mt-2.5 pt-2.5 border-t border-[#223447]/15 text-xs font-semibold text-[#223447] whitespace-pre-line leading-relaxed">
+                <div class="mt-2 pt-2 border-t border-[#223447]/15 text-xs font-semibold text-[#223447] whitespace-pre-line leading-relaxed">
                     ${escapeHTML(text)}
                 </div>
             `;
         }
+
         function renderTodayCoordCard() {
             const todayKey = getTodayDayKey();
             const list = appState.reunionsSetmana || [];
@@ -2102,7 +2158,7 @@ function renderKeepText() {
                 const isToday = r.dayKey === todayKey;
                 const shortLabel = r.tipus.length > 11 ? r.tipus.slice(0, 10) + '…' : r.tipus;
                 return `
-                    <div class="rounded-xl px-1.5 py-1.5 text-center border ${isToday ? 'bg-[#9E1F81] text-white border-[#9E1F81] shadow-xs' : 'bg-white/80 text-slate-600 border-[#9E1F81]/15'}">
+                    <div class="rounded-xl px-1.5 py-1.5 text-center border ${isToday ? 'bg-[#9E1F81] text-white border-[#9E1F81] shadow-xs' : 'bg-slate-50 text-slate-600 border-[#9E1F81]/15'}">
                         <span class="block text-[9px] font-extrabold uppercase ${isToday ? 'text-pink-100' : 'text-[#9E1F81]'}">${DAY_SHORT[r.dayKey]}</span>
                         <span class="block text-[10px] font-bold truncate mt-0.5">${escapeHTML(shortLabel)}</span>
                     </div>
@@ -2169,7 +2225,8 @@ function renderKeepText() {
 
             if (isAdmin) {
                 container.querySelectorAll('[data-delete-notice]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
                         const id = btn.dataset.deleteNotice;
                         appState.notices = appState.notices.filter(item => item.id !== id);
                         saveState();
@@ -2290,7 +2347,7 @@ function renderKeepText() {
                 if (pType === 'short') {
                     const responses = poll.shortResponses || [];
                     return `
-                       <article onclick="markSectionSeen('polls'); updateRedBadges();" class="bg-white border border-amber-200/90 rounded-2xl p-4 shadow-xs space-y-3">
+                        <article onclick="markSectionSeen('polls'); updateRedBadges();" class="bg-white border border-amber-200/90 rounded-2xl p-4 shadow-xs space-y-3">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-1.5">
@@ -2495,7 +2552,7 @@ function renderKeepText() {
         }
 
         // =========================================================
-        // 8. ESDEVENIMENTS D'INTERACCIÓ I MODALS D'ADMINISTRACIÓ
+        // 9. ESDEVENIMENTS D'INTERACCIÓ I MODALS D'ADMINISTRACIÓ
         // =========================================================
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
@@ -2548,148 +2605,32 @@ function renderKeepText() {
             });
         });
 
-        const SESSION_PRESETS = ['1a sessió', '2a sessió', '3a sessió', '4a sessió'];
+        document.getElementById('btn-refresh-subs').addEventListener('click', (e) => {
+            e.stopPropagation();
+            fetchSubstitucionsFromSheet(true);
+        });
 
-function buildSubRowHTML(absent = '', substitut = '', detall = '') {
-    const selectedSessions = detall
-        ? detall.split(',').map(s => s.trim()).filter(Boolean)
-        : [];
-    const pillsHTML = SESSION_PRESETS.map(session => {
-        const isSelected = selectedSessions.includes(session);
-        return `
-            <button
-                type="button"
-                data-session-val="${escapeHTML(session)}"
-                class="btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all ${isSelected ? 'bg-[#009C82] text-white border-[#009C82]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#009C82]'}"
-            >
-                ${escapeHTML(session)}
-            </button>
-        `;
-    }).join('');
-
-    return `
-        <div class="sub-edit-row p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 relative">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#009C82]">Relleu / Substitució</span>
-                <button type="button" class="btn-remove-sub-row text-slate-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <input type="text" class="sub-absent px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui falta (Ex: Marta 3r A)" value="${escapeHTML(absent)}">
-                <input type="text" class="sub-substitut px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" placeholder="Qui cobreix (Ex: Joan S.)" value="${escapeHTML(substitut)}">
-            </div>
-            <div class="space-y-1.5">
-                <span class="block text-[10px] font-bold text-slate-500">Toca les sessions o escriu una observació:</span>
-                <div class="flex flex-wrap gap-1">
-                    ${pillsHTML}
-                </div>
-                <input type="text" class="sub-detall w-full px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-medium" placeholder="Sessions seleccionades o detall..." value="${escapeHTML(detall)}">
-            </div>
-        </div>
-    `;
-}
-        function bindSubRowDeleteButtons() {
-            document.querySelectorAll('.btn-remove-sub-row').forEach(btn => {
-                btn.onclick = () => {
-                    const container = document.getElementById('subs-rows-container');
-                    if (container.children.length > 1) {
-                        btn.closest('.sub-edit-row').remove();
-                    } else {
-                        const row = btn.closest('.sub-edit-row');
-                        row.querySelector('.sub-absent').value = '';
-                        row.querySelector('.sub-substitut').value = '';
-                        row.querySelector('.sub-detall').value = '';
-                        row.querySelectorAll('.btn-session-pill').forEach(p => {
-                            p.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
-                        });
-                    }
-                };
-            });
-
-            document.querySelectorAll('.btn-session-pill').forEach(pill => {
-                pill.onclick = () => {
-                    const row = pill.closest('.sub-edit-row');
-                    const input = row.querySelector('.sub-detall');
-                    const val = pill.dataset.sessionVal;
-                    let parts = input.value.split(',').map(s => s.trim()).filter(Boolean);
-
-                    if (parts.includes(val)) {
-                        parts = parts.filter(p => p !== val);
-                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-white text-slate-600 border-slate-200 hover:border-[#009C82]';
-                    } else {
-                        parts.push(val);
-                        pill.className = 'btn-session-pill px-2 py-1 rounded-lg text-[10px] font-extrabold border transition-all bg-[#009C82] text-white border-[#009C82]';
-                    }
-                    input.value = parts.join(', ');
-                };
-            });
-        }
-
-        document.getElementById('btn-notify-subs').addEventListener('click', (e) => {
+        document.getElementById('btn-notify-subs').addEventListener('click', async (e) => {
             e.stopPropagation();
             if (userRole !== 'admin') return;
-            const container = document.getElementById('subs-rows-container');
-            const existing = appState.substitucionsAvui || [];
-            if (existing.length > 0) {
-                container.innerHTML = existing.map(s => buildSubRowHTML(s.absent, s.substitut, s.detall)).join('');
-            } else {
-                container.innerHTML = buildSubRowHTML();
-            }
-            bindSubRowDeleteButtons();
-            openModal('modal-subs');
-        });
 
-        document.getElementById('btn-add-sub-row').addEventListener('click', () => {
-            const container = document.getElementById('subs-rows-container');
-            container.insertAdjacentHTML('beforeend', buildSubRowHTML());
-            bindSubRowDeleteButtons();
-        });
-
-        document.getElementById('btn-clear-subs').addEventListener('click', async () => {
-            appState.substitucionsAvui = [];
-            if (appState.versions) appState.versions.subs = 0;
+            await fetchSubstitucionsFromSheet(false);
+            bumpSectionVersion('subs');
             await saveState();
-            renderSubstitucionsAvui();
-            closeModal('modal-subs');
-            showToast('Substitucions d\'avui esborrades');
-        });
 
-        document.getElementById('form-subs').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (userRole !== 'admin') return;
-            const rows = document.querySelectorAll('.sub-edit-row');
-            const parsed = [];
-            rows.forEach(r => {
-                const absent = r.querySelector('.sub-absent').value.trim();
-                const substitut = r.querySelector('.sub-substitut').value.trim();
-                const detall = r.querySelector('.sub-detall').value.trim();
-                if (absent || substitut) {
-                    parsed.push({
-                        absent: absent || 'Docent',
-                        substitut: substitut || 'Pendent',
-                        detall,
-                        data: getTodayISO()
-                    });
-                }
-            });
-
-            const avui = getTodayISO();
-const anteriorsAvui = (appState.substitucionsAvui || []).filter(s => s.data === avui);
-appState.substitucionsAvui = [...anteriorsAvui, ...parsed];
-            if (parsed.length > 0) {
-                bumpSectionVersion('subs');
-            }
-            await saveState();
-            renderSubstitucionsAvui();
-            closeModal('modal-subs');
-
-            if (parsed.length > 0) {
-                const summary = parsed.map(p => `${p.absent} → ${p.substitut}${p.detall ? ' (' + p.detall + ')' : ''}`).join(' | ');
+            if (liveSubstitucions && liveSubstitucions.length > 0) {
+                const summary = liveSubstitucions
+                    .map(p => `${p.absent} → ${p.substitut}${p.sessio ? ' (' + p.sessio + (p.classe ? ' · ' + p.classe : '') + ')' : ''}`)
+                    .join(' | ');
                 await sendPushNotificationToClaustre(
                     'Substitucions d\'avui · La Canaleta',
                     summary
                 );
             } else {
-                showToast('Llista de substitucions buida');
+                await sendPushNotificationToClaustre(
+                    'Substitucions d\'avui · La Canaleta',
+                    'S\'ha actualitzat el full de substitucions d\'avui. Consulta\'l a l\'app.'
+                );
             }
         });
 
@@ -2943,7 +2884,7 @@ appState.substitucionsAvui = [...anteriorsAvui, ...parsed];
         });
 
         // =========================================================
-        // 9. INICIALITZACIÓ AUTOMÀTICA SI JA HI HA SESSIÓ OBERTA
+        // 10. INICIALITZACIÓ AUTOMÀTICA SI JA HI HA SESSIÓ OBERTA
         // =========================================================
         (function init() {
             const savedRole = localStorage.getItem(SESSION_ROLE_KEY);
