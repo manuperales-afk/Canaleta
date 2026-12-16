@@ -2141,8 +2141,43 @@ container.innerHTML = targetesAgrupades.map(s => `
             </div>
           </div>
         `).join('');
+        renderitzarAvisosExtra(typeof data !== 'undefined' ? data : (typeof appState !== 'undefined' ? appState : null));
         }
+function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
+  let contenidor = document.getElementById(idContenidor);
 
+  if (!contenidor) {
+    contenidor = document.createElement('section');
+    contenidor.id = idContenidor;
+    contenidor.className = 'mt-3 space-y-2';
+    const parent = (typeof container !== 'undefined' && container && container.parentElement)
+      ? container.parentElement
+      : document.body;
+    parent.appendChild(contenidor);
+  }
+
+  const avisos = Array.isArray(data && data.avisos) ? data.avisos : [];
+
+  if (avisos.length === 0) {
+    contenidor.innerHTML = '';
+    contenidor.style.display = 'none';
+    return;
+  }
+
+  contenidor.style.display = 'block';
+  contenidor.innerHTML = avisos.map(av => {
+    const titol = escapeHTML(av.pestanya || 'Avís');
+    const linies = Array.isArray(av.linies) ? av.linies : [];
+    const llistaHTML = linies.map(l => `<li class="text-xs text-slate-700">${escapeHTML(l)}</li>`).join('');
+
+    return `
+      <div class="bg-white text-slate-900 rounded-xl p-3 border border-slate-200">
+        <div class="font-extrabold text-xs uppercase tracking-wider text-slate-600 mb-1.5">${titol}</div>
+        <ul class="space-y-1 list-disc pl-4">${llistaHTML}</ul>
+      </div>
+    `;
+  }).join('');
+}
         function renderKeepText() {
             const container = document.getElementById('keep-note-display');
             if (!container) return;
