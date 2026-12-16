@@ -1503,20 +1503,32 @@
 
                 if (payload && Array.isArray(payload.substitucions)) {
                     liveSubstitucions = payload.substitucions;
-                    liveSubsDia = payload.dia || '';
-                } else {
-                    liveSubstitucions = [];
-                }
-                if (manual) showToast('Substitucions actualitzades des del full');
-            } catch (err) {
-                console.warn('Error llegint substitucions del full:', err);
-                subsLoadError = 'No s\'ha pogut connectar amb el full. Revisa que l\'Apps Script estigui implementat per a "Qualsevol persona".';
-                if (manual) showToast('Error connectant amb el full de càlcul');
-            } finally {
-                isLoadingSubs = false;
-                if (icon) icon.classList.remove('animate-spin');
-                renderSubstitucionsAvui();
+                 liveSubsDia = payload.dia || '';
+                window.liveAvisosExtra = Array.isArray(payload.avisos) ? payload.avisos : [];
+            } else {
+                liveSubstitucions = [];
+                window.liveAvisosExtra = [];
             }
+            if (manual) showToast('Substitucions actualitzades des del full');
+        } catch (err) {
+            console.warn('Error llegint substitucions del full:', err);
+            window.liveAvisosExtra = [];
+            subsLoadError = 'No s\'ha pogut connectar amb el full. Revisa que l\'Apps Script estigui implementat per a "Qualsevol usuari"';
+            if (manual) showToast('Error connectant amb el full de càlcul');
+        } finally {
+            isLoadingSubs = false;
+            if (icon) icon.classList.remove('animate-spin');
+            renderSubstitucionsAvui();
+            renderitzarAvisosExtra({ avisos: window.liveAvisosExtra || [] });
+        }
+```[cite: 9]
+
+### Qué hacer justo después
+1. **Haz clic en *Commit changes...*** (arriba a la derecha, en verde) para guardar los cambios en `main`[cite: 9].
+2. **Espera a que se despliegue la web** (en Vercel/Netlify suele tardar unos segundos) y haz una **recarga forzada** (`Ctrl + Shift + R` o `Cmd + Shift + R`) en la página.
+3. **Comprueba la pantalla:** si hay alguna pestaña visible en el Google Sheet que empiece por `+`, debería aparecer el bloque nuevo con su contenido.
+
+Si no aparece o sale algún mensaje en la consola (`F12`), dime qué ves y lo ajustamos.
         }
 
         // =========================================================
