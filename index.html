@@ -2149,92 +2149,58 @@ container.innerHTML = targetesAgrupades.map(s => `
        
         }
 function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
-  let contenidor = document.getElementById(idContenidor);
+            let contenidor = document.getElementById(idContenidor);
 
-  if (!contenidor) {
-    contenidor = document.createElement('section');
-    contenidor.id = idContenidor;
-    contenidor.className = 'mt-3 space-y-2.5 w-full';
+            if (!contenidor) {
+                contenidor = document.createElement('section');
+                contenidor.id = idContenidor;
+                contenidor.className = 'mt-3 space-y-2.5 w-full';
 
-    const ancla = (typeof container !== 'undefined' && container)
-      ? (container.closest('.bg-emerald-600, .bg-emerald-700, .rounded-3xl, .rounded-2xl') || container.parentElement)
-      : document.body;
+                const llistaSubs = document.getElementById('subs-today-list');
+                const targetaSubs = document.getElementById('card-subs');
 
-    if (ancla && typeof container !== 'undefined' && container && ancla.contains(container)) {
-      container.insertAdjacentElement('afterend', contenidor);
-    } else if (ancla) {
-      ancla.appendChild(contenidor);
-    } else {
-      document.body.appendChild(contenidor);
-    }
-  }
+                if (llistaSubs) {
+                    llistaSubs.insertAdjacentElement('afterend', contenidor);
+                } else if (targetaSubs) {
+                    targetaSubs.appendChild(contenidor);
+                } else {
+                    document.body.appendChild(contenidor);
+                }
+            }
 
-  const avisos = Array.isArray(data && data.avisos) ? data.avisos : [];
+            const avisos = Array.isArray(data && data.avisos) ? data.avisos : [];
 
-  if (avisos.length === 0) {
-    contenidor.innerHTML = '';
-    contenidor.style.display = 'none';
-    return;
-  }
+            if (avisos.length === 0) {
+                contenidor.innerHTML = '';
+                contenidor.style.display = 'none';
+                return;
+            }
 
-  contenidor.style.display = 'block';
-  contenidor.innerHTML = avisos.map(av => {
-    const titolNet = String(av.pestanya || 'Avís').replace(/^\+\s*/, '').trim();
-    const titol = escapeHTML(titolNet || 'Avís');
-    const linies = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
+            contenidor.style.display = 'block';
+            contenidor.innerHTML = avisos.map(av => {
+                const titolNet = String(av.pestanya || 'Avís').replace(/^\+\s*/, '').trim();
+                const titol = escapeHTML(titolNet || 'Avís');
+                const linies = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
 
-    const llistaHTML = linies.map(l => `
-      <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-700 break-words">
-        ${escapeHTML(l)}
-      </div>
-    `).join('');
+                const llistaHTML = linies.map(l => `
+                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-700 break-words">
+                        ${escapeHTML(l)}
+                    </div>
+                `).join('');
 
-    return `
-      <div class="bg-white/95 text-slate-900 rounded-xl p-2.5 shadow-sm border border-emerald-900/10">
-        <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
-          <span class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-800">${titol}</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${linies.length}</span>
-        </div>
-        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
-          ${llistaHTML}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const avisos = Array.isArray(data && data.avisos) ? data.avisos : [];
-
-  if (avisos.length === 0) {
-    contenidor.innerHTML = '';
-    contenidor.style.display = 'none';
-    return;
-  }
-
-  contenidor.style.display = 'block';
-  contenidor.innerHTML = avisos.map(av => {
-    const titolNet = String(av.pestanya || 'Avís').replace(/^\+\s*/, '').trim();
-    const titol = escapeHTML(titolNet || 'Avís');
-    const linies = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
-
-    const llistaHTML = linies.map(l => `
-      <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-700 break-words">
-        ${escapeHTML(l)}
-      </div>
-    `).join('');
-
-    return `
-      <div class="bg-white/95 text-slate-900 rounded-xl p-2.5 shadow-sm border border-emerald-900/10">
-        <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
-          <span class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-800">${titol}</span>
-          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${linies.length}</span>
-        </div>
-        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
-          ${llistaHTML}
-        </div>
-      </div>
-    `;
-  }).join('');
-}
+                return `
+                    <div class="bg-white/95 text-slate-900 rounded-xl p-2.5 shadow-sm border border-emerald-900/10">
+                        <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
+                            <span class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-800">${titol}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${linies.length}</span>
+                        </div>
+                        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                            ${llistaHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
         function renderKeepText() {
             const container = document.getElementById('keep-note-display');
             if (!container) return;
