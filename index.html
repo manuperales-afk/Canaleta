@@ -343,32 +343,6 @@
                         </div>
                     </div>
 
-                    <!-- 2) COORDINACIÓ D'AVUI -->
-                    <div id="today-coord-card" onclick="markSectionSeen('coord'); updateRedBadges();" class="relative bg-white border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
-                        <span id="badge-card-coord" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Avui</span>
-                        <div class="flex items-center justify-between gap-2.5">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div id="today-coord-icon" class="w-11 h-11 rounded-2xl bg-[#9E1F81] text-white flex items-center justify-center shrink-0 shadow-xs">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <span id="today-coord-context" class="text-[10px] font-extrabold uppercase tracking-wider text-[#9E1F81]">Coordinació d'avui · Dilluns</span>
-                                    <div class="flex items-center gap-2 mt-0.5">
-                                        <h2 id="today-coord-title" class="text-base font-extrabold text-slate-900 leading-tight truncate">Comissions</h2>
-                                        <span id="today-coord-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0">Avui</span>
-                                    </div>
-                                    <p id="today-coord-desc" class="text-[11px] text-slate-600 font-medium truncate mt-0.5">Reunió de comissions de centre</p>
-                                </div>
-                            </div>
-                            <span class="text-[11px] font-extrabold text-[#9E1F81] flex items-center gap-0.5 shrink-0">
-                                Veure
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </span>
-                        </div>
-
-                        <div id="today-coord-pills" class="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#9E1F81]/15"></div>
-                    </div>
-
                     <!-- 3) KEEP IN MIND (DESPLAÇAT MÉS AVALL) -->
                     <div id="card-keep" class="relative w-full bg-[#F9C916] rounded-2xl p-3.5 shadow-sm shadow-[#F9C916]/30 flex flex-col gap-2 text-[#223447]">
                         <span id="badge-card-keep" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Nou</span>
@@ -406,6 +380,32 @@
                             </div>
                         </div>
                         <div id="keep-note-display" class="hidden w-full"></div>
+                    </div>
+                    
+                    <!-- 2) COORDINACIÓ D'AVUI -->
+                    <div id="today-coord-card" onclick="markSectionSeen('coord'); updateRedBadges();" class="relative bg-white border border-[#9E1F81]/25 rounded-2xl p-3.5 shadow-xs space-y-3 cursor-pointer hover:border-[#9E1F81]/50 transition-all">
+                        <span id="badge-card-coord" class="hidden absolute -top-2 -right-1.5 px-2 py-0.5 rounded-full bg-[#D6143A] text-white text-[10px] font-extrabold uppercase tracking-wider ring-2 ring-white shadow-sm">Avui</span>
+                        <div class="flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div id="today-coord-icon" class="w-11 h-11 rounded-2xl bg-[#9E1F81] text-white flex items-center justify-center shrink-0 shadow-xs">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <span id="today-coord-context" class="text-[10px] font-extrabold uppercase tracking-wider text-[#9E1F81]">Coordinació d'avui · Dilluns</span>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <h2 id="today-coord-title" class="text-base font-extrabold text-slate-900 leading-tight truncate">Comissions</h2>
+                                        <span id="today-coord-badge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#9E1F81]/15 text-[#9E1F81] shrink-0">Avui</span>
+                                    </div>
+                                    <p id="today-coord-desc" class="text-[11px] text-slate-600 font-medium truncate mt-0.5">Reunió de comissions de centre</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-extrabold text-[#9E1F81] flex items-center gap-0.5 shrink-0">
+                                Veure
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </span>
+                        </div>
+
+                        <div id="today-coord-pills" class="grid grid-cols-5 gap-1.5 pt-2 border-t border-[#9E1F81]/15"></div>
                     </div>
 
                     <!-- 4) CALENDARI DE L'ESCOLA -->
