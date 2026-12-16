@@ -2168,7 +2168,14 @@ function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
                 }
             }
 
-            const avisos = Array.isArray(data && data.avisos) ? data.avisos : [];
+            const rawAvisos = Array.isArray(data && data.avisos) ? data.avisos : [];
+
+            const avisos = rawAvisos
+                .map(av => {
+                    const titolNet = String(av.pestanya || 'Avís').replace(/^\+\s*/, '').trim();
+                    return { ...av, titolNet };
+                })
+                .filter(av => av.titolNet && !/^c[oò]pia\b/i.test(av.titolNet));
 
             if (avisos.length === 0) {
                 contenidor.innerHTML = '';
@@ -2178,28 +2185,69 @@ function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
 
             contenidor.style.display = 'block';
             contenidor.innerHTML = avisos.map(av => {
-                const titolNet = String(av.pestanya || 'Avís').replace(/^\+\s*/, '').trim();
-                const titol = escapeHTML(titolNet || 'Avís');
-                const linies = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
+                const titol = escapeHTML(av.titolNet || 'Avís');
+                const liniesOriginales = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
 
-                const llistaHTML = linies.map(l => `
-                    <div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-700 break-words">
-                        ${escapeHTML(l)}
-                    </div>
-                `).join('');
+                const liniesNetes = [];
+                liniesOriginales.forEach(rawLine => {
+                    const parts = String(rawLine)
+                        .split('·')
+                        .map(p => p.trim())
+                        .filter(Boolean);
+
+                    // Elimina repeticions consecutives exactes (ex: EF, EF -> EF)
+                    const senseRepetits = parts.filter((p, idx) =>
+                        idx === 0 || p.toLowerCase() !== parts[idx - 1].toLowerCase()
+                    );
+
+                    const textNet = senseRepetits.join(' · ').trim();
+                    if (!textNet) return;
+
+                    // Si només és una franja horària sense activitat (ex: "12:30 - 13:00"), l'ometem
+                    if (/^\d{1,2}[:.]\d{2}\s*(?:-|a)\s*\d{1,2}[:.]\d{2}$/i.test(textNet)) return;
+
+                    if (!liniesNetes.includes(textNet)) {
+                        liniesNetes.push(textNet);
+                    }
+                });
+
+                if (liniesNetes.length === 0) return '';
+
+                const llistaHTML = liniesNetes.map(l => {
+                    const matchHora = l.match(/^(\d{1,2}[:.]\d{2}\s*(?:a|-)\s*\d{1,2}[:.]\d{2})\s*[·\-–:]\s*(.+)$/i);
+                    if (matchHora) {
+                        return `
+                            <div class="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-800 break-words">
+                                <span class="font-extrabold text-emerald-800 block text-[10px] mb-0.5">${escapeHTML(matchHora[1])}</span>
+                                <span>${escapeHTML(matchHora[2])}</span>
+                            </div>
+                        `;
+                    }
+
+                    const esCapcalera = /^(setmana|dilluns|dimarts|dimecres|dijous|divendres|assajos|avís|avisos)/i.test(l) && l.length < 45;
+                    return `
+                        <div class="px-2.5 py-1.5 rounded-lg ${esCapcalera ? 'bg-emerald-50/80 border border-emerald-200/70 font-bold text-emerald-950' : 'bg-slate-50 border border-slate-100 text-slate-700'} text-[11px] leading-snug break-words">
+                            ${escapeHTML(l)}
+                        </div>
+                    `;
+                }).join('');
 
                 return `
                     <div class="bg-white/95 text-slate-900 rounded-xl p-2.5 shadow-sm border border-emerald-900/10">
                         <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
                             <span class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-800">${titol}</span>
-                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${linies.length}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${liniesNetes.length}</span>
                         </div>
-                        <div class="space-y-1.5 max-h-60 overflow-y-auto pr-0.5">
+                        <div class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5">
                             ${llistaHTML}
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).filter(Boolean).join('');
+
+            if (!contenidor.innerHTML.trim()) {
+                contenidor.style.display = 'none';
+            }
         }
         function renderKeepText() {
             const container = document.getElementById('keep-note-display');
