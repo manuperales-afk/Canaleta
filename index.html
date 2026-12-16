@@ -2188,46 +2188,126 @@ function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
                 const titol = escapeHTML(av.titolNet || 'Avís');
                 const liniesOriginales = Array.isArray(av.linies) ? av.linies.filter(Boolean) : [];
 
-                const liniesNetes = [];
+                // Detecta capçaleres de dies (ex: "GIMNÀS · DIMECRES 9 · DIJOUS 10 · DIVENDRES 11")
+                let diesColumnes = null;
+                const liniesProcessades = [];
+
                 liniesOriginales.forEach(rawLine => {
                     const parts = String(rawLine)
                         .split('·')
                         .map(p => p.trim())
                         .filter(Boolean);
 
-                    // Elimina repeticions consecutives exactes (ex: EF, EF -> EF)
+                    if (parts.length === 0) return;
+
+                    const diesDetectats = parts.filter(p =>
+                        /^(dilluns|dimarts|dimecres|dijous|divendres)\b/i.test(p)
+                    );
+
+                    if (diesDetectats.length >= 2) {
+                        diesColumnes = diesDetectats.map(d =>
+                            d.charAt(0).toUpperCase() + d.slice(1).toLowerCase()
+                        );
+                        liniesProcessades.push({
+                            tipus: 'dies',
+                            text: diesColumnes.join(' · ')
+                        });
+                        return;
+                    }
+
                     const senseRepetits = parts.filter((p, idx) =>
                         idx === 0 || p.toLowerCase() !== parts[idx - 1].toLowerCase()
                     );
-
                     const textNet = senseRepetits.join(' · ').trim();
                     if (!textNet) return;
 
-                    // Si només és una franja horària sense activitat (ex: "12:30 - 13:00"), l'ometem
+                    // Ignora franges horàries buides sense contingut
                     if (/^\d{1,2}[:.]\d{2}\s*(?:-|a)\s*\d{1,2}[:.]\d{2}$/i.test(textNet)) return;
 
-                    if (!liniesNetes.includes(textNet)) {
-                        liniesNetes.push(textNet);
+                    const matchHora = textNet.match(/^(\d{1,2}[:.]\d{2}\s*(?:a|-)\s*\d{1,2}[:.]\d{2})\s*[·\-–:]\s*(.+)$/i);
+                    if (matchHora) {
+                        const hora = matchHora[1].trim();
+                        const contingut = matchHora[2].trim();
+                        const partsContingut = contingut.split('·').map(p => p.trim()).filter(Boolean);
+
+                        if (diesColumnes && partsContingut.length === diesColumnes.length) {
+                            const itemsPerDia = diesColumnes.map((dia, i) => ({
+                                dia,
+                                activitat: partsContingut[i]
+                            }));
+                            liniesProcessades.push({
+                                tipus: 'horari_dies',
+                                hora,
+                                itemsPerDia
+                            });
+                        } else {
+                            liniesProcessades.push({
+                                tipus: 'horari',
+                                hora,
+                                contingut
+                            });
+                        }
+                        return;
+                    }
+
+                    const esCapcalera = /^(setmana|dilluns|dimarts|dimecres|dijous|divendres|assajos|avís|avisos)/i.test(textNet) && textNet.length < 45;
+                    liniesProcessades.push({
+                        tipus: esCapcalera ? 'capcalera' : 'text',
+                        text: textNet
+                    });
+                });
+
+                // Evita duplicats exactes consecutius
+                const filtrades = [];
+                liniesProcessades.forEach(item => {
+                    const clau = JSON.stringify(item);
+                    const anterior = filtrades.length > 0 ? JSON.stringify(filtrades[filtrades.length - 1]) : '';
+                    if (clau !== anterior) {
+                        filtrades.push(item);
                     }
                 });
 
-                if (liniesNetes.length === 0) return '';
+                if (filtrades.length === 0) return '';
 
-                const llistaHTML = liniesNetes.map(l => {
-                    const matchHora = l.match(/^(\d{1,2}[:.]\d{2}\s*(?:a|-)\s*\d{1,2}[:.]\d{2})\s*[·\-–:]\s*(.+)$/i);
-                    if (matchHora) {
+                const llistaHTML = filtrades.map(item => {
+                    if (item.tipus === 'dies') {
                         return `
-                            <div class="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-800 break-words">
-                                <span class="font-extrabold text-emerald-800 block text-[10px] mb-0.5">${escapeHTML(matchHora[1])}</span>
-                                <span>${escapeHTML(matchHora[2])}</span>
+                            <div class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[11px] font-bold text-emerald-950 break-words">
+                                ${escapeHTML(item.text)}
                             </div>
                         `;
                     }
 
-                    const esCapcalera = /^(setmana|dilluns|dimarts|dimecres|dijous|divendres|assajos|avís|avisos)/i.test(l) && l.length < 45;
+                    if (item.tipus === 'horari_dies') {
+                        const filesDies = item.itemsPerDia.map(entry => `
+                            <div class="text-[11px] leading-snug text-slate-700 break-words">
+                                <span class="font-bold text-slate-900">${escapeHTML(entry.dia)}:</span>
+                                <span>${escapeHTML(entry.activitat)}</span>
+                            </div>
+                        `).join('');
+
+                        return `
+                            <div class="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-100 space-y-1">
+                                <div class="font-extrabold text-emerald-800 text-[10px]">${escapeHTML(item.hora)}</div>
+                                <div class="space-y-0.5 pl-1 border-l-2 border-emerald-200">
+                                    ${filesDies}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (item.tipus === 'horari') {
+                        return `
+                            <div class="px-2.5 py-2 rounded-lg bg-slate-50 border border-slate-100 text-[11px] leading-snug text-slate-800 break-words">
+                                <span class="font-extrabold text-emerald-800 block text-[10px] mb-0.5">${escapeHTML(item.hora)}</span>
+                                <span>${escapeHTML(item.contingut)}</span>
+                            </div>
+                        `;
+                    }
+
                     return `
-                        <div class="px-2.5 py-1.5 rounded-lg ${esCapcalera ? 'bg-emerald-50/80 border border-emerald-200/70 font-bold text-emerald-950' : 'bg-slate-50 border border-slate-100 text-slate-700'} text-[11px] leading-snug break-words">
-                            ${escapeHTML(l)}
+                        <div class="px-2.5 py-1.5 rounded-lg ${item.tipus === 'capcalera' ? 'bg-emerald-50/80 border border-emerald-200/70 font-bold text-emerald-950' : 'bg-slate-50 border border-slate-100 text-slate-700'} text-[11px] leading-snug break-words">
+                            ${escapeHTML(item.text)}
                         </div>
                     `;
                 }).join('');
@@ -2236,7 +2316,7 @@ function renderitzarAvisosExtra(data, idContenidor = 'bloc-avisos-extra') {
                     <div class="bg-white/95 text-slate-900 rounded-xl p-2.5 shadow-sm border border-emerald-900/10">
                         <div class="flex items-center justify-between gap-2 mb-2 pb-1 border-b border-slate-100">
                             <span class="font-extrabold text-[11px] uppercase tracking-wider text-emerald-800">${titol}</span>
-                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${liniesNetes.length}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">${filtrades.length}</span>
                         </div>
                         <div class="space-y-1.5 max-h-72 overflow-y-auto pr-0.5">
                             ${llistaHTML}
