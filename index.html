@@ -2072,7 +2072,10 @@
         return esTotDiaA - esTotDiaB;
     });
     const absentsLinees = absentsOrdenats
-        .map(a => `<div class="flex justify-between gap-2"><span class="font-bold text-slate-900">${escapeHTML(a.franja || '')}:</span><span class="font-semibold text-slate-800 text-right">${escapeHTML((a.persones || []).join(', '))}</span></div>`)
+        .map(a => {
+          const franjaText = String(a.franja || '').trim().toLowerCase();
+          return `<div class="flex justify-between gap-2"><span class="font-bold text-slate-900">${escapeHTML(franjaText)}:</span><span class="font-semibold text-slate-800 text-right">${escapeHTML((a.persones || []).join(', '))}</span></div>`;
+        })
         .join('');
 
       let fixTop = document.getElementById('subs-absents-fix-top');
