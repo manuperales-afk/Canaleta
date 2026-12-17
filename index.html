@@ -1505,12 +1505,15 @@
                     liveSubstitucions = payload.substitucions;
                  liveSubsDia = payload.dia || '';
                 window.liveAvisosExtra = Array.isArray(payload.avisos) ? payload.avisos : [];
+                    window.liveAbsentsTaula = Array.isArray(payload.absents) ? payload.absents : [];
             } else {
                 liveSubstitucions = [];
+                    window.liveAbsentsTaula = [];
                 window.liveAvisosExtra = [];
             }
             if (manual) showToast('Substitucions actualitzades des del full');
         } catch (err) {
+                window.liveAbsentsTaula = [];
             console.warn('Error llegint substitucions del full:', err);
             window.liveAvisosExtra = [];
             subsLoadError = 'No s\'ha pogut connectar amb el full. Revisa que l\'Apps Script estigui implementat per a "Qualsevol usuari"';
