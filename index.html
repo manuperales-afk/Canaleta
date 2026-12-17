@@ -2065,6 +2065,20 @@
             if (dayPill && liveSubsDia) {
                 dayPill.textContent = liveSubsDia;
             }
+            const absentsTaula = Array.isArray(window.liveAbsentsTaula) ? window.liveAbsentsTaula : [];
+    const absentsLinees = absentsTaula
+        .map(a => `<div class="flex justify-between gap-2"><span class="font-bold">${escapeHTML(a.franja || '')}:</span><span>${escapeHTML((a.persones || []).join(', '))}</span></div>`)
+        .join('');
+
+    let fixTop = document.getElementById('subs-absents-fix-top');
+    if (!fixTop) {
+        fixTop = document.createElement('div');
+        fixTop.id = 'subs-absents-fix-top';
+        container.parentNode.insertBefore(fixTop, container);
+    }
+    fixTop.innerHTML = absentsLinees
+        ? `<div class="bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-xs text-white space-y-1 mb-2">${absentsLinees}</div>`
+        : '';
 
             if (isLoadingSubs && liveSubstitucions.length === 0) {
                 container.innerHTML = `
