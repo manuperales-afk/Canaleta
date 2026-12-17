@@ -2072,17 +2072,17 @@
         return esTotDiaA - esTotDiaB;
     });
     const absentsLinees = absentsOrdenats
-        .map(a => `<div class="flex justify-between gap-2"><span class="font-bold">${escapeHTML(a.franja || '')}:</span><span>${escapeHTML((a.persones || []).join(', '))}</span></div>`)
+        .map(a => `<div class="flex justify-between gap-2"><span class="font-bold text-slate-900">${escapeHTML(a.franja || '')}:</span><span class="font-semibold text-slate-800 text-right">${escapeHTML((a.persones || []).join(', '))}</span></div>`)
         .join('');
 
-    let fixTop = document.getElementById('subs-absents-fix-top');
-    if (!fixTop) {
+      let fixTop = document.getElementById('subs-absents-fix-top');
+      if (!fixTop) {
         fixTop = document.createElement('div');
         fixTop.id = 'subs-absents-fix-top';
         container.parentNode.insertBefore(fixTop, container);
-    }
-    fixTop.innerHTML = absentsLinees
-        ? `<div class="bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-xs text-white space-y-1 mb-2"><div class="text-[10px] font-bold uppercase tracking-wider text-white/80">Absents avui</div>${absentsLinees}</div>`
+      }
+      fixTop.innerHTML = absentsLinees
+        ? `<div class="bg-amber-50/95 border border-amber-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm space-y-1 mb-2"><div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Absents avui</div>${absentsLinees}</div>`
         : '';
 
             if (isLoadingSubs && liveSubstitucions.length === 0) {
