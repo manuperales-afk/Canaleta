@@ -2066,7 +2066,12 @@
                 dayPill.textContent = liveSubsDia;
             }
             const absentsTaula = Array.isArray(window.liveAbsentsTaula) ? window.liveAbsentsTaula : [];
-    const absentsLinees = absentsTaula
+    const absentsOrdenats = [...absentsTaula].sort((a, b) => {
+        const esTotDiaA = /tot\s*el\s*dia/i.test(a.franja || '') ? -1 : 0;
+        const esTotDiaB = /tot\s*el\s*dia/i.test(b.franja || '') ? -1 : 0;
+        return esTotDiaA - esTotDiaB;
+    });
+    const absentsLinees = absentsOrdenats
         .map(a => `<div class="flex justify-between gap-2"><span class="font-bold">${escapeHTML(a.franja || '')}:</span><span>${escapeHTML((a.persones || []).join(', '))}</span></div>`)
         .join('');
 
