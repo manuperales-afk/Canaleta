@@ -2073,7 +2073,8 @@
     });
     const absentsLinees = absentsOrdenats
         .map(a => {
-          const franjaText = String(a.franja || '').trim().toLowerCase();
+          const neta = String(a.franja || '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const franjaText = neta ? neta.charAt(0).toUpperCase() + neta.slice(1) : '';
           return `<div class="flex justify-between gap-2"><span class="font-bold text-slate-900">${escapeHTML(franjaText)}:</span><span class="font-semibold text-slate-800 text-right">${escapeHTML((a.persones || []).join(', '))}</span></div>`;
         })
         .join('');
@@ -2084,6 +2085,9 @@
         fixTop.id = 'subs-absents-fix-top';
         container.parentNode.insertBefore(fixTop, container);
       }
+      fixTop.innerHTML = absentsLinees
+        ? `<div class="bg-amber-50/95 border border-amber-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm space-y-1 mb-2"><div class="text-xs font-bold uppercase tracking-wider text-amber-800">Absents d'avui</div>${absentsLinees}</div>`
+        : '';
       fixTop.innerHTML = absentsLinees
         ? `<div class="bg-amber-50/95 border border-amber-200 rounded-xl px-3 py-2 text-xs text-slate-900 shadow-sm space-y-1 mb-2"><div class="text-[10px] font-bold uppercase tracking-wider text-amber-800">Absents avui</div>${absentsLinees}</div>`
         : '';
