@@ -2077,7 +2077,7 @@
         container.parentNode.insertBefore(fixTop, container);
     }
     fixTop.innerHTML = absentsLinees
-        ? `<div class="bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-xs text-white space-y-1 mb-2">${absentsLinees}</div>`
+        ? `<div class="bg-white/15 border border-white/25 rounded-xl px-3 py-2 text-xs text-white space-y-1 mb-2"><div class="text-[10px] font-bold uppercase tracking-wider text-white/80">Absents avui</div>${absentsLinees}</div>`
         : '';
 
             if (isLoadingSubs && liveSubstitucions.length === 0) {
